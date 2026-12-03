@@ -1,4 +1,4 @@
-const CACHE_NAME = 'petroval-frio-v1.2.1';
+const CACHE_NAME = 'petroval-frio-v1.2.2';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -30,7 +30,7 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Network-First para HTML: si hay internet baja lo nuevo; si está en cámara frigorífica usa la caché
+// Network-First: Siempre busca la versión nueva si hay red; si no hay señal usa la memoria local
 self.addEventListener('fetch', (event) => {
   if (event.request.url.includes('script.google.com')) {
     event.respondWith(fetch(event.request));
