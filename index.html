@@ -3,21 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#0284c7">
-  <title>AgroOps - Control Cámara Frío</title>
+  <meta name="theme-color" content="#064e3b">
+  <title>Petroval - Control Cámara Frío 03</title>
   <link rel="manifest" href="./manifest.json">
   <style>
     :root {
-      --bg: #0f172a;
-      --card-bg: #1e293b;
+      --bg: #0b1320;
+      --card-bg: #152238;
+      --card-inner: #0d1829;
       --text: #f8fafc;
       --text-muted: #94a3b8;
-      --accent: #0284c7;
-      --accent-hover: #0369a1;
-      --success: #16a34a;
-      --danger: #dc2626;
+      --petroval-green: #10b981;
+      --petroval-green-dark: #059669;
+      --accent-blue: #0284c7;
+      --accent-blue-hover: #0369a1;
+      --danger: #ef4444;
       --warning: #f59e0b;
-      --border: #334155;
+      --border: #1e3a5f;
+      --slot-free: #1e293b;
+      --slot-occupied: #dc2626;
     }
 
     * {
@@ -39,82 +43,109 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 14px;
+      padding: 10px 14px;
       background: var(--card-bg);
       border-radius: 12px;
       border: 1px solid var(--border);
       margin-bottom: 12px;
     }
 
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-img {
+      height: 44px;
+      width: auto;
+      max-width: 140px;
+      object-fit: contain;
+      border-radius: 4px;
+    }
+
     .brand h1 {
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
     }
 
     .brand span {
-      color: var(--accent);
-      font-size: 0.8rem;
-      display: block;
+      color: var(--petroval-green);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
 
     .badge-status {
       display: inline-flex;
       align-items: center;
-      padding: 6px 12px;
+      padding: 6px 10px;
       border-radius: 20px;
-      font-size: 0.75rem;
-      font-weight: 700;
+      font-size: 0.7rem;
+      font-weight: 800;
       text-transform: uppercase;
     }
 
-    .online { background: rgba(22, 163, 74, 0.2); color: #4ade80; border: 1px solid #16a34a; }
-    .offline { background: rgba(220, 38, 38, 0.2); color: #f87171; border: 1px solid #dc2626; }
+    .online { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid var(--petroval-green); }
+    .offline { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid var(--danger); }
 
-    .action-selector {
+    /* KPI Dashboard Bar */
+    .kpi-container {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-columns: repeat(4, 1fr);
       gap: 6px;
       margin-bottom: 12px;
     }
 
-    .action-btn {
-      padding: 14px 6px;
+    .kpi-card {
       background: var(--card-bg);
-      color: var(--text-muted);
-      border: 2px solid var(--border);
+      border: 1px solid var(--border);
+      padding: 8px 4px;
       border-radius: 8px;
-      font-weight: 800;
-      font-size: 0.85rem;
       text-align: center;
-      cursor: pointer;
-      text-transform: uppercase;
     }
 
-    .action-btn.active.ingreso { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .action-btn.active.reubicacion { background: var(--warning); color: #000; border-color: var(--warning); }
-    .action-btn.active.salida { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .kpi-num {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #fff;
+    }
 
+    .kpi-label {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    /* Pestañas Principales */
     .nav-tabs {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       margin-bottom: 12px;
     }
 
     .tab-btn {
       flex: 1;
-      padding: 10px;
+      padding: 11px 4px;
       background: var(--card-bg);
       color: var(--text-muted);
       border: 1px solid var(--border);
       border-radius: 8px;
-      font-weight: 700;
-      font-size: 0.85rem;
+      font-weight: 800;
+      font-size: 0.8rem;
+      text-align: center;
       cursor: pointer;
+      text-transform: uppercase;
     }
 
     .tab-btn.active {
-      background: #334155;
+      background: var(--petroval-green-dark);
       color: #fff;
+      border-color: var(--petroval-green);
     }
 
     .panel { display: none; }
@@ -128,6 +159,31 @@
       margin-bottom: 12px;
     }
 
+    /* Modo Operación */
+    .action-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .action-btn {
+      padding: 13px 4px;
+      background: var(--card-inner);
+      color: var(--text-muted);
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.8rem;
+      text-align: center;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+
+    .action-btn.active.ingreso { background: var(--petroval-green-dark); color: #fff; border-color: var(--petroval-green); }
+    .action-btn.active.reubicacion { background: var(--warning); color: #000; border-color: var(--warning); }
+    .action-btn.active.salida { background: var(--danger); color: #fff; border-color: var(--danger); }
+
     .form-group {
       margin-bottom: 12px;
     }
@@ -135,26 +191,26 @@
     label {
       display: block;
       margin-bottom: 6px;
-      font-size: 0.8rem;
-      font-weight: 700;
+      font-size: 0.75rem;
+      font-weight: 800;
       color: var(--text-muted);
       text-transform: uppercase;
     }
 
     input, select {
       width: 100%;
-      padding: 14px;
-      background: #0b1120;
+      padding: 13px;
+      background: var(--card-inner);
       border: 1.5px solid var(--border);
       border-radius: 8px;
       color: #fff;
-      font-size: 1.05rem;
+      font-size: 1rem;
       font-weight: 700;
     }
 
     input:focus, select:focus {
       outline: none;
-      border-color: var(--accent);
+      border-color: var(--petroval-green);
     }
 
     .grid-3 {
@@ -168,7 +224,7 @@
       padding: 14px;
       border-radius: 8px;
       text-align: center;
-      background: #0b1120;
+      background: var(--card-inner);
       margin-bottom: 12px;
     }
 
@@ -188,149 +244,330 @@
       color: white;
       border: none;
       border-radius: 8px;
-      font-size: 1.15rem;
-      font-weight: 800;
+      font-size: 1.1rem;
+      font-weight: 900;
       text-transform: uppercase;
       cursor: pointer;
     }
 
-    .btn-submit.ingreso { background: var(--accent); }
+    .btn-submit.ingreso { background: var(--petroval-green-dark); }
     .btn-submit.reubicacion { background: var(--warning); color: #000; }
     .btn-submit.salida { background: var(--danger); }
+
+    /* ESTILOS DEL MAPA INTERACTIVO DE RACKS */
+    .map-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .rack-slider-container {
+      margin-bottom: 12px;
+    }
+
+    .rack-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--card-inner);
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      overflow-x: auto;
+    }
+
+    .floor-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .floor-label {
+      width: 44px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--petroval-green);
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .positions-row {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(36px, 1fr));
+      gap: 5px;
+      flex-grow: 1;
+    }
+
+    .slot-box {
+      aspect-ratio: 1;
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      font-weight: 800;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      transition: transform 0.1s;
+      user-select: none;
+    }
+
+    .slot-box:active {
+      transform: scale(0.92);
+    }
+
+    .slot-box.free {
+      background: #1e293b;
+      color: #64748b;
+    }
+
+    .slot-box.occupied {
+      background: #991b1b;
+      color: #fef2f2;
+      border-color: #ef4444;
+      box-shadow: inset 0 0 4px rgba(0,0,0,0.4);
+    }
+
+    .slot-box.search-match {
+      outline: 3px solid #fbbf24;
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    .legend-box {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+    }
+
+    /* Modal Emergente Detalle de Pallet */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.75);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-content {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      width: 100%;
+      max-width: 380px;
+    }
+
+    .modal-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--petroval-green);
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+
+    .modal-detail-row {
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+    }
+
+    .modal-detail-row span {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .modal-btn {
+      padding: 12px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
 
     .sync-float-btn {
       position: fixed;
       bottom: 12px;
       left: 12px;
       right: 12px;
-      background: var(--success);
+      background: var(--petroval-green-dark);
       color: white;
       border: none;
       border-radius: 12px;
-      padding: 15px;
+      padding: 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.95rem;
-      font-weight: 700;
+      font-size: 0.9rem;
+      font-weight: 800;
       box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
       cursor: pointer;
+      z-index: 100;
     }
 
     .sync-badge {
-      background: rgba(0, 0, 0, 0.35);
+      background: rgba(0, 0, 0, 0.4);
       padding: 4px 10px;
       border-radius: 20px;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
     }
 
     .record-item {
-      background: #0b1120;
+      background: var(--card-inner);
       border: 1px solid var(--border);
       padding: 12px;
       border-radius: 8px;
       margin-bottom: 10px;
     }
-
-    .record-header {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-    }
-
-    .record-title {
-      font-size: 1.05rem;
-      font-weight: 800;
-    }
-
-    .record-pos {
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--accent);
-      margin-top: 4px;
-    }
   </style>
 </head>
 <body>
 
+  <!-- Encabezado con Logo Petroval -->
   <header>
-    <div class="brand">
-      <h1>AgroOps Mobile</h1>
-      <span>Cámara de Frío 03</span>
+    <div class="brand-box">
+      <img src="./Petroval_logo.png" alt="Petroval Logo" class="logo-img" onerror="this.style.display='none'">
+      <div class="brand">
+        <h1>Petroval WMS</h1>
+        <span>Cámara de Frío 03</span>
+      </div>
     </div>
     <div id="connectionStatus" class="badge-status online">Conectado</div>
   </header>
 
-  <!-- Botones de Operación -->
-  <div class="action-selector">
-    <button id="btnModoIngreso" class="action-btn active ingreso" onclick="fijarModo('INGRESO')">📥 Ingreso</button>
-    <button id="btnModoMover" class="action-btn reubicacion" onclick="fijarModo('REUBICACION')">🔄 Mover</button>
-    <button id="btnModoSalida" class="action-btn salida" onclick="fijarModo('SALIDA')">📤 Salida</button>
+  <!-- Barra de Capacidad y Espacios Libres (KPIs) -->
+  <div class="kpi-container">
+    <div class="kpi-card">
+      <div class="kpi-num">1.040</div>
+      <div class="kpi-label">Total Pos.</div>
+    </div>
+    <div class="kpi-card">
+      <div id="kpiOcupados" class="kpi-num" style="color: var(--danger);">0</div>
+      <div class="kpi-label">Ocupados</div>
+    </div>
+    <div class="kpi-card">
+      <div id="kpiLibres" class="kpi-num" style="color: var(--petroval-green);">1.040</div>
+      <div class="kpi-label">Libres</div>
+    </div>
+    <div class="kpi-card">
+      <div id="kpiPorcentaje" class="kpi-num" style="color: #38bdf8;">0%</div>
+      <div class="kpi-label">% Ocupación</div>
+    </div>
   </div>
 
+  <!-- Selector de Pestañas -->
   <div class="nav-tabs">
-    <button class="tab-btn active" onclick="cambiarPestana('operacion')">Formulario</button>
-    <button class="tab-btn" onclick="cambiarPestana('historial')">Cola Local (<span id="totalPendientes">0</span>)</button>
+    <button class="tab-btn active" onclick="cambiarPestana('mapa')">🗺️ Mapa Racks</button>
+    <button class="tab-btn" onclick="cambiarPestana('operacion')">📋 Registrar</button>
+    <button class="tab-btn" onclick="cambiarPestana('historial')">Cola (<span id="totalPendientes">0</span>)</button>
   </div>
 
-  <!-- Pestaña Formulario -->
-  <main id="panelOperacion" class="panel active">
-    <form id="palletForm" onsubmit="procesarFormulario(event)">
+  <!-- PESTAÑA 1: MAPA INTERACTIVO DE CÁMARA -->
+  <main id="panelMapa" class="panel active">
+    <div class="card">
+      <!-- Buscador de Tarjas -->
+      <div class="form-group" style="margin-bottom: 10px;">
+        <label>🔍 Buscar Pallet / Tarja en Cámara</label>
+        <input type="text" id="buscadorTarja" placeholder="Escribe el folio a ubicar..." oninput="buscarPalletEnMapa(this.value)">
+      </div>
 
-      <!-- Tarja Principal -->
+      <div class="map-header">
+        <label style="margin: 0; color: #fff; font-size: 0.9rem;">Elevación del Rack:</label>
+        <select id="selectorRackMapa" style="width: auto; padding: 6px 12px; font-size: 0.9rem;" onchange="renderizarMatrizRack(this.value)"></select>
+      </div>
+
+      <!-- Cuadrícula 4 Pisos x 10 Posiciones -->
+      <div id="rackMatrix" class="rack-grid"></div>
+
+      <div class="legend-box">
+        <div class="legend-item">
+          <div class="legend-dot" style="background: var(--slot-free); border: 1px solid var(--border);"></div>
+          <span>Libre (Toca para Ingreso)</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background: var(--slot-occupied);"></div>
+          <span>Ocupado (Toca para Detalle)</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- PESTAÑA 2: FORMULARIO DE ACCIONES -->
+  <main id="panelOperacion" class="panel">
+    <div class="action-selector">
+      <button id="btnModoIngreso" class="action-btn active ingreso" onclick="fijarModo('INGRESO')">📥 Ingreso</button>
+      <button id="btnModoMover" class="action-btn reubicacion" onclick="fijarModo('REUBICACION')">🔄 Mover</button>
+      <button id="btnModoSalida" class="action-btn salida" onclick="fijarModo('SALIDA')">📤 Salida</button>
+    </div>
+
+    <form id="palletForm" onsubmit="procesarFormulario(event)">
       <div class="card">
         <div class="form-group">
-          <label>Tarja / Folio Guía</label>
+          <label>Tarja / Folio Guía Principal</label>
           <input type="text" id="tarjaGuia" placeholder="Ej: F-108234" required autocomplete="off">
         </div>
 
         <div id="grupoTarjasAdicionales" class="form-group">
-          <label>Tarjas Adicionales / Notas (Opcional)</label>
+          <label>Tarjas Secundarias / Notas (Opcional)</label>
           <input type="text" id="tarjasAdicionales" placeholder="Ej: F-108235, F-108236" autocomplete="off">
         </div>
       </div>
 
-      <!-- Ubicación Origen (Solo para Mover y Salida) -->
+      <!-- Origen (Mover / Salida) -->
       <div id="seccionOrigen" class="card" style="display: none;">
         <label style="color: var(--warning);">📍 Ubicación de Origen (Actual)</label>
         <div class="grid-3">
-          <div class="form-group">
-            <label>Rack</label>
-            <select id="rackOrigen"></select>
-          </div>
-          <div class="form-group">
-            <label>Piso</label>
-            <select id="pisoOrigen"></select>
-          </div>
-          <div class="form-group">
-            <label>Posición</label>
-            <select id="posOrigen"></select>
-          </div>
+          <div class="form-group"><label>Rack</label><select id="rackOrigen"></select></div>
+          <div class="form-group"><label>Piso</label><select id="pisoOrigen"></select></div>
+          <div class="form-group"><label>Posición</label><select id="posOrigen"></select></div>
         </div>
       </div>
 
-      <!-- Ubicación Destino (Para Ingreso y Mover) -->
+      <!-- Destino (Ingreso / Mover) -->
       <div id="seccionDestino" class="card">
-        <label id="lblUbicacionDestino" style="color: var(--accent);">🎯 Ubicación Destino</label>
+        <label id="lblUbicacionDestino" style="color: var(--petroval-green);">🎯 Ubicación Destino</label>
         <div class="grid-3">
-          <div class="form-group">
-            <label>Rack</label>
-            <select id="rackDestino"></select>
-          </div>
-          <div class="form-group">
-            <label>Piso</label>
-            <select id="pisoDestino"></select>
-          </div>
-          <div class="form-group">
-            <label>Posición</label>
-            <select id="posDestino"></select>
-          </div>
+          <div class="form-group"><label>Rack</label><select id="rackDestino"></select></div>
+          <div class="form-group"><label>Piso</label><select id="pisoDestino"></select></div>
+          <div class="form-group"><label>Posición</label><select id="posDestino"></select></div>
         </div>
       </div>
 
-      <!-- Cámara de Fotos (Para Ingreso y opcional en Mover) -->
+      <!-- Cámara de Fotos -->
       <div id="seccionCamara" class="camera-box">
         <label style="cursor: pointer; display: block; font-weight: bold;">
           📷 Tomar Foto a Tarjas del Pallet
@@ -343,17 +580,33 @@
     </form>
   </main>
 
-  <!-- Pestaña Historial -->
+  <!-- PESTAÑA 3: COLA DE HISTORIAL -->
   <main id="panelHistorial" class="panel">
     <div class="card">
-      <h3 style="margin-bottom: 12px; font-size: 1rem;">Registros Guardados en Teléfono</h3>
+      <h3 style="margin-bottom: 12px; font-size: 0.95rem;">Movimientos Pendientes de Envío</h3>
       <div id="listaRegistros"></div>
     </div>
   </main>
 
+  <!-- MODAL DE DETALLE DE PALLET (Al tocar celda ocupada en el mapa) -->
+  <div id="modalPallet" class="modal-overlay">
+    <div class="modal-content">
+      <div id="modalUbicacionId" class="modal-title">CAM3-R01-P1-POS01</div>
+      <div class="modal-detail-row"><span>Tarja Guía:</span> <strong id="modalTarjaGuia" style="color: #fff; font-size: 1.05rem;"></strong></div>
+      <div id="modalRowAdicionales" class="modal-detail-row"><span>Tarjas Adicionales:</span> <span id="modalTarjasAdicionales" style="color: #fff;"></span></div>
+      <div class="modal-detail-row"><span>Fecha Entrada:</span> <span id="modalFechaEntrada" style="color: #fff;"></span></div>
+      
+      <div class="modal-actions">
+        <button class="modal-btn" style="background: var(--warning); color: #000;" onclick="accionDirectaModal('MOVER')">🔄 Reubicar</button>
+        <button class="modal-btn" style="background: var(--danger); color: #fff;" onclick="accionDirectaModal('SALIDA')">📤 Dar Salida</button>
+      </div>
+      <button class="modal-btn" style="background: var(--border); color: #fff; width: 100%; margin-top: 8px;" onclick="cerrarModal()">Cerrar</button>
+    </div>
+  </div>
+
   <!-- Botón Sincronizar Flotante -->
   <button id="btnSync" class="sync-float-btn" onclick="sincronizarConSheets()">
-    <span>🔄 Sincronizar Registros</span>
+    <span>🔄 Sincronizar con Sheets</span>
     <span id="syncBadgeCount" class="sync-badge">0 Pendientes</span>
   </button>
 
@@ -362,33 +615,61 @@
 
     let modoActual = "INGRESO";
     let imagenComprimidaBase64 = "";
+    let palletSeleccionadoModal = null;
+
+    // Inicializar mapa de 1.040 posiciones en memoria local
+    function obtenerMapaLocal() {
+      let mapa = JSON.parse(localStorage.getItem("stock_camara_local") || "null");
+      if (!mapa) {
+        mapa = {};
+        for (let r = 1; r <= 26; r++) {
+          const rStr = "R" + (r < 10 ? "0" + r : r);
+          for (let p = 1; p <= 4; p++) {
+            const pStr = "P" + p;
+            for (let pos = 1; pos <= 10; pos++) {
+              const posStr = "POS" + (pos < 10 ? "0" + pos : pos);
+              const id = `CAM3-${rStr}-${pStr}-${posStr}`;
+              mapa[id] = { id, rack: rStr, piso: pStr, pos: posStr, estado: "LIBRE", tarja: "", adicionales: "", fecha: "" };
+            }
+          }
+        }
+        localStorage.setItem("stock_camara_local", JSON.stringify(mapa));
+      }
+      return mapa;
+    }
 
     function inicializarSelectores() {
+      const rackMapSelect = document.getElementById("selectorRackMapa");
       const selects = [
         { rack: "rackDestino", piso: "pisoDestino", pos: "posDestino" },
         { rack: "rackOrigen", piso: "pisoOrigen", pos: "posOrigen" }
       ];
+
+      for (let r = 1; r <= 26; r++) {
+        const val = "R" + (r < 10 ? "0" + r : r);
+        const opt = document.createElement("option");
+        opt.value = val;
+        opt.textContent = "Rack " + r;
+        rackMapSelect.appendChild(opt);
+      }
 
       selects.forEach(s => {
         const rEl = document.getElementById(s.rack);
         const pEl = document.getElementById(s.piso);
         const posEl = document.getElementById(s.pos);
 
-        // 26 Racks
         for (let r = 1; r <= 26; r++) {
           const opt = document.createElement("option");
           opt.value = "R" + (r < 10 ? "0" + r : r);
           opt.textContent = "Rack " + r;
           rEl.appendChild(opt);
         }
-        // 4 Pisos
         for (let p = 1; p <= 4; p++) {
           const opt = document.createElement("option");
           opt.value = "P" + p;
           opt.textContent = "Piso " + p;
           pEl.appendChild(opt);
         }
-        // 10 Posiciones
         for (let pos = 1; pos <= 10; pos++) {
           const opt = document.createElement("option");
           opt.value = "POS" + (pos < 10 ? "0" + pos : pos);
@@ -396,6 +677,146 @@
           posEl.appendChild(opt);
         }
       });
+    }
+
+    // Renderizar la Matriz de Elevación del Rack Seleccionado (4 Pisos x 10 Posiciones)
+    function renderizarMatrizRack(rackSeleccionado) {
+      const container = document.getElementById("rackMatrix");
+      container.innerHTML = "";
+      const mapa = obtenerMapaLocal();
+
+      // Pisos 4 arriba hacia el 1 abajo (fiel a la física del rack de frío)
+      for (let p = 4; p >= 1; p--) {
+        const pStr = "P" + p;
+        const row = document.createElement("div");
+        row.className = "floor-row";
+
+        const label = document.createElement("div");
+        label.className = "floor-label";
+        label.textContent = "Piso " + p;
+        row.appendChild(label);
+
+        const posRow = document.createElement("div");
+        posRow.className = "positions-row";
+
+        for (let pos = 1; pos <= 10; pos++) {
+          const posStr = "POS" + (pos < 10 ? "0" + pos : pos);
+          const uId = `CAM3-${rackSeleccionado}-${pStr}-${posStr}`;
+          const item = mapa[uId] || { estado: "LIBRE", tarja: "" };
+
+          const box = document.createElement("div");
+          box.className = `slot-box ${item.estado === 'OCUPADO' ? 'occupied' : 'free'}`;
+          box.dataset.uid = uId;
+          box.textContent = item.estado === 'OCUPADO' ? (item.tarja ? item.tarja.substring(0, 4) : 'OCUP') : pos;
+
+          box.onclick = () => manejarClickPosicion(uId, item);
+          posRow.appendChild(box);
+        }
+
+        row.appendChild(posRow);
+        container.appendChild(row);
+      }
+
+      actualizarKPIs();
+    }
+
+    function manejarClickPosicion(ubicacionId, item) {
+      if (item.estado === "OCUPADO") {
+        abrirModalPallet(ubicacionId, item);
+      } else {
+        // Posición libre: preparar formulario de ingreso de inmediato
+        fijarModo("INGRESO");
+        const partes = ubicacionId.split("-"); // ["CAM3", "R01", "P1", "POS01"]
+        document.getElementById("rackDestino").value = partes[1];
+        document.getElementById("pisoDestino").value = partes[2];
+        document.getElementById("posDestino").value = partes[3];
+        cambiarPestana("operacion");
+        document.getElementById("tarjaGuia").focus();
+      }
+    }
+
+    function abrirModalPallet(ubicacionId, item) {
+      palletSeleccionadoModal = { ubicacionId, ...item };
+      document.getElementById("modalUbicacionId").textContent = ubicacionId;
+      document.getElementById("modalTarjaGuia").textContent = item.tarja || "Sin Tarja";
+      
+      const rowAdicionales = document.getElementById("modalRowAdicionales");
+      if (item.adicionales && item.adicionales !== "N/A") {
+        rowAdicionales.style.display = "block";
+        document.getElementById("modalTarjasAdicionales").textContent = item.adicionales;
+      } else {
+        rowAdicionales.style.display = "none";
+      }
+
+      document.getElementById("modalFechaEntrada").textContent = item.fecha || "Reciente";
+      document.getElementById("modalPallet").style.display = "flex";
+    }
+
+    function cerrarModal() {
+      document.getElementById("modalPallet").style.display = "none";
+      palletSeleccionadoModal = null;
+    }
+
+    function accionDirectaModal(tipo) {
+      if (!palletSeleccionadoModal) return;
+      const partes = palletSeleccionadoModal.ubicacionId.split("-");
+
+      if (tipo === "MOVER") {
+        fijarModo("REUBICACION");
+        document.getElementById("tarjaGuia").value = palletSeleccionadoModal.tarja || "";
+        document.getElementById("rackOrigen").value = partes[1];
+        document.getElementById("pisoOrigen").value = partes[2];
+        document.getElementById("posOrigen").value = partes[3];
+      } else if (tipo === "SALIDA") {
+        fijarModo("SALIDA");
+        document.getElementById("tarjaGuia").value = palletSeleccionadoModal.tarja || "";
+        document.getElementById("rackOrigen").value = partes[1];
+        document.getElementById("pisoOrigen").value = partes[2];
+        document.getElementById("posOrigen").value = partes[3];
+      }
+
+      cerrarModal();
+      cambiarPestana("operacion");
+    }
+
+    function buscarPalletEnMapa(termino) {
+      termino = termino.trim().toUpperCase();
+      document.querySelectorAll(".slot-box").forEach(b => b.classList.remove("search-match"));
+      if (!termino) return;
+
+      const mapa = obtenerMapaLocal();
+      let encontrado = null;
+
+      for (let id in mapa) {
+        const p = mapa[id];
+        if (p.estado === "OCUPADO" && (p.tarja.includes(termino) || (p.adicionales && p.adicionales.includes(termino)))) {
+          encontrado = p;
+          break;
+        }
+      }
+
+      if (encontrado) {
+        document.getElementById("selectorRackMapa").value = encontrado.rack;
+        renderizarMatrizRack(encontrado.rack);
+        setTimeout(() => {
+          const matchBox = document.querySelector(`[data-uid="${encontrado.id}"]`);
+          if (matchBox) matchBox.classList.add("search-match");
+        }, 50);
+      }
+    }
+
+    function actualizarKPIs() {
+      const mapa = obtenerMapaLocal();
+      let ocupados = 0;
+      for (let k in mapa) {
+        if (mapa[k].estado === "OCUPADO") ocupados++;
+      }
+      const libres = 1040 - ocupados;
+      const pct = Math.round((ocupados / 1040) * 100);
+
+      document.getElementById("kpiOcupados").textContent = ocupados;
+      document.getElementById("kpiLibres").textContent = libres;
+      document.getElementById("kpiPorcentaje").textContent = pct + "%";
     }
 
     function fijarModo(modo) {
@@ -434,7 +855,6 @@
       }
     }
 
-    // Compresión automática de fotos vía Canvas (80-120 KB)
     function procesarFoto(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -472,195 +892,4 @@
       e.preventDefault();
 
       const tarja = document.getElementById("tarjaGuia").value.trim().toUpperCase();
-      if (!tarja) {
-        alert("Ingrese la tarja o folio guía.");
-        return;
-      }
-
-      let uOrigen = "";
-      let uDestino = "";
-
-      if (modoActual === "REUBICACION" || modoActual === "SALIDA") {
-        const rO = document.getElementById("rackOrigen").value;
-        const pO = document.getElementById("pisoOrigen").value;
-        const posO = document.getElementById("posOrigen").value;
-        uOrigen = `CAM3-${rO}-${pO}-${posO}`;
-      }
-
-      if (modoActual === "INGRESO" || modoActual === "REUBICACION") {
-        const rD = document.getElementById("rackDestino").value;
-        const pD = document.getElementById("pisoDestino").value;
-        const posD = document.getElementById("posDestino").value;
-        uDestino = `CAM3-${rD}-${pD}-${posD}`;
-      }
-
-      if (modoActual === "REUBICACION" && uOrigen === uDestino) {
-        alert("La ubicación de origen y destino no pueden ser iguales.");
-        return;
-      }
-
-      const registro = {
-        idEvento: "EVT-" + Date.now(),
-        fechaHora: new Date().toLocaleString("es-CL"),
-        tipoAccion: modoActual,
-        tarjaGuia: tarja,
-        tarjasAdicionales: document.getElementById("tarjasAdicionales").value.trim().toUpperCase(),
-        camaraOrigen: (modoActual !== "INGRESO") ? "Cámara 03" : "",
-        ubicacionOrigen: uOrigen,
-        camaraDestino: (modoActual !== "SALIDA") ? "Cámara 03" : "",
-        ubicacionDestino: uDestino,
-        fotoBase64: imagenComprimidaBase64,
-        sincronizado: false
-      };
-
-      const cola = JSON.parse(localStorage.getItem("cola_movimientos") || "[]");
-      cola.push(registro);
-      localStorage.setItem("cola_movimientos", JSON.stringify(cola));
-
-      document.getElementById("palletForm").reset();
-      document.getElementById("fotoPreview").style.display = "none";
-      imagenComprimidaBase64 = "";
-
-      actualizarContadores();
-      alert(`✅ ${modoActual} registrado en memoria local.`);
-    }
-
-    function actualizarContadores() {
-      const cola = JSON.parse(localStorage.getItem("cola_movimientos") || "[]");
-      const pendientes = cola.filter(item => !item.sincronizado);
-      
-      document.getElementById("totalPendientes").textContent = pendientes.length;
-      document.getElementById("syncBadgeCount").textContent = pendientes.length + " Pendientes";
-      document.getElementById("btnSync").style.display = pendientes.length > 0 ? "flex" : "none";
-
-      renderizarHistorial(cola);
-    }
-
-    function renderizarHistorial(cola) {
-      const container = document.getElementById("listaRegistros");
-      container.innerHTML = "";
-
-      if (cola.length === 0) {
-        container.innerHTML = "<p style='color: var(--text-muted); font-size: 0.85rem;'>No hay movimientos en el dispositivo.</p>";
-        return;
-      }
-
-      cola.slice().reverse().forEach(item => {
-        const div = document.createElement("div");
-        div.className = "record-item";
-        div.innerHTML = `
-          <div class="record-header">
-            <span>${item.fechaHora}</span>
-            <span style="color: ${item.sincronizado ? 'var(--success)' : 'var(--warning)'}; font-weight: bold;">
-              ${item.sincronizado ? 'Sincronizado' : 'Pendiente'}
-            </span>
-          </div>
-          <div class="record-title">${item.tipoAccion}: ${item.tarjaGuia}</div>
-          <div class="record-pos">
-            ${item.ubicacionOrigen ? `De: ${item.ubicacionOrigen} ` : ''}
-            ${item.ubicacionDestino ? `➔ A: ${item.ubicacionDestino}` : ''}
-          </div>
-          ${item.tarjasAdicionales ? `<div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 3px;">Adicionales: ${item.tarjasAdicionales}</div>` : ''}
-        `;
-        container.appendChild(div);
-      });
-    }
-
-    async function sincronizarConSheets() {
-      if (!navigator.onLine) {
-        alert("Sin conexión a Internet. Salga de la cámara frigorífica para sincronizar.");
-        return;
-      }
-
-      const cola = JSON.parse(localStorage.getItem("cola_movimientos") || "[]");
-      const pendientes = cola.filter(item => !item.sincronizado);
-
-      if (pendientes.length === 0) {
-        alert("No hay registros pendientes.");
-        return;
-      }
-
-      const btnSync = document.getElementById("btnSync");
-      btnSync.disabled = true;
-      btnSync.style.opacity = "0.7";
-      btnSync.querySelector("span").textContent = "⏳ Enviando a Sheets...";
-
-      try {
-        const respuesta = await fetch(APPS_SCRIPT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ registros: pendientes })
-        });
-
-        const res = await respuesta.json();
-
-        if (res.success) {
-          const procesados = res.procesados;
-          const colaActualizada = cola.map(item => {
-            if (procesados.includes(item.idEvento)) {
-              return { ...item, sincronizado: true, fotoBase64: "" };
-            }
-            return item;
-          });
-
-          localStorage.setItem("cola_movimientos", JSON.stringify(colaActualizada));
-          alert(`✅ ${procesados.length} movimiento(s) sincronizados con éxito.`);
-        } else {
-          alert("⚠️ Error del servidor: " + res.error);
-        }
-      } catch (err) {
-        alert("❌ Error de comunicación: " + err.message);
-      } finally {
-        btnSync.disabled = false;
-        btnSync.style.opacity = "1";
-        btnSync.querySelector("span").textContent = "🔄 Sincronizar Registros";
-        actualizarContadores();
-      }
-    }
-
-    function monitorearConexion() {
-      const badge = document.getElementById("connectionStatus");
-      function actualizar() {
-        if (navigator.onLine) {
-          badge.textContent = "Conectado";
-          badge.className = "badge-status online";
-        } else {
-          badge.textContent = "Sin Red (Cámara)";
-          badge.className = "badge-status offline";
-        }
-      }
-      window.addEventListener("online", actualizar);
-      window.addEventListener("offline", actualizar);
-      actualizar();
-    }
-
-    function cambiarPestana(p) {
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      document.querySelectorAll(".panel").forEach(panel => panel.classList.remove("active"));
-
-      if (p === "operacion") {
-        document.querySelectorAll(".tab-btn")[0].classList.add("active");
-        document.getElementById("panelOperacion").classList.add("active");
-      } else {
-        document.querySelectorAll(".tab-btn")[1].classList.add("active");
-        document.getElementById("panelHistorial").classList.add("active");
-      }
-    }
-
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js")
-          .then(reg => console.log("SW cargado:", reg.scope))
-          .catch(err => console.error("Error SW:", err));
-      });
-    }
-
-    window.addEventListener("DOMContentLoaded", () => {
-      inicializarSelectores();
-      fijarModo("INGRESO");
-      monitorearConexion();
-      actualizarContadores();
-    });
-  </script>
-</body>
-</html>
+      if (!tarja) 
