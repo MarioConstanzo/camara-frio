@@ -39,7 +39,6 @@
       padding-bottom: 95px;
     }
 
-    /* Animación de Giro Continuo */
     @keyframes spinAnim {
       0% { transform: rotate(0deg); }
       100% { transform: rotate(360deg); }
@@ -132,7 +131,6 @@
       color: #fff;
     }
 
-    /* BANNER DE INSTALACIÓN PWA */
     #installBanner {
       display: none;
       background: linear-gradient(135deg, #065f46 0%, #047857 100%);
@@ -172,7 +170,6 @@
       text-align: center;
     }
 
-    /* KPIs */
     .kpi-container {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -201,7 +198,6 @@
       font-weight: 700;
     }
 
-    /* Pestañas */
     .nav-tabs {
       display: flex;
       gap: 6px;
@@ -331,7 +327,6 @@
     .btn-submit.reubicacion { background: var(--warning); color: #000; }
     .btn-submit.salida { background: var(--danger); }
 
-    /* MAPA INTERACTIVO */
     .map-header {
       display: flex;
       justify-content: space-between;
@@ -414,7 +409,6 @@
     .legend-item { display: flex; align-items: center; gap: 6px; }
     .legend-dot { width: 12px; height: 12px; border-radius: 3px; }
 
-    /* Modal */
     .modal-overlay {
       display: none;
       position: fixed;
@@ -508,7 +502,6 @@
 </head>
 <body>
 
-  <!-- Encabezado con Botón de Actualización Animado -->
   <header>
     <div class="brand-box">
       <img src="./Petroval_logo.png" alt="Petroval Logo" class="logo-img" onerror="this.style.display='none'">
@@ -556,7 +549,7 @@
     <div class="card">
       <div class="form-group" style="margin-bottom: 10px;">
         <label>🔍 Buscar Pallet / Tarja en Cámara</label>
-        <input type="text" id="buscadorTarja" placeholder="Escribe el folio a ubicar..." oninput="buscarPalletEnMapa(this.value)">
+        <input type="text" id="buscadorTarja" placeholder="Escribe el folio a ubicar (ej: 107922)..." oninput="buscarPalletEnMapa(this.value)">
       </div>
 
       <div class="map-header">
@@ -654,7 +647,6 @@
     </div>
   </div>
 
-  <!-- Botón Sincronizar Flotante -->
   <button id="btnSync" class="sync-float-btn" onclick="sincronizarConSheets()">
     <span style="display: flex; align-items: center; gap: 8px;">
       <span id="syncIcon">🔄</span>
@@ -671,7 +663,6 @@
     let palletSeleccionadoModal = null;
     let deferredPrompt = null;
 
-    // Instalación PWA
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredPrompt = e;
@@ -700,18 +691,44 @@
       if (iosGuide) iosGuide.style.display = "block";
     }
 
-    // BOTÓN ACTUALIZAR CON ANIMACIÓN DE GIRO Y BLOQUEO
+    // DESCARGAR ESTADO REAL DESDE GOOGLE SHEETS
+    async function descargarStockDesdeSheets() {
+      if (!navigator.onLine) return;
+
+      try {
+        const respuesta = await fetch(APPS_SCRIPT_URL);
+        const data = await respuesta.json();
+
+        if (data.success && data.ubicaciones) {
+          const mapa = obtenerMapaLocal();
+          data.ubicaciones.forEach(item => {
+            if (mapa[item.id]) {
+              mapa[item.id].estado = item.estado || "LIBRE";
+              mapa[item.id].tarja = item.tarja || "";
+            }
+          });
+          localStorage.setItem("stock_camara_local", JSON.stringify(mapa));
+          actualizarListaRacks();
+          renderizarMatrizRack(document.getElementById("selectorRackMapa").value || "R14");
+          actualizarKPIs();
+        }
+      } catch (e) {
+        console.warn("No se pudo sincronizar stock desde Sheets:", e);
+      }
+    }
+
     async function forzarActualizacionApp() {
       const btn = document.getElementById("btnActualizarApp");
       const icon = document.getElementById("updateIcon");
       const txt = document.getElementById("updateText");
 
-      // Iniciar animación de giro y desactivar botón para que no se apriete repetidamente
       btn.disabled = true;
       icon.classList.add("spinning");
-      txt.textContent = "Buscando...";
+      txt.textContent = "Descargando...";
 
       try {
+        await descargarStockDesdeSheets();
+
         if ('caches' in window) {
           const keys = await caches.keys();
           await Promise.all(keys.map(k => caches.delete(k)));
@@ -721,7 +738,6 @@
           for (let r of regs) await r.unregister();
         }
 
-        // Simular pequeño retraso visual para confirmar la finalización del barrido de memoria
         await new Promise(r => setTimeout(r, 600));
 
         txt.textContent = "¡Listo!";
@@ -741,7 +757,6 @@
       }
     }
 
-    // Navegación entre Pestañas
     function cambiarPestana(p) {
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
       document.querySelectorAll(".panel").forEach(panel => panel.classList.remove("active"));
@@ -784,23 +799,42 @@
       return mapa;
     }
 
-    function inicializarSelectores() {
+    // Muestra en el selector de racks cuántos pallets hay en cada uno
+    function actualizarListaRacks() {
       const rackMapSelect = document.getElementById("selectorRackMapa");
+      if (!rackMapSelect) return;
+
+      const valorPrevio = rackMapSelect.value;
+      const mapa = obtenerMapaLocal();
+      rackMapSelect.innerHTML = "";
+
+      for (let r = 1; r <= 26; r++) {
+        const val = "R" + (r < 10 ? "0" + r : r);
+        let cuentaOcupados = 0;
+        for (let p = 1; p <= 4; p++) {
+          for (let pos = 1; pos <= 10; pos++) {
+            const posStr = "POS" + (pos < 10 ? "0" + pos : pos);
+            const uId = `CAM3-${val}-P${p}-${posStr}`;
+            if (mapa[uId] && mapa[uId].estado === "OCUPADO") cuentaOcupados++;
+          }
+        }
+
+        const opt = document.createElement("option");
+        opt.value = val;
+        opt.textContent = `Rack ${r} ${cuentaOcupados > 0 ? '🔴 (' + cuentaOcupados + ')' : ''}`;
+        rackMapSelect.appendChild(opt);
+      }
+
+      if (valorPrevio) rackMapSelect.value = valorPrevio;
+    }
+
+    function inicializarSelectores() {
+      actualizarListaRacks();
+
       const selects = [
         { rack: "rackDestino", piso: "pisoDestino", pos: "posDestino" },
         { rack: "rackOrigen", piso: "pisoOrigen", pos: "posOrigen" }
       ];
-
-      if (rackMapSelect) {
-        rackMapSelect.innerHTML = "";
-        for (let r = 1; r <= 26; r++) {
-          const val = "R" + (r < 10 ? "0" + r : r);
-          const opt = document.createElement("option");
-          opt.value = val;
-          opt.textContent = "Rack " + r;
-          rackMapSelect.appendChild(opt);
-        }
-      }
 
       selects.forEach(s => {
         const rEl = document.getElementById(s.rack);
@@ -860,7 +894,7 @@
           const box = document.createElement("div");
           box.className = `slot-box ${item.estado === 'OCUPADO' ? 'occupied' : 'free'}`;
           box.dataset.uid = uId;
-          box.textContent = item.estado === 'OCUPADO' ? (item.tarja ? item.tarja.substring(0, 4) : 'OCUP') : pos;
+          box.textContent = item.estado === 'OCUPADO' ? (item.tarja ? item.tarja.substring(0, 5) : 'OCUP') : pos;
 
           box.onclick = () => manejarClickPosicion(uId, item);
           posRow.appendChild(box);
@@ -941,7 +975,7 @@
 
       for (let id in mapa) {
         const p = mapa[id];
-        if (p.estado === "OCUPADO" && (p.tarja.includes(termino) || (p.adicionales && p.adicionales.includes(termino)))) {
+        if (p.estado === "OCUPADO" && (String(p.tarja).includes(termino) || (p.adicionales && String(p.adicionales).includes(termino)))) {
           encontrado = p;
           break;
         }
@@ -1128,6 +1162,7 @@
       imagenComprimidaBase64 = "";
 
       actualizarContadores();
+      actualizarListaRacks();
       renderizarMatrizRack(document.getElementById("selectorRackMapa").value);
       alert(`✅ ${modoActual} guardado en memoria local.`);
     }
@@ -1177,7 +1212,6 @@
       });
     }
 
-    // SINCRONIZACIÓN CON ANIMACIÓN DE GIRO Y BLOQUEO
     async function sincronizarConSheets() {
       if (!navigator.onLine) {
         alert("Sin conexión. Salga de la cámara para sincronizar con Google Sheets.");
@@ -1196,7 +1230,6 @@
       const syncIcon = document.getElementById("syncIcon");
       const syncText = document.getElementById("syncText");
 
-      // Iniciar animación y bloquear botón para evitar envíos dobles
       btnSync.disabled = true;
       syncIcon.classList.add("spinning");
       syncText.textContent = "Sincronizando...";
@@ -1220,6 +1253,7 @@
           });
 
           localStorage.setItem("cola_movimientos", JSON.stringify(colaActualizada));
+          await descargarStockDesdeSheets();
           alert(`✅ ${procesados.length} movimiento(s) sincronizados con éxito en Google Sheets.`);
         } else {
           alert("⚠️ Error: " + res.error);
@@ -1241,6 +1275,7 @@
         if (navigator.onLine) {
           badge.textContent = "Conectado";
           badge.className = "badge-status online";
+          descargarStockDesdeSheets();
         } else {
           badge.textContent = "Sin Red (Cámara)";
           badge.className = "badge-status offline";
@@ -1265,7 +1300,8 @@
       fijarModo("INGRESO");
       monitorearConexion();
       actualizarContadores();
-      renderizarMatrizRack("R01");
+      descargarStockDesdeSheets();
+      renderizarMatrizRack("R14"); // Abre directamente en Rack 14 donde están tus pallets
     });
   </script>
 </body>
