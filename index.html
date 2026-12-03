@@ -36,7 +36,7 @@
       background-color: var(--bg);
       color: var(--text);
       padding: 12px;
-      padding-bottom: 95px;
+      padding-bottom: 110px; /* Margen amplio para evitar que el botón flotante tape el Piso 1 */
     }
 
     @keyframes spinAnim {
@@ -384,7 +384,12 @@
 
     .slot-box:active { transform: scale(0.92); }
     .slot-box.free { background: #1e293b; color: #64748b; }
-    .slot-box.occupied { background: #991b1b; color: #fef2f2; border-color: #ef4444; }
+    .slot-box.occupied { 
+      background: #dc2626; 
+      color: #ffffff; 
+      border-color: #f87171;
+      font-weight: 900;
+    }
 
     .slot-box.search-match {
       outline: 3px solid #fbbf24;
@@ -549,7 +554,7 @@
     <div class="card">
       <div class="form-group" style="margin-bottom: 10px;">
         <label>🔍 Buscar Pallet / Tarja en Cámara</label>
-        <input type="text" id="buscadorTarja" placeholder="Escribe el folio a ubicar (ej: 107922)..." oninput="buscarPalletEnMapa(this.value)">
+        <input type="text" id="buscadorTarja" placeholder="Escribe el folio a ubicar (ej: 853552, 107922)..." oninput="buscarPalletEnMapa(this.value)">
       </div>
 
       <div class="map-header">
@@ -703,17 +708,20 @@
           const mapa = obtenerMapaLocal();
           data.ubicaciones.forEach(item => {
             if (mapa[item.id]) {
-              mapa[item.id].estado = item.estado || "LIBRE";
-              mapa[item.id].tarja = item.tarja || "";
+              mapa[item.id].estado = String(item.estado || "LIBRE").trim().toUpperCase();
+              mapa[item.id].tarja = item.tarja != null ? String(item.tarja).trim() : "";
             }
           });
           localStorage.setItem("stock_camara_local", JSON.stringify(mapa));
           actualizarListaRacks();
-          renderizarMatrizRack(document.getElementById("selectorRackMapa").value || "R14");
+          
+          const selRack = document.getElementById("selectorRackMapa");
+          const rActual = (selRack && selRack.value) ? selRack.value : "R14";
+          renderizarMatrizRack(rActual);
           actualizarKPIs();
         }
       } catch (e) {
-        console.warn("No se pudo sincronizar stock desde Sheets:", e);
+        console.warn("Aviso descarga Sheets:", e);
       }
     }
 
@@ -724,7 +732,7 @@
 
       btn.disabled = true;
       icon.classList.add("spinning");
-      txt.textContent = "Descargando...";
+      txt.textContent = "Actualizando...";
 
       try {
         await descargarStockDesdeSheets();
@@ -799,12 +807,11 @@
       return mapa;
     }
 
-    // Muestra en el selector de racks cuántos pallets hay en cada uno
     function actualizarListaRacks() {
       const rackMapSelect = document.getElementById("selectorRackMapa");
       if (!rackMapSelect) return;
 
-      const valorPrevio = rackMapSelect.value;
+      const valorPrevio = rackMapSelect.value || "R14";
       const mapa = obtenerMapaLocal();
       rackMapSelect.innerHTML = "";
 
@@ -825,7 +832,7 @@
         rackMapSelect.appendChild(opt);
       }
 
-      if (valorPrevio) rackMapSelect.value = valorPrevio;
+      rackMapSelect.value = valorPrevio;
     }
 
     function inicializarSelectores() {
@@ -867,6 +874,7 @@
       });
     }
 
+    // RENDERIZADO BLINDADO DE LOS 4 PISOS
     function renderizarMatrizRack(rackSeleccionado) {
       const container = document.getElementById("rackMatrix");
       if (!container) return;
@@ -874,34 +882,41 @@
       const mapa = obtenerMapaLocal();
 
       for (let p = 4; p >= 1; p--) {
-        const pStr = "P" + p;
-        const row = document.createElement("div");
-        row.className = "floor-row";
+        try {
+          const pStr = "P" + p;
+          const row = document.createElement("div");
+          row.className = "floor-row";
 
-        const label = document.createElement("div");
-        label.className = "floor-label";
-        label.textContent = "Piso " + p;
-        row.appendChild(label);
+          const label = document.createElement("div");
+          label.className = "floor-label";
+          label.textContent = "Piso " + p;
+          row.appendChild(label);
 
-        const posRow = document.createElement("div");
-        posRow.className = "positions-row";
+          const posRow = document.createElement("div");
+          posRow.className = "positions-row";
 
-        for (let pos = 1; pos <= 10; pos++) {
-          const posStr = "POS" + (pos < 10 ? "0" + pos : pos);
-          const uId = `CAM3-${rackSeleccionado}-${pStr}-${posStr}`;
-          const item = mapa[uId] || { estado: "LIBRE", tarja: "" };
+          for (let pos = 1; pos <= 10; pos++) {
+            const posStr = "POS" + (pos < 10 ? "0" + pos : pos);
+            const uId = `CAM3-${rackSeleccionado}-${pStr}-${posStr}`;
+            const item = mapa[uId] || { estado: "LIBRE", tarja: "" };
 
-          const box = document.createElement("div");
-          box.className = `slot-box ${item.estado === 'OCUPADO' ? 'occupied' : 'free'}`;
-          box.dataset.uid = uId;
-          box.textContent = item.estado === 'OCUPADO' ? (item.tarja ? item.tarja.substring(0, 5) : 'OCUP') : pos;
+            const esOcupado = item.estado === 'OCUPADO';
+            const tarjaTexto = item.tarja != null ? String(item.tarja) : "";
 
-          box.onclick = () => manejarClickPosicion(uId, item);
-          posRow.appendChild(box);
+            const box = document.createElement("div");
+            box.className = `slot-box ${esOcupado ? 'occupied' : 'free'}`;
+            box.dataset.uid = uId;
+            box.textContent = esOcupado ? (tarjaTexto ? tarjaTexto.substring(0, 5) : 'OCUP') : pos;
+
+            box.onclick = () => manejarClickPosicion(uId, item);
+            posRow.appendChild(box);
+          }
+
+          row.appendChild(posRow);
+          container.appendChild(row);
+        } catch (errPiso) {
+          console.error("Error al renderizar piso " + p + ":", errPiso);
         }
-
-        row.appendChild(posRow);
-        container.appendChild(row);
       }
 
       actualizarKPIs();
@@ -924,17 +939,17 @@
     function abrirModalPallet(ubicacionId, item) {
       palletSeleccionadoModal = { ubicacionId, ...item };
       document.getElementById("modalUbicacionId").textContent = ubicacionId;
-      document.getElementById("modalTarjaGuia").textContent = item.tarja || "Sin Tarja";
+      document.getElementById("modalTarjaGuia").textContent = String(item.tarja || "Sin Tarja");
       
       const rowAdicionales = document.getElementById("modalRowAdicionales");
       if (item.adicionales && item.adicionales !== "N/A") {
         rowAdicionales.style.display = "block";
-        document.getElementById("modalTarjasAdicionales").textContent = item.adicionales;
+        document.getElementById("modalTarjasAdicionales").textContent = String(item.adicionales);
       } else {
         rowAdicionales.style.display = "none";
       }
 
-      document.getElementById("modalFechaEntrada").textContent = item.fecha || "Reciente";
+      document.getElementById("modalFechaEntrada").textContent = item.fecha || "Registrado";
       document.getElementById("modalPallet").style.display = "flex";
     }
 
@@ -949,13 +964,13 @@
 
       if (tipo === "MOVER") {
         fijarModo("REUBICACION");
-        document.getElementById("tarjaGuia").value = palletSeleccionadoModal.tarja || "";
+        document.getElementById("tarjaGuia").value = String(palletSeleccionadoModal.tarja || "");
         document.getElementById("rackOrigen").value = partes[1];
         document.getElementById("pisoOrigen").value = partes[2];
         document.getElementById("posOrigen").value = partes[3];
       } else if (tipo === "SALIDA") {
         fijarModo("SALIDA");
-        document.getElementById("tarjaGuia").value = palletSeleccionadoModal.tarja || "";
+        document.getElementById("tarjaGuia").value = String(palletSeleccionadoModal.tarja || "");
         document.getElementById("rackOrigen").value = partes[1];
         document.getElementById("pisoOrigen").value = partes[2];
         document.getElementById("posOrigen").value = partes[3];
@@ -975,7 +990,10 @@
 
       for (let id in mapa) {
         const p = mapa[id];
-        if (p.estado === "OCUPADO" && (String(p.tarja).includes(termino) || (p.adicionales && String(p.adicionales).includes(termino)))) {
+        const t = String(p.tarja || "").toUpperCase();
+        const a = String(p.adicionales || "").toUpperCase();
+
+        if (p.estado === "OCUPADO" && (t.includes(termino) || a.includes(termino))) {
           encontrado = p;
           break;
         }
@@ -1301,7 +1319,7 @@
       monitorearConexion();
       actualizarContadores();
       descargarStockDesdeSheets();
-      renderizarMatrizRack("R14"); // Abre directamente en Rack 14 donde están tus pallets
+      renderizarMatrizRack("R14"); // Abre enfocado en el Rack 14
     });
   </script>
 </body>
