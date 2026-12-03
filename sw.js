@@ -1,9 +1,10 @@
-const CACHE_NAME = 'agroops-frio-v1.0.0';
+const CACHE_NAME = 'agroops-frio-v1.1.0';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './manifest.json',
   './sw.js',
+  './Petroval_logo.png',
   './icon-192.png',
   './icon-512.png'
 ];
@@ -31,7 +32,6 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  // Las peticiones al conector de Google Apps Script no se cachean
   if (event.request.url.includes('script.google.com')) {
     event.respondWith(fetch(event.request));
     return;
