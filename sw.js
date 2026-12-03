@@ -1,4 +1,4 @@
-const CACHE_NAME = 'agroops-frio-v1.1.0';
+const CACHE_NAME = 'agroops-frio-v1.2.0';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -10,10 +10,11 @@ const ASSETS_TO_CACHE = [
 ];
 
 self.addEventListener('install', (event) => {
+  self.skipWaiting(); // Obliga al Service Worker a activarse de inmediato
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
       return cache.addAll(ASSETS_TO_CACHE);
-    }).then(() => self.skipWaiting())
+    })
   );
 });
 
