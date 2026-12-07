@@ -398,7 +398,6 @@
       padding-bottom: 6px;
     }
 
-    /* Caja Destacada de Producto / Produsis */
     .produsis-badge-box {
       background: #022c22;
       border: 1.5px solid var(--petroval-green);
@@ -532,7 +531,7 @@
     <div class="card">
       <div class="form-group" style="margin-bottom: 10px;">
         <label>🔍 Buscar Pallet o Tarja en Cámara</label>
-        <input type="text" id="buscadorTarja" placeholder="Escribe el folio (ej: 110309, 110087)..." oninput="buscarPalletEnMapa(this.value)">
+        <input type="text" id="buscadorTarja" placeholder="Escribe el folio (ej: 110309, 72880)..." oninput="buscarPalletEnMapa(this.value)">
       </div>
 
       <div class="map-header">
@@ -570,8 +569,8 @@
         </div>
 
         <div class="form-group">
-          <label>Tarjas Adicionales / Saldos (Opcional)</label>
-          <input type="text" id="tarjasAdicionales" placeholder="Ej: 109777, 109831" autocomplete="off">
+          <label>Tarjas Adicionales (Separadas por guion "-")</label>
+          <input type="text" id="tarjasAdicionales" placeholder="Ej: 109777-109831-108727" autocomplete="off" oninput="sanitizarGuiones(this)">
         </div>
 
         <div class="camera-box">
@@ -595,12 +594,11 @@
     </div>
   </main>
 
-  <!-- MODAL CON DETALLE PRODUSIS (ESPECIE, KILOS Y CAJAS) -->
+  <!-- MODAL DETALLE PALLET CON PRODUSIS -->
   <div id="modalPallet" class="modal-overlay">
     <div class="modal-content">
       <div id="modalUbicacionId" class="modal-title">CAM3-R14-P1-POS01</div>
 
-      <!-- Tarjeta Destacada Produsis -->
       <div class="produsis-badge-box">
         <div id="modalEspecie" class="produsis-especie">Consultando producto...</div>
         <div class="produsis-metrics">
@@ -611,7 +609,7 @@
       </div>
 
       <div class="modal-detail-row"><span>Tarja Guía:</span> <strong id="modalTarjaGuia" style="color: #fff;"></strong></div>
-      <div id="modalRowAdicionales" class="modal-detail-row"><span>Tarjas Adicionales:</span> <span id="modalTarjasAdicionales" style="color: #fff;"></span></div>
+      <div id="modalRowAdicionales" class="modal-detail-row"><span>Tarjas Extras:</span> <span id="modalTarjasAdicionales" style="color: #fff; word-break: break-all;"></span></div>
       <div class="modal-detail-row"><span>Fecha Entrada:</span> <span id="modalFechaEntrada" style="color: #fff;"></span></div>
 
       <div class="modal-actions-grid">
@@ -637,8 +635,8 @@
       <!-- SUBPANEL TARJA EXTRA -->
       <div id="subpanelAgregar" class="modal-subpanel">
         <div class="form-group">
-          <label>Tarjas o Folios Adicionales a Sumar:</label>
-          <input type="text" id="inputTarjasExtra" placeholder="Ej: 112001, 112002">
+          <label>Tarjas Extras a Sumar (Separadas por guion "-"):</label>
+          <input type="text" id="inputTarjasExtra" placeholder="Ej: 112001-112002" oninput="sanitizarGuiones(this)">
         </div>
         <button class="btn-submit actualizar" onclick="confirmarTarjasExtraModal()">Guardar Tarjas Extras</button>
       </div>
@@ -668,6 +666,11 @@
 
     let imagenComprimidaBase64 = "";
     let palletSeleccionadoModal = null;
+
+    // Sanitiza automáticamente comas, espacios o barras por guiones "-"
+    function sanitizarGuiones(input) {
+      input.value = input.value.replace(/[\s,;/]+/g, '-');
+    }
 
     async function descargarStockDesdeSheets() {
       if (!navigator.onLine) return;
@@ -901,6 +904,7 @@
       e.preventDefault();
       const tarja = document.getElementById("tarjaGuia").value.trim().toUpperCase();
       const uDestino = document.getElementById("ubicacionDestinoFija").value;
+      const extrasLimpias = document.getElementById("tarjasAdicionales").value.trim().replace(/[\s,;/]+/g, '-').replace(/^-+|-+$/g, '');
 
       if (!tarja) {
         alert("Ingrese la tarja o folio guía.");
@@ -909,10 +913,10 @@
 
       const registro = {
         idEvento: "EVT-" + Date.now(),
-        fechaHora: new Date().toLocaleString("es-CL"),
+        fechaHora: new Date().toISOString(),
         tipoAccion: "INGRESO",
         tarjaGuia: tarja,
-        tarjasAdicionales: document.getElementById("tarjasAdicionales").value.trim().toUpperCase(),
+        tarjasAdicionales: extrasLimpias,
         camaraOrigen: "",
         ubicacionOrigen: "",
         camaraDestino: "Cámara 03",
@@ -929,8 +933,8 @@
       if (mapa[uDestino]) {
         mapa[uDestino].estado = "OCUPADO";
         mapa[uDestino].tarja = tarja;
-        mapa[uDestino].adicionales = registro.tarjasAdicionales;
-        mapa[uDestino].fecha = registro.fechaHora;
+        mapa[uDestino].adicionales = extrasLimpias;
+        mapa[uDestino].fecha = "Reciente";
         localStorage.setItem("stock_camara_local", JSON.stringify(mapa));
       }
 
@@ -1009,7 +1013,7 @@
       const mapa = obtenerMapaLocal();
       const registro = {
         idEvento: "EVT-" + Date.now(),
-        fechaHora: new Date().toLocaleString("es-CL"),
+        fechaHora: new Date().toISOString(),
         tipoAccion: "REUBICACION",
         tarjaGuia: String(palletSeleccionadoModal.tarja),
         tarjasAdicionales: String(palletSeleccionadoModal.adicionales || ""),
@@ -1037,7 +1041,7 @@
         mapa[uDestino].estado = "OCUPADO";
         mapa[uDestino].tarja = palletSeleccionadoModal.tarja;
         mapa[uDestino].adicionales = palletSeleccionadoModal.adicionales;
-        mapa[uDestino].fecha = registro.fechaHora;
+        mapa[uDestino].fecha = "Reciente";
         mapa[uDestino].especie = palletSeleccionadoModal.especie;
         mapa[uDestino].cajas = palletSeleccionadoModal.cajas;
         mapa[uDestino].kilos = palletSeleccionadoModal.kilos;
@@ -1053,7 +1057,7 @@
 
     function confirmarTarjasExtraModal() {
       if (!palletSeleccionadoModal) return;
-      const extra = document.getElementById("inputTarjasExtra").value.trim().toUpperCase();
+      const extra = document.getElementById("inputTarjasExtra").value.trim().replace(/[\s,;/]+/g, '-').replace(/^-+|-+$/g, '');
       if (!extra) {
         alert("Escribe las tarjas adicionales a sumar.");
         return;
@@ -1061,11 +1065,11 @@
 
       const uActual = palletSeleccionadoModal.ubicacionId;
       const prevAdic = palletSeleccionadoModal.adicionales ? String(palletSeleccionadoModal.adicionales) : "";
-      const nuevaLista = prevAdic ? (prevAdic + ", " + extra) : extra;
+      const nuevaLista = prevAdic ? (prevAdic + "-" + extra) : extra;
 
       const registro = {
         idEvento: "EVT-" + Date.now(),
-        fechaHora: new Date().toLocaleString("es-CL"),
+        fechaHora: new Date().toISOString(),
         tipoAccion: "AGREGAR_TARJA",
         tarjaGuia: String(palletSeleccionadoModal.tarja),
         tarjasAdicionales: extra,
@@ -1098,7 +1102,7 @@
 
       const registro = {
         idEvento: "EVT-" + Date.now(),
-        fechaHora: new Date().toLocaleString("es-CL"),
+        fechaHora: new Date().toISOString(),
         tipoAccion: "SALIDA",
         tarjaGuia: String(palletSeleccionadoModal.tarja),
         tarjasAdicionales: "",
@@ -1255,6 +1259,7 @@
             ${item.ubicacionOrigen ? `De: ${item.ubicacionOrigen} ` : ''}
             ${item.ubicacionDestino ? `➔ A: ${item.ubicacionDestino}` : ''}
           </div>
+          ${item.tarjasAdicionales ? `<div style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">Tarjas extras: ${item.tarjasAdicionales}</div>` : ''}
         `;
         container.appendChild(div);
       });
