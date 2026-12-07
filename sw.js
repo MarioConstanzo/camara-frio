@@ -1,4 +1,4 @@
-const CACHE_NAME = 'petroval-frio-v1.5.0';
+const CACHE_NAME = 'petroval-frio-v1.6.0';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
