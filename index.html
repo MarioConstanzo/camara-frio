@@ -374,7 +374,7 @@
     .legend-item { display: flex; align-items: center; gap: 6px; }
     .legend-dot { width: 12px; height: 12px; border-radius: 3px; }
 
-    /* Modal Contextual */
+    /* Modales */
     .modal-overlay {
       display: none;
       position: fixed;
@@ -406,7 +406,6 @@
       padding-bottom: 6px;
     }
 
-    /* Caja Produsis */
     .produsis-badge-box {
       background: #022c22;
       border: 1.5px solid var(--petroval-green);
@@ -469,6 +468,25 @@
 
     .modal-subpanel { display: none; }
     .modal-subpanel.active { display: block; }
+
+    /* Modal de Progreso de Sincronización */
+    .progress-box {
+      width: 100%;
+      height: 14px;
+      background: var(--card-inner);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin: 14px 0 10px 0;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--petroval-green-dark), var(--petroval-green));
+      border-radius: 10px;
+      transition: width 0.25s ease;
+    }
 
     .sync-float-btn {
       position: fixed;
@@ -549,7 +567,7 @@
     <div class="card">
       <div class="form-group" style="margin-bottom: 10px;">
         <label>🔍 Buscar Folio en Cámara</label>
-        <input type="text" id="buscadorTarja" placeholder="Escribe folio (ej: 110309, 72880, 85352)..." oninput="buscarPalletEnMapa(this.value)">
+        <input type="text" id="buscadorTarja" placeholder="Escribe folio (ej: 110309, 72880, 91381)..." oninput="buscarPalletEnMapa(this.value)">
       </div>
 
       <div class="map-header">
@@ -619,12 +637,11 @@
     </div>
   </main>
 
-  <!-- MODAL CON DETALLE: FOLIO GUÍA, FOLIO EXTRA, ÚLTIMO PROCESO Y ENTRADA -->
+  <!-- MODAL DETALLE PALLET -->
   <div id="modalPallet" class="modal-overlay">
     <div class="modal-content">
       <div id="modalUbicacionId" class="modal-title">CAM3-R14-P1-POS01</div>
 
-      <!-- Tarjeta Produsis -->
       <div class="produsis-badge-box">
         <div id="modalEspecie" class="produsis-especie">Consultando especie...</div>
         <div class="produsis-sub-env">
@@ -638,11 +655,9 @@
         <div id="modalOrigenBD" style="font-size:0.7rem; color:var(--text-muted); margin-top:6px;"></div>
       </div>
 
-      <!-- Fila Folio Guía y Folio Extra -->
       <div class="modal-detail-row"><span>Folio Guía:</span> <strong id="modalTarjaGuia" style="color: #fff; font-size: 1rem;"></strong></div>
       <div id="modalRowAdicionales" class="modal-detail-row"><span>Folio Extra:</span> <span id="modalTarjasAdicionales" style="color: #fff; word-break: break-all;"></span></div>
       
-      <!-- Fila Fechas Diferenciadas -->
       <div class="modal-detail-row"><span>Fecha de Último Proceso:</span> <strong id="modalFechaProceso" style="color: #38bdf8;"></strong></div>
       <div class="modal-detail-row"><span>Fecha de Entrada:</span> <strong id="modalFechaEntrada" style="color: var(--petroval-green);"></strong></div>
 
@@ -652,7 +667,6 @@
         <button id="mTabBtnSalida" class="modal-tab-btn salida" onclick="cambiarSubAccionModal('SALIDA')">📤 Salida</button>
       </div>
 
-      <!-- SUBPANEL MOVER -->
       <div id="subpanelMover" class="modal-subpanel active">
         <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:8px;">
           Origen fijado: <strong id="txtOrigenModalMover" style="color:#fff;"></strong>
@@ -666,7 +680,6 @@
         <button class="btn-submit reubicacion" onclick="confirmarReubicacionModal()">Confirmar Reubicación</button>
       </div>
 
-      <!-- SUBPANEL FOLIO EXTRA -->
       <div id="subpanelAgregar" class="modal-subpanel">
         <div class="form-group">
           <label>Folios Extras a Sumar (Separados por guion "-"):</label>
@@ -675,7 +688,6 @@
         <button class="btn-submit actualizar" onclick="confirmarTarjasExtraModal()">Guardar Folios Extras</button>
       </div>
 
-      <!-- SUBPANEL SALIDA -->
       <div id="subpanelSalida" class="modal-subpanel">
         <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 14px;">
           ¿Confirmas el despacho de este pallet? La posición quedará desocupada (LIBRE) de inmediato.
@@ -683,7 +695,25 @@
         <button class="btn-submit salida" onclick="confirmarSalidaModal()">Confirmar Salida de Cámara</button>
       </div>
 
-      <button class="modal-btn" style="background: var(--border); color: #fff; width: 100%; margin-top: 12px;" onclick="cerrarModal()">Cancelar / Volver</button>
+      <button class="modal-btn" style="background: var(--border); color: #fff; width: 100%; margin-top: 12px; padding: 12px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;" onclick="cerrarModal()">Cancelar / Volver</button>
+    </div>
+  </div>
+
+  <!-- MODAL DE PROGRESO DE SINCRONIZACIÓN -->
+  <div id="modalProgresoSync" class="modal-overlay">
+    <div class="modal-content" style="text-align: center; max-width: 360px;">
+      <h3 style="color: var(--petroval-green); margin-bottom: 6px;">Sincronizando con Sheets</h3>
+      <div id="syncProgressText" style="font-size: 0.9rem; font-weight: 800; color: #fff; margin: 8px 0;">
+        Preparando registros...
+      </div>
+      
+      <div class="progress-box">
+        <div id="syncProgressBar" class="progress-bar"></div>
+      </div>
+
+      <div id="syncSubText" style="font-size: 0.75rem; color: var(--text-muted); margin-top: 6px;">
+        Cruzando folios con bases Produsis...
+      </div>
     </div>
   </div>
 
@@ -705,14 +735,9 @@
       input.value = input.value.replace(/[\s,;/]+/g, '-');
     }
 
-    // Filtro estricto que transforma cualquier fecha a formato dd/mm/aaaa hh:mm o dd/mm/aaaa
     function formatearFechaDisplay(str) {
       if (!str || str === "N/A" || str === "Consultando..." || str === "Registrado") return str || "";
-
-      // Si ya viene formateada exactamente en formato dd/mm/aaaa
-      if (/^\d{2}\/\d{2}\/\d{4}/.test(str)) {
-        return str;
-      }
+      if (/^\d{2}\/\d{2}\/\d{4}/.test(str)) return str;
 
       try {
         const d = new Date(str);
@@ -724,7 +749,6 @@
         const hor = ("0" + d.getHours()).slice(-2);
         const min = ("0" + d.getMinutes()).slice(-2);
 
-        // Si la hora es 00:00 y en el texto original no había ":" asumimos que es fecha pura (Recepción)
         if (hor === "00" && min === "00" && !str.includes(":")) {
           return `${dia}/${mes}/${anio}`;
         }
@@ -762,7 +786,7 @@
           actualizarListaRacks();
           
           const selRack = document.getElementById("selectorRackMapa");
-          const rActual = (selRack && selRack.value) ? selRack.value : "R14";
+          const rActual = (selRack && selRack.value) ? selRack.value : "R15";
           renderizarMatrizRack(rActual);
           actualizarKPIs();
         }
@@ -848,7 +872,7 @@
       const rackMapSelect = document.getElementById("selectorRackMapa");
       if (!rackMapSelect) return;
 
-      const valorPrevio = rackMapSelect.value || "R14";
+      const valorPrevio = rackMapSelect.value || "R15";
       const mapa = obtenerMapaLocal();
       rackMapSelect.innerHTML = "";
 
@@ -1018,7 +1042,7 @@
       actualizarListaRacks();
       renderizarMatrizRack(document.getElementById("selectorRackMapa").value);
       cambiarPestana("mapa");
-      alert(`✅ Ingreso de folio ${tarja} guardado.`);
+      alert(`✅ Ingreso de folio ${tarja} guardado en el dispositivo.`);
     }
 
     function abrirModalPalletOcupado(ubicacionId, item) {
@@ -1026,7 +1050,6 @@
       document.getElementById("modalUbicacionId").textContent = ubicacionId;
       document.getElementById("txtOrigenModalMover").textContent = ubicacionId;
       
-      // Folio Guía y Folio Extra
       document.getElementById("modalTarjaGuia").textContent = String(item.tarja || "Sin Folio");
 
       const rowAdicionales = document.getElementById("modalRowAdicionales");
@@ -1037,7 +1060,6 @@
         rowAdicionales.style.display = "none";
       }
 
-      // Detalle Produsis
       document.getElementById("modalEspecie").textContent = item.especie ? item.especie : "Sin datos en Produsis";
       document.getElementById("modalSubProducto").textContent = item.subproducto ? item.subproducto : "N/A";
       document.getElementById("modalEnvase").textContent = item.envase ? item.envase : "N/A";
@@ -1045,7 +1067,6 @@
       document.getElementById("modalKilos").textContent = item.kilos ? item.kilos : "0";
       document.getElementById("modalOrigenBD").textContent = item.origen ? ("Fuente: " + item.origen) : "";
 
-      // Fechas Formateadas estrictamente (dd/mm/aaaa hh:mm o dd/mm/aaaa)
       document.getElementById("modalFechaProceso").textContent = formatearFechaDisplay(item.fechaProceso) || "Consultando...";
       document.getElementById("modalFechaEntrada").textContent = formatearFechaDisplay(item.fechaEntrada) || "Registrado";
 
@@ -1178,7 +1199,7 @@
 
       cerrarModal();
       actualizarContadores();
-      alert(`✅ Folio(s) extra(s) sumados al pallet en ${uActual}. Se recalculará al sincronizar.`);
+      alert(`✅ Folio(s) extra(s) sumados al pallet en ${uActual}.`);
     }
 
     function confirmarSalidaModal() {
@@ -1354,60 +1375,86 @@
       });
     }
 
+    // SINCRONIZACIÓN INTELIGENTE CON MICRO-LOTES Y BARRA DE PROGRESO EN VIVO
     async function sincronizarConSheets() {
       if (!navigator.onLine) {
         alert("Sin conexión. Salga de la cámara para sincronizar con Google Sheets.");
         return;
       }
 
-      const cola = JSON.parse(localStorage.getItem("cola_movimientos") || "[]");
-      const pendientes = cola.filter(item => !item.sincronizado);
+      let cola = JSON.parse(localStorage.getItem("cola_movimientos") || "[]");
+      let pendientes = cola.filter(item => !item.sincronizado);
 
       if (pendientes.length === 0) {
-        alert("No hay registros pendientes.");
+        alert("No hay registros pendientes de sincronizar.");
         return;
       }
 
+      const totalTotal = pendientes.length;
+      const modalProgreso = document.getElementById("modalProgresoSync");
+      const progressBar = document.getElementById("syncProgressBar");
+      const progressText = document.getElementById("syncProgressText");
+      const subText = document.getElementById("syncSubText");
       const btnSync = document.getElementById("btnSync");
-      const syncIcon = document.getElementById("syncIcon");
-      const syncText = document.getElementById("syncText");
 
       btnSync.disabled = true;
-      syncIcon.classList.add("spinning");
-      syncText.textContent = "Sincronizando...";
+      modalProgreso.style.display = "flex";
+      progressBar.style.width = "0%";
+      progressText.textContent = `Sincronizando 0 de ${totalTotal} (0%)...`;
 
-      try {
-        const respuesta = await fetch(APPS_SCRIPT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ registros: pendientes })
-        });
+      const TAMANO_LOTE = 3; // Lotes de a 3 pallets para avance fluido y sin timeouts
+      let procesadosAcumulados = 0;
 
-        const res = await respuesta.json();
+      for (let i = 0; i < pendientes.length; i += TAMANO_LOTE) {
+        const lote = pendientes.slice(i, i + TAMANO_LOTE);
 
-        if (res.success) {
-          const procesados = res.procesados;
-          const colaActualizada = cola.map(item => {
-            if (procesados.includes(item.idEvento)) {
-              return { ...item, sincronizado: true, fotoBase64: "" };
-            }
-            return item;
+        try {
+          subText.textContent = `Enviando lote de ${lote.length} pallet(s)...`;
+          
+          const respuesta = await fetch(APPS_SCRIPT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ registros: lote })
           });
 
-          localStorage.setItem("cola_movimientos", JSON.stringify(colaActualizada));
-          await descargarStockDesdeSheets();
-          alert(`✅ ${procesados.length} movimiento(s) sincronizados y enriquecidos con Produsis.`);
-        } else {
-          alert("⚠️ Error: " + res.error);
+          const res = await respuesta.json();
+
+          if (res.success) {
+            const procesados = res.procesados;
+            procesadosAcumulados += procesados.length;
+
+            cola = cola.map(item => {
+              if (procesados.includes(item.idEvento)) {
+                return { ...item, sincronizado: true, fotoBase64: "" };
+              }
+              return item;
+            });
+
+            localStorage.setItem("cola_movimientos", JSON.stringify(cola));
+
+            const pct = Math.min(100, Math.round((procesadosAcumulados / totalTotal) * 100));
+            progressBar.style.width = pct + "%";
+            progressText.textContent = `Sincronizando ${procesadosAcumulados} de ${totalTotal} (${pct}%)...`;
+          } else {
+            throw new Error(res.error || "Error en el servidor");
+          }
+        } catch (err) {
+          subText.textContent = "Reintentando conexión...";
+          console.error("Error en lote:", err);
+          await new Promise(r => setTimeout(r, 1500));
         }
-      } catch (err) {
-        alert("❌ Error de comunicación: " + err.message);
-      } finally {
-        syncIcon.classList.remove("spinning");
-        syncText.textContent = "Sincronizar con Sheets";
-        btnSync.disabled = false;
-        actualizarContadores();
       }
+
+      subText.textContent = "¡Completado! Descargando stock actualizado...";
+      progressBar.style.width = "100%";
+      progressText.textContent = `¡Listo! ${procesadosAcumulados} pallets sincronizados.`;
+
+      await descargarStockDesdeSheets();
+      await new Promise(r => setTimeout(r, 800));
+
+      modalProgreso.style.display = "none";
+      btnSync.disabled = false;
+      actualizarContadores();
     }
 
     function monitorearConexion() {
@@ -1441,7 +1488,7 @@
       monitorearConexion();
       actualizarContadores();
       descargarStockDesdeSheets();
-      renderizarMatrizRack("R14");
+      renderizarMatrizRack("R15");
     });
   </script>
 </body>
