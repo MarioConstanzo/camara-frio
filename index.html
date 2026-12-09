@@ -406,7 +406,7 @@
       padding-bottom: 6px;
     }
 
-    /* Caja Produsis con Especie, Subproducto y Envase */
+    /* Caja Produsis */
     .produsis-badge-box {
       background: #022c22;
       border: 1.5px solid var(--petroval-green);
@@ -439,7 +439,7 @@
       border-top: 1px solid rgba(16, 185, 129, 0.3);
     }
 
-    .modal-detail-row { margin-bottom: 6px; font-size: 0.82rem; }
+    .modal-detail-row { margin-bottom: 7px; font-size: 0.82rem; }
     .modal-detail-row span { color: var(--text-muted); font-weight: 600; }
 
     .modal-actions-grid {
@@ -548,7 +548,7 @@
   <main id="panelMapa" class="panel active">
     <div class="card">
       <div class="form-group" style="margin-bottom: 10px;">
-        <label>🔍 Buscar Pallet o Tarja en Cámara</label>
+        <label>🔍 Buscar Folio en Cámara</label>
         <input type="text" id="buscadorTarja" placeholder="Escribe folio (ej: 110309, 72880, 85352)..." oninput="buscarPalletEnMapa(this.value)">
       </div>
 
@@ -581,7 +581,6 @@
         </div>
         <input type="hidden" id="ubicacionDestinoFija" value="CAM3-R01-P1-POS01">
 
-        <!-- Casilla para Indicar si es Recepción -->
         <div class="checkbox-box">
           <label style="display:flex; align-items:center; gap:10px; cursor:pointer; margin:0; color:#fff; font-size:0.85rem;">
             <input type="checkbox" id="chkEsRecepcion" style="width:22px; height:22px; accent-color: var(--accent-blue);">
@@ -590,12 +589,12 @@
         </div>
 
         <div class="form-group">
-          <label>Tarja / Folio Guía Principal</label>
+          <label>Folio Guía Principal</label>
           <input type="text" id="tarjaGuia" placeholder="Ej: 110309 ó 72880" required autocomplete="off">
         </div>
 
         <div class="form-group">
-          <label>Tarjas Adicionales (Separadas por guion "-")</label>
+          <label>Folios Extras (Separados por guion "-")</label>
           <input type="text" id="tarjasAdicionales" placeholder="Ej: 109777-109831-108727" autocomplete="off" oninput="sanitizarGuiones(this)">
         </div>
 
@@ -620,12 +619,12 @@
     </div>
   </main>
 
-  <!-- MODAL CON DETALLE COMPLETO (ESPECIE, SUBPRODUCTO, ENVASE, KILOS Y CAJAS) -->
+  <!-- MODAL CON DETALLE: FOLIO GUÍA, FOLIO EXTRA, ÚLTIMO PROCESO Y ENTRADA -->
   <div id="modalPallet" class="modal-overlay">
     <div class="modal-content">
       <div id="modalUbicacionId" class="modal-title">CAM3-R14-P1-POS01</div>
 
-      <!-- Tarjeta Produsis Enriquecida -->
+      <!-- Tarjeta Produsis -->
       <div class="produsis-badge-box">
         <div id="modalEspecie" class="produsis-especie">Consultando especie...</div>
         <div class="produsis-sub-env">
@@ -639,13 +638,17 @@
         <div id="modalOrigenBD" style="font-size:0.7rem; color:var(--text-muted); margin-top:6px;"></div>
       </div>
 
-      <div class="modal-detail-row"><span>Tarja Guía:</span> <strong id="modalTarjaGuia" style="color: #fff;"></strong></div>
-      <div id="modalRowAdicionales" class="modal-detail-row"><span>Tarjas Extras:</span> <span id="modalTarjasAdicionales" style="color: #fff; word-break: break-all;"></span></div>
-      <div class="modal-detail-row"><span>Fecha Entrada:</span> <span id="modalFechaEntrada" style="color: #fff;"></span></div>
+      <!-- Fila Folio Guía y Folio Extra -->
+      <div class="modal-detail-row"><span>Folio Guía:</span> <strong id="modalTarjaGuia" style="color: #fff; font-size: 1rem;"></strong></div>
+      <div id="modalRowAdicionales" class="modal-detail-row"><span>Folio Extra:</span> <span id="modalTarjasAdicionales" style="color: #fff; word-break: break-all;"></span></div>
+      
+      <!-- Fila Fechas Diferenciadas -->
+      <div class="modal-detail-row"><span>Fecha de Último Proceso:</span> <strong id="modalFechaProceso" style="color: #38bdf8;"></strong></div>
+      <div class="modal-detail-row"><span>Fecha de Entrada:</span> <strong id="modalFechaEntrada" style="color: var(--petroval-green);"></strong></div>
 
       <div class="modal-actions-grid">
         <button id="mTabBtnMover" class="modal-tab-btn active mover" onclick="cambiarSubAccionModal('MOVER')">🔄 Mover</button>
-        <button id="mTabBtnAgregar" class="modal-tab-btn agregar" onclick="cambiarSubAccionModal('AGREGAR')">➕ Tarja Extra</button>
+        <button id="mTabBtnAgregar" class="modal-tab-btn agregar" onclick="cambiarSubAccionModal('AGREGAR')">➕ Folio Extra</button>
         <button id="mTabBtnSalida" class="modal-tab-btn salida" onclick="cambiarSubAccionModal('SALIDA')">📤 Salida</button>
       </div>
 
@@ -663,13 +666,13 @@
         <button class="btn-submit reubicacion" onclick="confirmarReubicacionModal()">Confirmar Reubicación</button>
       </div>
 
-      <!-- SUBPANEL TARJA EXTRA -->
+      <!-- SUBPANEL FOLIO EXTRA -->
       <div id="subpanelAgregar" class="modal-subpanel">
         <div class="form-group">
-          <label>Tarjas Extras a Sumar (Separadas por guion "-"):</label>
+          <label>Folios Extras a Sumar (Separados por guion "-"):</label>
           <input type="text" id="inputTarjasExtra" placeholder="Ej: 112001-112002" oninput="sanitizarGuiones(this)">
         </div>
-        <button class="btn-submit actualizar" onclick="confirmarTarjasExtraModal()">Guardar Tarjas Extras</button>
+        <button class="btn-submit actualizar" onclick="confirmarTarjasExtraModal()">Guardar Folios Extras</button>
       </div>
 
       <!-- SUBPANEL SALIDA -->
@@ -716,13 +719,14 @@
               mapa[item.id].estado = String(item.estado || "LIBRE").trim().toUpperCase();
               mapa[item.id].tarja = item.tarja != null ? String(item.tarja).trim() : "";
               mapa[item.id].adicionales = item.adicionales != null ? String(item.adicionales).trim() : "";
-              mapa[item.id].fecha = item.fecha != null ? String(item.fecha).trim() : "";
+              mapa[item.id].fechaEntrada = item.fechaEntrada != null ? String(item.fechaEntrada).trim() : "";
               mapa[item.id].especie = item.especie != null ? String(item.especie).trim() : "";
               mapa[item.id].subproducto = item.subproducto != null ? String(item.subproducto).trim() : "";
               mapa[item.id].envase = item.envase != null ? String(item.envase).trim() : "";
               mapa[item.id].cajas = item.cajas != null ? item.cajas : 0;
               mapa[item.id].kilos = item.kilos != null ? item.kilos : 0;
               mapa[item.id].origen = item.origen != null ? String(item.origen).trim() : "";
+              mapa[item.id].fechaProceso = item.fechaProceso != null ? String(item.fechaProceso).trim() : "";
             }
           });
           localStorage.setItem("stock_camara_local", JSON.stringify(mapa));
@@ -802,7 +806,7 @@
             for (let pos = 1; pos <= 10; pos++) {
               const posStr = "POS" + (pos < 10 ? "0" + pos : pos);
               const id = `CAM3-${rStr}-${pStr}-${posStr}`;
-              mapa[id] = { id, rack: rStr, piso: pStr, pos: posStr, estado: "LIBRE", tarja: "", adicionales: "", fecha: "", especie: "", subproducto: "", envase: "", cajas: 0, kilos: 0, origen: "" };
+              mapa[id] = { id, rack: rStr, piso: pStr, pos: posStr, estado: "LIBRE", tarja: "", adicionales: "", fechaEntrada: "", especie: "", subproducto: "", envase: "", cajas: 0, kilos: 0, origen: "", fechaProceso: "" };
             }
           }
         }
@@ -941,7 +945,7 @@
       const esRecepcion = document.getElementById("chkEsRecepcion").checked;
 
       if (!tarja) {
-        alert("Ingrese la tarja o folio guía.");
+        alert("Ingrese el folio guía principal.");
         return;
       }
 
@@ -964,13 +968,16 @@
       cola.push(registro);
       localStorage.setItem("cola_movimientos", JSON.stringify(cola));
 
+      const ahoraD = new Date();
+      const fechaEntradaDisplay = ("0" + ahoraD.getDate()).slice(-2) + "/" + ("0" + (ahoraD.getMonth()+1)).slice(-2) + "/" + ahoraD.getFullYear() + " " + ("0" + ahoraD.getHours()).slice(-2) + ":" + ("0" + ahoraD.getMinutes()).slice(-2);
+
       const mapa = obtenerMapaLocal();
       if (mapa[uDestino]) {
         mapa[uDestino].estado = "OCUPADO";
         mapa[uDestino].tarja = tarja;
         mapa[uDestino].adicionales = extrasLimpias;
-        mapa[uDestino].fecha = "Reciente";
-        mapa[uDestino].especie = "Sincronizando...";
+        mapa[uDestino].fechaEntrada = fechaEntradaDisplay;
+        mapa[uDestino].especie = "Sincronizando con Produsis...";
         localStorage.setItem("stock_camara_local", JSON.stringify(mapa));
       }
 
@@ -982,22 +989,16 @@
       actualizarListaRacks();
       renderizarMatrizRack(document.getElementById("selectorRackMapa").value);
       cambiarPestana("mapa");
-      alert(`✅ Ingreso de pallet ${tarja} guardado.`);
+      alert(`✅ Ingreso de folio ${tarja} guardado.`);
     }
 
     function abrirModalPalletOcupado(ubicacionId, item) {
       palletSeleccionadoModal = { ubicacionId, ...item };
       document.getElementById("modalUbicacionId").textContent = ubicacionId;
       document.getElementById("txtOrigenModalMover").textContent = ubicacionId;
-      document.getElementById("modalTarjaGuia").textContent = String(item.tarja || "Sin Tarja");
-
-      // Detalle Produsis con Especie, Subproducto y Envase
-      document.getElementById("modalEspecie").textContent = item.especie ? item.especie : "Sin datos en Produsis";
-      document.getElementById("modalSubProducto").textContent = item.subproducto ? item.subproducto : "N/A";
-      document.getElementById("modalEnvase").textContent = item.envase ? item.envase : "N/A";
-      document.getElementById("modalCajas").textContent = item.cajas ? item.cajas : "0";
-      document.getElementById("modalKilos").textContent = item.kilos ? item.kilos : "0";
-      document.getElementById("modalOrigenBD").textContent = item.origen ? ("Fuente: " + item.origen) : "";
+      
+      // Folio Guía y Folio Extra
+      document.getElementById("modalTarjaGuia").textContent = String(item.tarja || "Sin Folio");
 
       const rowAdicionales = document.getElementById("modalRowAdicionales");
       if (item.adicionales && item.adicionales !== "N/A") {
@@ -1007,7 +1008,18 @@
         rowAdicionales.style.display = "none";
       }
 
-      document.getElementById("modalFechaEntrada").textContent = item.fecha || "Registrado";
+      // Detalle Produsis
+      document.getElementById("modalEspecie").textContent = item.especie ? item.especie : "Sin datos en Produsis";
+      document.getElementById("modalSubProducto").textContent = item.subproducto ? item.subproducto : "N/A";
+      document.getElementById("modalEnvase").textContent = item.envase ? item.envase : "N/A";
+      document.getElementById("modalCajas").textContent = item.cajas ? item.cajas : "0";
+      document.getElementById("modalKilos").textContent = item.kilos ? item.kilos : "0";
+      document.getElementById("modalOrigenBD").textContent = item.origen ? ("Fuente: " + item.origen) : "";
+
+      // Fechas Diferenciadas
+      document.getElementById("modalFechaProceso").textContent = item.fechaProceso ? item.fechaProceso : "Consultando...";
+      document.getElementById("modalFechaEntrada").textContent = item.fechaEntrada ? item.fechaEntrada : "Registrado";
+
       cambiarSubAccionModal("MOVER");
       document.getElementById("modalPallet").style.display = "flex";
     }
@@ -1076,17 +1088,18 @@
         mapa[uOrigen].envase = "";
         mapa[uOrigen].cajas = 0;
         mapa[uOrigen].kilos = 0;
+        mapa[uOrigen].fechaProceso = "";
       }
       if (mapa[uDestino]) {
         mapa[uDestino].estado = "OCUPADO";
         mapa[uDestino].tarja = palletSeleccionadoModal.tarja;
         mapa[uDestino].adicionales = palletSeleccionadoModal.adicionales;
-        mapa[uDestino].fecha = "Reciente";
         mapa[uDestino].especie = palletSeleccionadoModal.especie;
         mapa[uDestino].subproducto = palletSeleccionadoModal.subproducto;
         mapa[uDestino].envase = palletSeleccionadoModal.envase;
         mapa[uDestino].cajas = palletSeleccionadoModal.cajas;
         mapa[uDestino].kilos = palletSeleccionadoModal.kilos;
+        mapa[uDestino].fechaProceso = palletSeleccionadoModal.fechaProceso;
       }
       localStorage.setItem("stock_camara_local", JSON.stringify(mapa));
 
@@ -1101,7 +1114,7 @@
       if (!palletSeleccionadoModal) return;
       const extra = document.getElementById("inputTarjasExtra").value.trim().replace(/[\s,;/]+/g, '-').replace(/^-+|-+$/g, '');
       if (!extra) {
-        alert("Escribe las tarjas adicionales a sumar.");
+        alert("Escribe los folios adicionales a sumar.");
         return;
       }
 
@@ -1135,7 +1148,7 @@
 
       cerrarModal();
       actualizarContadores();
-      alert(`✅ Tarja(s) sumadas al pallet en ${uActual}. Se cruzarán al sincronizar.`);
+      alert(`✅ Folio(s) extra(s) sumados al pallet en ${uActual}. Se recalculará al sincronizar.`);
     }
 
     function confirmarSalidaModal() {
@@ -1170,6 +1183,7 @@
         mapa[uOrigen].envase = "";
         mapa[uOrigen].cajas = 0;
         mapa[uOrigen].kilos = 0;
+        mapa[uOrigen].fechaProceso = "";
         localStorage.setItem("stock_camara_local", JSON.stringify(mapa));
       }
 
@@ -1304,7 +1318,7 @@
             ${item.ubicacionOrigen ? `De: ${item.ubicacionOrigen} ` : ''}
             ${item.ubicacionDestino ? `➔ A: ${item.ubicacionDestino}` : ''}
           </div>
-          ${item.tarjasAdicionales ? `<div style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">Tarjas extras: ${item.tarjasAdicionales}</div>` : ''}
+          ${item.tarjasAdicionales ? `<div style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">Folios extras: ${item.tarjasAdicionales}</div>` : ''}
         `;
         container.appendChild(div);
       });
