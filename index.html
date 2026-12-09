@@ -159,6 +159,7 @@
       font-weight: 700;
     }
 
+    /* Pestañas de navegación: Sólo Mapa y Cola */
     .nav-tabs {
       display: flex;
       gap: 6px;
@@ -173,7 +174,7 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       font-weight: 800;
-      font-size: 0.8rem;
+      font-size: 0.85rem;
       text-align: center;
       cursor: pointer;
       text-transform: uppercase;
@@ -194,6 +195,21 @@
       border-radius: 12px;
       border: 1px solid var(--border);
       margin-bottom: 12px;
+    }
+
+    .btn-back-map {
+      background: #1e293b;
+      border: 1.5px solid var(--border);
+      color: var(--text-muted);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      margin-bottom: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .location-fixed-badge {
@@ -379,7 +395,7 @@
       display: none;
       position: fixed;
       top: 0; left: 0; right: 0; bottom: 0;
-      background: rgba(0, 0, 0, 0.75);
+      background: rgba(0, 0, 0, 0.8);
       z-index: 999;
       align-items: center;
       justify-content: center;
@@ -443,7 +459,7 @@
 
     .modal-actions-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-columns: 1.2fr 1fr 1fr;
       gap: 6px;
       margin-top: 14px;
       margin-bottom: 12px;
@@ -456,20 +472,44 @@
       background: var(--card-inner);
       color: var(--text-muted);
       font-weight: 800;
-      font-size: 0.72rem;
+      font-size: 0.74rem;
       cursor: pointer;
       text-transform: uppercase;
       text-align: center;
     }
 
+    .modal-tab-btn.active.editar { background: var(--accent-blue); color: #fff; border-color: #38bdf8; }
     .modal-tab-btn.active.mover { background: var(--warning); color: #000; border-color: var(--warning); }
-    .modal-tab-btn.active.agregar { background: var(--accent-blue); color: #fff; border-color: var(--accent-blue); }
     .modal-tab-btn.active.salida { background: var(--danger); color: #fff; border-color: var(--danger); }
 
     .modal-subpanel { display: none; }
     .modal-subpanel.active { display: block; }
 
-    /* Modal de Progreso de Sincronización */
+    /* Botón Cancelar/Volver destacado */
+    .btn-cancel-modal {
+      width: 100%;
+      margin-top: 14px;
+      padding: 14px;
+      background: #334155;
+      border: 1.5px solid #64748b;
+      color: #f1f5f9;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.15s;
+    }
+
+    .btn-cancel-modal:active {
+      background: #1e293b;
+      transform: scale(0.98);
+    }
+
     .progress-box {
       width: 100%;
       height: 14px;
@@ -556,9 +596,9 @@
     <div class="kpi-card"><div id="kpiPorcentaje" class="kpi-num" style="color: #38bdf8;">0%</div><div class="kpi-label">% Ocupación</div></div>
   </div>
 
+  <!-- NAVEGACIÓN: SÓLO MAPA Y COLA -->
   <div class="nav-tabs">
     <button id="tabBtnMapa" class="tab-btn active" onclick="cambiarPestana('mapa')">🗺️ Mapa Racks</button>
-    <button id="tabBtnOperacion" class="tab-btn" onclick="cambiarPestana('operacion')">📋 Ingreso</button>
     <button id="tabBtnHistorial" class="tab-btn" onclick="cambiarPestana('historial')">Cola (<span id="totalPendientes">0</span>)</button>
   </div>
 
@@ -590,8 +630,12 @@
     </div>
   </main>
 
-  <!-- PESTAÑA 2: INGRESO -->
+  <!-- PESTAÑA 2: INGRESO (SE ABRE AL TOCAR UN CASILLERO LIBRE) -->
   <main id="panelOperacion" class="panel">
+    <button type="button" class="btn-back-map" onclick="cambiarPestana('mapa')">
+      ← Volver al Mapa de Racks
+    </button>
+
     <form id="palletForm" onsubmit="procesarIngreso(event)">
       <div class="card">
         <div id="badgeUbicacionFija" class="location-fixed-badge">
@@ -637,11 +681,12 @@
     </div>
   </main>
 
-  <!-- MODAL DETALLE PALLET -->
+  <!-- MODAL DETALLE PALLET OCUPADO (CON PESTAÑA 'EDITAR' POR DEFECTO) -->
   <div id="modalPallet" class="modal-overlay">
     <div class="modal-content">
       <div id="modalUbicacionId" class="modal-title">CAM3-R14-P1-POS01</div>
 
+      <!-- Tarjeta Produsis -->
       <div class="produsis-badge-box">
         <div id="modalEspecie" class="produsis-especie">Consultando especie...</div>
         <div class="produsis-sub-env">
@@ -661,13 +706,34 @@
       <div class="modal-detail-row"><span>Fecha de Último Proceso:</span> <strong id="modalFechaProceso" style="color: #38bdf8;"></strong></div>
       <div class="modal-detail-row"><span>Fecha de Entrada:</span> <strong id="modalFechaEntrada" style="color: var(--petroval-green);"></strong></div>
 
+      <!-- SUBACCIONES: EDITAR (DEFECTO), MOVER Y SALIDA -->
       <div class="modal-actions-grid">
-        <button id="mTabBtnMover" class="modal-tab-btn active mover" onclick="cambiarSubAccionModal('MOVER')">🔄 Mover</button>
-        <button id="mTabBtnAgregar" class="modal-tab-btn agregar" onclick="cambiarSubAccionModal('AGREGAR')">➕ Folio Extra</button>
+        <button id="mTabBtnEditar" class="modal-tab-btn active editar" onclick="cambiarSubAccionModal('EDITAR')">✏️ Editar</button>
+        <button id="mTabBtnMover" class="modal-tab-btn mover" onclick="cambiarSubAccionModal('MOVER')">🔄 Mover</button>
         <button id="mTabBtnSalida" class="modal-tab-btn salida" onclick="cambiarSubAccionModal('SALIDA')">📤 Salida</button>
       </div>
 
-      <div id="subpanelMover" class="modal-subpanel active">
+      <!-- SUBPANEL 1: EDITAR (ACTIVO POR DEFECTO) -->
+      <div id="subpanelEditar" class="modal-subpanel active">
+        <div class="form-group">
+          <label>Folio Guía (Corregir si hubo error):</label>
+          <input type="text" id="mInputFolioGuia" placeholder="Ej: 110309">
+        </div>
+        <div class="form-group">
+          <label>Folios Extras (Separados por guion "-"):</label>
+          <input type="text" id="mInputFoliosExtras" placeholder="Ej: 109777-109831-108727" oninput="sanitizarGuiones(this)">
+        </div>
+        <div class="checkbox-box" style="margin-bottom: 12px;">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin:0; color:#fff; font-size:0.8rem;">
+            <input type="checkbox" id="mChkEsRecepcion" style="width:20px; height:20px; accent-color: var(--accent-blue);">
+            <span>¿Es Folio de Recepción / Huerto?</span>
+          </label>
+        </div>
+        <button class="btn-submit actualizar" onclick="confirmarEdicionModal()">💾 Guardar Cambios en Pallet</button>
+      </div>
+
+      <!-- SUBPANEL 2: MOVER -->
+      <div id="subpanelMover" class="modal-subpanel">
         <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:8px;">
           Origen fijado: <strong id="txtOrigenModalMover" style="color:#fff;"></strong>
         </div>
@@ -680,14 +746,7 @@
         <button class="btn-submit reubicacion" onclick="confirmarReubicacionModal()">Confirmar Reubicación</button>
       </div>
 
-      <div id="subpanelAgregar" class="modal-subpanel">
-        <div class="form-group">
-          <label>Folios Extras a Sumar (Separados por guion "-"):</label>
-          <input type="text" id="inputTarjasExtra" placeholder="Ej: 112001-112002" oninput="sanitizarGuiones(this)">
-        </div>
-        <button class="btn-submit actualizar" onclick="confirmarTarjasExtraModal()">Guardar Folios Extras</button>
-      </div>
-
+      <!-- SUBPANEL 3: SALIDA -->
       <div id="subpanelSalida" class="modal-subpanel">
         <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 14px;">
           ¿Confirmas el despacho de este pallet? La posición quedará desocupada (LIBRE) de inmediato.
@@ -695,7 +754,11 @@
         <button class="btn-submit salida" onclick="confirmarSalidaModal()">Confirmar Salida de Cámara</button>
       </div>
 
-      <button class="modal-btn" style="background: var(--border); color: #fff; width: 100%; margin-top: 12px; padding: 12px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;" onclick="cerrarModal()">Cancelar / Volver</button>
+      <!-- BOTÓN CANCELAR / VOLVER DE ALTO CONTRASTE -->
+      <button type="button" class="btn-cancel-modal" onclick="cerrarModal()">
+        <span>✕</span>
+        <span>Cancelar / Volver al Mapa</span>
+      </button>
     </div>
   </div>
 
@@ -840,7 +903,6 @@
         document.getElementById("tabBtnMapa").classList.add("active");
         document.getElementById("panelMapa").classList.add("active");
       } else if (p === "operacion") {
-        document.getElementById("tabBtnOperacion").classList.add("active");
         document.getElementById("panelOperacion").classList.add("active");
       } else {
         document.getElementById("tabBtnHistorial").classList.add("active");
@@ -1042,7 +1104,7 @@
       actualizarListaRacks();
       renderizarMatrizRack(document.getElementById("selectorRackMapa").value);
       cambiarPestana("mapa");
-      alert(`✅ Ingreso de folio ${tarja} guardado en el dispositivo.`);
+      alert(`✅ Ingreso de folio ${tarja} guardado.`);
     }
 
     function abrirModalPalletOcupado(ubicacionId, item) {
@@ -1060,6 +1122,7 @@
         rowAdicionales.style.display = "none";
       }
 
+      // Detalle Produsis
       document.getElementById("modalEspecie").textContent = item.especie ? item.especie : "Sin datos en Produsis";
       document.getElementById("modalSubProducto").textContent = item.subproducto ? item.subproducto : "N/A";
       document.getElementById("modalEnvase").textContent = item.envase ? item.envase : "N/A";
@@ -1070,7 +1133,13 @@
       document.getElementById("modalFechaProceso").textContent = formatearFechaDisplay(item.fechaProceso) || "Consultando...";
       document.getElementById("modalFechaEntrada").textContent = formatearFechaDisplay(item.fechaEntrada) || "Registrado";
 
-      cambiarSubAccionModal("MOVER");
+      // Precargar campos de Edición
+      document.getElementById("mInputFolioGuia").value = String(item.tarja || "");
+      document.getElementById("mInputFoliosExtras").value = (item.adicionales && item.adicionales !== "N/A") ? String(item.adicionales) : "";
+      document.getElementById("mChkEsRecepcion").checked = false;
+
+      // Pestaña EDITAR por defecto
+      cambiarSubAccionModal("EDITAR");
       document.getElementById("modalPallet").style.display = "flex";
     }
 
@@ -1083,17 +1152,64 @@
       document.querySelectorAll(".modal-tab-btn").forEach(b => b.classList.remove("active"));
       document.querySelectorAll(".modal-subpanel").forEach(p => p.classList.remove("active"));
 
-      if (sub === "MOVER") {
+      if (sub === "EDITAR") {
+        document.getElementById("mTabBtnEditar").classList.add("active");
+        document.getElementById("subpanelEditar").classList.add("active");
+      } else if (sub === "MOVER") {
         document.getElementById("mTabBtnMover").classList.add("active");
         document.getElementById("subpanelMover").classList.add("active");
-      } else if (sub === "AGREGAR") {
-        document.getElementById("mTabBtnAgregar").classList.add("active");
-        document.getElementById("subpanelAgregar").classList.add("active");
-        document.getElementById("inputTarjasExtra").value = "";
       } else if (sub === "SALIDA") {
         document.getElementById("mTabBtnSalida").classList.add("active");
         document.getElementById("subpanelSalida").classList.add("active");
       }
+    }
+
+    function confirmarEdicionModal() {
+      if (!palletSeleccionadoModal) return;
+
+      const nuevoGuia = document.getElementById("mInputFolioGuia").value.trim().toUpperCase();
+      const nuevosExtras = document.getElementById("mInputFoliosExtras").value.trim().replace(/[\s,;/]+/g, '-').replace(/^-+|-+$/g, '');
+      const esRecep = document.getElementById("mChkEsRecepcion").checked;
+
+      if (!nuevoGuia) {
+        alert("El Folio Guía no puede estar vacío.");
+        return;
+      }
+
+      const uActual = palletSeleccionadoModal.ubicacionId;
+      const ahoraD = new Date();
+
+      const registro = {
+        idEvento: "EVT-" + Date.now(),
+        fechaHora: ahoraD.toISOString(),
+        tipoAccion: "EDITAR_PALLET",
+        tarjaGuia: nuevoGuia,
+        tarjasAdicionales: nuevosExtras,
+        esRecepcion: esRecep,
+        camaraOrigen: "Cámara 03",
+        ubicacionOrigen: uActual,
+        camaraDestino: "Cámara 03",
+        ubicacionDestino: uActual,
+        fotoBase64: "",
+        sincronizado: false
+      };
+
+      const cola = JSON.parse(localStorage.getItem("cola_movimientos") || "[]");
+      cola.push(registro);
+      localStorage.setItem("cola_movimientos", JSON.stringify(cola));
+
+      const mapa = obtenerMapaLocal();
+      if (mapa[uActual]) {
+        mapa[uActual].tarja = nuevoGuia;
+        mapa[uActual].adicionales = nuevosExtras;
+        localStorage.setItem("stock_camara_local", JSON.stringify(mapa));
+      }
+
+      cerrarModal();
+      actualizarContadores();
+      actualizarListaRacks();
+      renderizarMatrizRack(document.getElementById("selectorRackMapa").value);
+      alert(`✅ Cambios guardados para posición ${uActual}. Se actualizará Produsis al sincronizar.`);
     }
 
     function confirmarReubicacionModal() {
@@ -1159,47 +1275,6 @@
       actualizarListaRacks();
       renderizarMatrizRack(document.getElementById("selectorRackMapa").value);
       alert(`✅ Pallet movido con éxito a ${uDestino}.`);
-    }
-
-    function confirmarTarjasExtraModal() {
-      if (!palletSeleccionadoModal) return;
-      const extra = document.getElementById("inputTarjasExtra").value.trim().replace(/[\s,;/]+/g, '-').replace(/^-+|-+$/g, '');
-      if (!extra) {
-        alert("Escribe los folios adicionales a sumar.");
-        return;
-      }
-
-      const uActual = palletSeleccionadoModal.ubicacionId;
-      const prevAdic = palletSeleccionadoModal.adicionales ? String(palletSeleccionadoModal.adicionales) : "";
-      const nuevaLista = prevAdic ? (prevAdic + "-" + extra) : extra;
-
-      const registro = {
-        idEvento: "EVT-" + Date.now(),
-        fechaHora: new Date().toISOString(),
-        tipoAccion: "AGREGAR_TARJA",
-        tarjaGuia: String(palletSeleccionadoModal.tarja),
-        tarjasAdicionales: extra,
-        camaraOrigen: "Cámara 03",
-        ubicacionOrigen: uActual,
-        camaraDestino: "Cámara 03",
-        ubicacionDestino: uActual,
-        fotoBase64: "",
-        sincronizado: false
-      };
-
-      const cola = JSON.parse(localStorage.getItem("cola_movimientos") || "[]");
-      cola.push(registro);
-      localStorage.setItem("cola_movimientos", JSON.stringify(cola));
-
-      const mapa = obtenerMapaLocal();
-      if (mapa[uActual]) {
-        mapa[uActual].adicionales = nuevaLista;
-        localStorage.setItem("stock_camara_local", JSON.stringify(mapa));
-      }
-
-      cerrarModal();
-      actualizarContadores();
-      alert(`✅ Folio(s) extra(s) sumados al pallet en ${uActual}.`);
     }
 
     function confirmarSalidaModal() {
@@ -1375,7 +1450,6 @@
       });
     }
 
-    // SINCRONIZACIÓN INTELIGENTE CON MICRO-LOTES Y BARRA DE PROGRESO EN VIVO
     async function sincronizarConSheets() {
       if (!navigator.onLine) {
         alert("Sin conexión. Salga de la cámara para sincronizar con Google Sheets.");
@@ -1402,7 +1476,7 @@
       progressBar.style.width = "0%";
       progressText.textContent = `Sincronizando 0 de ${totalTotal} (0%)...`;
 
-      const TAMANO_LOTE = 3; // Lotes de a 3 pallets para avance fluido y sin timeouts
+      const TAMANO_LOTE = 3;
       let procesadosAcumulados = 0;
 
       for (let i = 0; i < pendientes.length; i += TAMANO_LOTE) {
