@@ -705,6 +705,35 @@
       input.value = input.value.replace(/[\s,;/]+/g, '-');
     }
 
+    // Filtro estricto que transforma cualquier fecha a formato dd/mm/aaaa hh:mm o dd/mm/aaaa
+    function formatearFechaDisplay(str) {
+      if (!str || str === "N/A" || str === "Consultando..." || str === "Registrado") return str || "";
+
+      // Si ya viene formateada exactamente en formato dd/mm/aaaa
+      if (/^\d{2}\/\d{2}\/\d{4}/.test(str)) {
+        return str;
+      }
+
+      try {
+        const d = new Date(str);
+        if (isNaN(d.getTime())) return str;
+
+        const dia = ("0" + d.getDate()).slice(-2);
+        const mes = ("0" + (d.getMonth() + 1)).slice(-2);
+        const anio = d.getFullYear();
+        const hor = ("0" + d.getHours()).slice(-2);
+        const min = ("0" + d.getMinutes()).slice(-2);
+
+        // Si la hora es 00:00 y en el texto original no había ":" asumimos que es fecha pura (Recepción)
+        if (hor === "00" && min === "00" && !str.includes(":")) {
+          return `${dia}/${mes}/${anio}`;
+        }
+        return `${dia}/${mes}/${anio} ${hor}:${min}`;
+      } catch (e) {
+        return str;
+      }
+    }
+
     async function descargarStockDesdeSheets() {
       if (!navigator.onLine) return;
 
@@ -949,9 +978,12 @@
         return;
       }
 
+      const ahoraD = new Date();
+      const fechaEntradaDisplay = ("0" + ahoraD.getDate()).slice(-2) + "/" + ("0" + (ahoraD.getMonth()+1)).slice(-2) + "/" + ahoraD.getFullYear() + " " + ("0" + ahoraD.getHours()).slice(-2) + ":" + ("0" + ahoraD.getMinutes()).slice(-2);
+
       const registro = {
         idEvento: "EVT-" + Date.now(),
-        fechaHora: new Date().toISOString(),
+        fechaHora: ahoraD.toISOString(),
         tipoAccion: "INGRESO",
         tarjaGuia: tarja,
         tarjasAdicionales: extrasLimpias,
@@ -967,9 +999,6 @@
       const cola = JSON.parse(localStorage.getItem("cola_movimientos") || "[]");
       cola.push(registro);
       localStorage.setItem("cola_movimientos", JSON.stringify(cola));
-
-      const ahoraD = new Date();
-      const fechaEntradaDisplay = ("0" + ahoraD.getDate()).slice(-2) + "/" + ("0" + (ahoraD.getMonth()+1)).slice(-2) + "/" + ahoraD.getFullYear() + " " + ("0" + ahoraD.getHours()).slice(-2) + ":" + ("0" + ahoraD.getMinutes()).slice(-2);
 
       const mapa = obtenerMapaLocal();
       if (mapa[uDestino]) {
@@ -1016,9 +1045,9 @@
       document.getElementById("modalKilos").textContent = item.kilos ? item.kilos : "0";
       document.getElementById("modalOrigenBD").textContent = item.origen ? ("Fuente: " + item.origen) : "";
 
-      // Fechas Diferenciadas
-      document.getElementById("modalFechaProceso").textContent = item.fechaProceso ? item.fechaProceso : "Consultando...";
-      document.getElementById("modalFechaEntrada").textContent = item.fechaEntrada ? item.fechaEntrada : "Registrado";
+      // Fechas Formateadas estrictamente (dd/mm/aaaa hh:mm o dd/mm/aaaa)
+      document.getElementById("modalFechaProceso").textContent = formatearFechaDisplay(item.fechaProceso) || "Consultando...";
+      document.getElementById("modalFechaEntrada").textContent = formatearFechaDisplay(item.fechaEntrada) || "Registrado";
 
       cambiarSubAccionModal("MOVER");
       document.getElementById("modalPallet").style.display = "flex";
@@ -1060,10 +1089,11 @@
         return;
       }
 
+      const ahoraD = new Date();
       const mapa = obtenerMapaLocal();
       const registro = {
         idEvento: "EVT-" + Date.now(),
-        fechaHora: new Date().toISOString(),
+        fechaHora: ahoraD.toISOString(),
         tipoAccion: "REUBICACION",
         tarjaGuia: String(palletSeleccionadoModal.tarja),
         tarjasAdicionales: String(palletSeleccionadoModal.adicionales || ""),
@@ -1308,7 +1338,7 @@
         div.className = "record-item";
         div.innerHTML = `
           <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:var(--text-muted);">
-            <span>${item.fechaHora}</span>
+            <span>${formatearFechaDisplay(item.fechaHora)}</span>
             <span style="color:${item.sincronizado ? 'var(--petroval-green)' : 'var(--warning)'}; font-weight:bold;">
               ${item.sincronizado ? 'Sincronizado' : 'Pendiente'}
             </span>
