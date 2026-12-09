@@ -20,8 +20,12 @@
       --danger: #ef4444;
       --warning: #f59e0b;
       --border: #1e3a5f;
-      --slot-free: #1e293b;
-      --slot-occupied: #dc2626;
+      --fifo-free: #1e293b;
+      --fifo-green: #059669;
+      --fifo-yellow: #d97706;
+      --fifo-red: #dc2626;
+      --fifo-purple: #7c3aed;
+      --fifo-black: #09090b;
     }
 
     * {
@@ -159,7 +163,6 @@
       font-weight: 700;
     }
 
-    /* Pestañas de navegación: Sólo Mapa y Cola */
     .nav-tabs {
       display: flex;
       gap: 6px;
@@ -197,6 +200,45 @@
       margin-bottom: 12px;
     }
 
+    /* Barra de Filtros Cruzados */
+    .filter-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+      background: var(--card-inner);
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .radar-banner {
+      background: #022c22;
+      border: 1px solid var(--petroval-green);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      color: #6ee7b7;
+      margin-bottom: 10px;
+      display: none;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .radar-tag {
+      background: var(--petroval-green-dark);
+      color: #fff;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
     .btn-back-map {
       background: #1e293b;
       border: 1.5px solid var(--border);
@@ -226,12 +268,12 @@
       gap: 8px;
     }
 
-    .form-group { margin-bottom: 12px; }
+    .form-group { margin-bottom: 10px; }
 
     label {
       display: block;
-      margin-bottom: 6px;
-      font-size: 0.75rem;
+      margin-bottom: 4px;
+      font-size: 0.72rem;
       font-weight: 800;
       color: var(--text-muted);
       text-transform: uppercase;
@@ -239,12 +281,12 @@
 
     input, select {
       width: 100%;
-      padding: 13px;
+      padding: 11px;
       background: var(--card-inner);
       border: 1.5px solid var(--border);
       border-radius: 8px;
       color: #fff;
-      font-size: 1rem;
+      font-size: 0.9rem;
       font-weight: 700;
     }
 
@@ -353,18 +395,71 @@
       font-size: 0.65rem;
       font-weight: 800;
       cursor: pointer;
-      border: 1px solid var(--border);
-      transition: transform 0.1s;
+      border: 1.5px solid var(--border);
+      transition: transform 0.1s, opacity 0.2s;
       user-select: none;
+      line-height: 1.1;
+      text-align: center;
+      padding: 2px;
     }
 
     .slot-box:active { transform: scale(0.92); }
-    .slot-box.free { background: #1e293b; color: #64748b; }
-    .slot-box.occupied { 
-      background: #dc2626; 
+
+    /* Clases de Color FIFO */
+    .slot-box.slot-free { 
+      background: var(--fifo-free); 
+      color: #64748b; 
+      border-color: #334155; 
+    }
+
+    .slot-box.slot-green { 
+      background: var(--fifo-green); 
       color: #ffffff; 
-      border-color: #f87171;
-      font-weight: 900;
+      border-color: #34d399; 
+    }
+
+    .slot-box.slot-yellow { 
+      background: var(--fifo-yellow); 
+      color: #ffffff; 
+      border-color: #fbbf24; 
+    }
+
+    .slot-box.slot-red { 
+      background: var(--fifo-red); 
+      color: #ffffff; 
+      border-color: #f87171; 
+    }
+
+    .slot-box.slot-purple { 
+      background: var(--fifo-purple); 
+      color: #ffffff; 
+      border-color: #c084fc; 
+    }
+
+    .slot-box.slot-black { 
+      background: var(--fifo-black); 
+      color: #ffffff; 
+      border: 2px solid #ffffff; 
+      box-shadow: 0 0 6px rgba(255,255,255,0.6); 
+    }
+
+    .slot-days {
+      font-size: 0.55rem;
+      opacity: 0.9;
+      font-weight: 700;
+    }
+
+    /* Efectos del Filtro Radar */
+    .slot-box.filter-match {
+      outline: 3px solid #38bdf8;
+      box-shadow: 0 0 8px #38bdf8;
+      transform: scale(1.04);
+      z-index: 2;
+    }
+
+    .slot-box.filter-dimmed {
+      opacity: 0.22;
+      transform: scale(0.94);
     }
 
     .slot-box.search-match {
@@ -377,18 +472,20 @@
       50% { transform: scale(1.08); }
     }
 
+    /* Leyenda FIFO */
     .legend-box {
-      display: flex;
-      justify-content: space-around;
-      margin-top: 10px;
-      padding-top: 8px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 12px;
+      padding-top: 10px;
       border-top: 1px solid var(--border);
-      font-size: 0.75rem;
+      font-size: 0.7rem;
       font-weight: 700;
     }
 
     .legend-item { display: flex; align-items: center; gap: 6px; }
-    .legend-dot { width: 12px; height: 12px; border-radius: 3px; }
+    .legend-dot { width: 14px; height: 14px; border-radius: 4px; flex-shrink: 0; }
 
     /* Modales */
     .modal-overlay {
@@ -485,7 +582,6 @@
     .modal-subpanel { display: none; }
     .modal-subpanel.active { display: block; }
 
-    /* Botón Cancelar/Volver destacado */
     .btn-cancel-modal {
       width: 100%;
       margin-top: 14px;
@@ -502,12 +598,6 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      transition: all 0.15s;
-    }
-
-    .btn-cancel-modal:active {
-      background: #1e293b;
-      transform: scale(0.98);
     }
 
     .progress-box {
@@ -596,41 +686,79 @@
     <div class="kpi-card"><div id="kpiPorcentaje" class="kpi-num" style="color: #38bdf8;">0%</div><div class="kpi-label">% Ocupación</div></div>
   </div>
 
-  <!-- NAVEGACIÓN: SÓLO MAPA Y COLA -->
   <div class="nav-tabs">
     <button id="tabBtnMapa" class="tab-btn active" onclick="cambiarPestana('mapa')">🗺️ Mapa Racks</button>
     <button id="tabBtnHistorial" class="tab-btn" onclick="cambiarPestana('historial')">Cola (<span id="totalPendientes">0</span>)</button>
   </div>
 
-  <!-- PESTAÑA 1: MAPA -->
+  <!-- PESTAÑA 1: MAPA CON FILTROS CRUZADOS Y CÓDIGO CROMÁTICO FIFO -->
   <main id="panelMapa" class="panel active">
     <div class="card">
-      <div class="form-group" style="margin-bottom: 10px;">
+      <div class="form-group" style="margin-bottom: 8px;">
         <label>🔍 Buscar Folio en Cámara</label>
         <input type="text" id="buscadorTarja" placeholder="Escribe folio (ej: 110309, 72880, 91381)..." oninput="buscarPalletEnMapa(this.value)">
       </div>
 
+      <!-- BARRA DE FILTROS CRUZADOS (ESPECIE Y SUBPRODUCTO) -->
+      <div class="filter-grid">
+        <div class="form-group" style="margin:0;">
+          <label>🍇 Filtrar por Especie</label>
+          <select id="filtroEspecie" onchange="aplicarFiltrosCruzados()">
+            <option value="">Todas las Especies</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label>📦 Filtrar por SubProducto</label>
+          <select id="filtroSubProducto" onchange="aplicarFiltrosCruzados()">
+            <option value="">Todos los SubProd.</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- BANNER INFORMATIVO RADAR (RACKS DONDE HAY COINCIDENCIAS) -->
+      <div id="radarBanner" class="radar-banner">
+        <span id="radarCountTxt">Coincidencias:</span>
+        <div id="radarTagsContainer" style="display:inline-flex; gap:5px; flex-wrap:wrap;"></div>
+      </div>
+
       <div class="map-header">
         <label style="margin: 0; color: #fff; font-size: 0.9rem;">Elevación del Rack:</label>
-        <select id="selectorRackMapa" style="width: auto; padding: 6px 12px; font-size: 0.9rem;" onchange="renderizarMatrizRack(this.value)"></select>
+        <select id="selectorRackMapa" style="width: auto; padding: 6px 12px; font-size: 0.9rem;" onchange="cambiarRackDesdeSelector(this.value)"></select>
       </div>
 
       <div id="rackMatrix" class="rack-grid"></div>
 
+      <!-- LEYENDA FIFO DE 6 COLORES -->
       <div class="legend-box">
         <div class="legend-item">
-          <div class="legend-dot" style="background: var(--slot-free); border: 1px solid var(--border);"></div>
-          <span>Libre (Toca para Ingresar)</span>
+          <div class="legend-dot" style="background: var(--fifo-free); border: 1.5px solid #334155;"></div>
+          <span>Libre (Ingreso)</span>
         </div>
         <div class="legend-item">
-          <div class="legend-dot" style="background: var(--slot-occupied);"></div>
-          <span>Ocupado (Toca para Detalle)</span>
+          <div class="legend-dot" style="background: var(--fifo-green); border: 1px solid #34d399;"></div>
+          <span>0 - 10 días</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background: var(--fifo-yellow); border: 1px solid #fbbf24;"></div>
+          <span>11 - 30 días</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background: var(--fifo-red); border: 1px solid #f87171;"></div>
+          <span>1 - 3 meses</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background: var(--fifo-purple); border: 1px solid #c084fc;"></div>
+          <span>3 - 6 meses</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background: var(--fifo-black); border: 1.5px solid #ffffff; box-shadow: 0 0 4px #fff;"></div>
+          <span>> 6 meses</span>
         </div>
       </div>
     </div>
   </main>
 
-  <!-- PESTAÑA 2: INGRESO (SE ABRE AL TOCAR UN CASILLERO LIBRE) -->
+  <!-- PESTAÑA 2: INGRESO -->
   <main id="panelOperacion" class="panel">
     <button type="button" class="btn-back-map" onclick="cambiarPestana('mapa')">
       ← Volver al Mapa de Racks
@@ -681,12 +809,11 @@
     </div>
   </main>
 
-  <!-- MODAL DETALLE PALLET OCUPADO (CON PESTAÑA 'EDITAR' POR DEFECTO) -->
+  <!-- MODAL DETALLE PALLET OCUPADO -->
   <div id="modalPallet" class="modal-overlay">
     <div class="modal-content">
       <div id="modalUbicacionId" class="modal-title">CAM3-R14-P1-POS01</div>
 
-      <!-- Tarjeta Produsis -->
       <div class="produsis-badge-box">
         <div id="modalEspecie" class="produsis-especie">Consultando especie...</div>
         <div class="produsis-sub-env">
@@ -703,17 +830,17 @@
       <div class="modal-detail-row"><span>Folio Guía:</span> <strong id="modalTarjaGuia" style="color: #fff; font-size: 1rem;"></strong></div>
       <div id="modalRowAdicionales" class="modal-detail-row"><span>Folio Extra:</span> <span id="modalTarjasAdicionales" style="color: #fff; word-break: break-all;"></span></div>
       
+      <div class="modal-detail-row"><span>Días en Cámara:</span> <strong id="modalDiasPermanencia" style="color: #fbbf24;"></strong></div>
       <div class="modal-detail-row"><span>Fecha de Último Proceso:</span> <strong id="modalFechaProceso" style="color: #38bdf8;"></strong></div>
       <div class="modal-detail-row"><span>Fecha de Entrada:</span> <strong id="modalFechaEntrada" style="color: var(--petroval-green);"></strong></div>
 
-      <!-- SUBACCIONES: EDITAR (DEFECTO), MOVER Y SALIDA -->
       <div class="modal-actions-grid">
         <button id="mTabBtnEditar" class="modal-tab-btn active editar" onclick="cambiarSubAccionModal('EDITAR')">✏️ Editar</button>
         <button id="mTabBtnMover" class="modal-tab-btn mover" onclick="cambiarSubAccionModal('MOVER')">🔄 Mover</button>
         <button id="mTabBtnSalida" class="modal-tab-btn salida" onclick="cambiarSubAccionModal('SALIDA')">📤 Salida</button>
       </div>
 
-      <!-- SUBPANEL 1: EDITAR (ACTIVO POR DEFECTO) -->
+      <!-- SUBPANEL EDITAR -->
       <div id="subpanelEditar" class="modal-subpanel active">
         <div class="form-group">
           <label>Folio Guía (Corregir si hubo error):</label>
@@ -732,7 +859,7 @@
         <button class="btn-submit actualizar" onclick="confirmarEdicionModal()">💾 Guardar Cambios en Pallet</button>
       </div>
 
-      <!-- SUBPANEL 2: MOVER -->
+      <!-- SUBPANEL MOVER -->
       <div id="subpanelMover" class="modal-subpanel">
         <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:8px;">
           Origen fijado: <strong id="txtOrigenModalMover" style="color:#fff;"></strong>
@@ -746,7 +873,7 @@
         <button class="btn-submit reubicacion" onclick="confirmarReubicacionModal()">Confirmar Reubicación</button>
       </div>
 
-      <!-- SUBPANEL 3: SALIDA -->
+      <!-- SUBPANEL SALIDA -->
       <div id="subpanelSalida" class="modal-subpanel">
         <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 14px;">
           ¿Confirmas el despacho de este pallet? La posición quedará desocupada (LIBRE) de inmediato.
@@ -754,7 +881,6 @@
         <button class="btn-submit salida" onclick="confirmarSalidaModal()">Confirmar Salida de Cámara</button>
       </div>
 
-      <!-- BOTÓN CANCELAR / VOLVER DE ALTO CONTRASTE -->
       <button type="button" class="btn-cancel-modal" onclick="cerrarModal()">
         <span>✕</span>
         <span>Cancelar / Volver al Mapa</span>
@@ -821,6 +947,39 @@
       }
     }
 
+    // Calcula los días exactos que lleva un pallet en cámara
+    function obtenerDiasEnCamara(item) {
+      if (item.dias != null && !isNaN(Number(item.dias))) {
+        return Number(item.dias);
+      }
+      if (!item.fechaEntrada) return 0;
+      try {
+        let dEntrada = null;
+        if (/^\d{2}\/\d{2}\/\d{4}/.test(item.fechaEntrada)) {
+          const parts = item.fechaEntrada.split(" ")[0].split("/");
+          dEntrada = new Date(parts[2], parts[1] - 1, parts[0]);
+        } else {
+          dEntrada = new Date(item.fechaEntrada);
+        }
+        if (isNaN(dEntrada.getTime())) return 0;
+        const diffMs = new Date() - dEntrada;
+        return Math.max(0, Math.floor(diffMs / (1000 * 60 * 60 * 24)));
+      } catch (e) {
+        return 0;
+      }
+    }
+
+    // Devuelve la clase de color según el rango de días FIFO solicitado
+    function obtenerClaseColorFIFO(item) {
+      if (item.estado !== "OCUPADO") return "slot-free";
+      const dias = obtenerDiasEnCamara(item);
+      if (dias <= 10) return "slot-green";
+      if (dias <= 30) return "slot-yellow";
+      if (dias <= 90) return "slot-red";
+      if (dias <= 180) return "slot-purple";
+      return "slot-black";
+    }
+
     async function descargarStockDesdeSheets() {
       if (!navigator.onLine) return;
 
@@ -836,6 +995,7 @@
               mapa[item.id].tarja = item.tarja != null ? String(item.tarja).trim() : "";
               mapa[item.id].adicionales = item.adicionales != null ? String(item.adicionales).trim() : "";
               mapa[item.id].fechaEntrada = item.fechaEntrada != null ? String(item.fechaEntrada).trim() : "";
+              mapa[item.id].dias = item.dias != null ? Number(item.dias) : null;
               mapa[item.id].especie = item.especie != null ? String(item.especie).trim() : "";
               mapa[item.id].subproducto = item.subproducto != null ? String(item.subproducto).trim() : "";
               mapa[item.id].envase = item.envase != null ? String(item.envase).trim() : "";
@@ -846,11 +1006,9 @@
             }
           });
           localStorage.setItem("stock_camara_local", JSON.stringify(mapa));
+          poblarSelectoresFiltroCruzado();
           actualizarListaRacks();
-          
-          const selRack = document.getElementById("selectorRackMapa");
-          const rActual = (selRack && selRack.value) ? selRack.value : "R15";
-          renderizarMatrizRack(rActual);
+          aplicarFiltrosCruzados();
           actualizarKPIs();
         }
       } catch (e) {
@@ -921,7 +1079,7 @@
             for (let pos = 1; pos <= 10; pos++) {
               const posStr = "POS" + (pos < 10 ? "0" + pos : pos);
               const id = `CAM3-${rStr}-${pStr}-${posStr}`;
-              mapa[id] = { id, rack: rStr, piso: pStr, pos: posStr, estado: "LIBRE", tarja: "", adicionales: "", fechaEntrada: "", especie: "", subproducto: "", envase: "", cajas: 0, kilos: 0, origen: "", fechaProceso: "" };
+              mapa[id] = { id, rack: rStr, piso: pStr, pos: posStr, estado: "LIBRE", tarja: "", adicionales: "", fechaEntrada: "", dias: null, especie: "", subproducto: "", envase: "", cajas: 0, kilos: 0, origen: "", fechaProceso: "" };
             }
           }
         }
@@ -930,7 +1088,58 @@
       return mapa;
     }
 
-    function actualizarListaRacks() {
+    // Llena los selectores de Especie y SubProducto con los datos reales en el mapa
+    function poblarSelectoresFiltroCruzado() {
+      const mapa = obtenerMapaLocal();
+      const selEsp = document.getElementById("filtroEspecie");
+      const selSub = document.getElementById("filtroSubProducto");
+      if (!selEsp || !selSub) return;
+
+      const vEspPrev = selEsp.value;
+      const vSubPrev = selSub.value;
+
+      const especiesSet = new Set();
+      const subproductosSet = new Set();
+
+      for (let k in mapa) {
+        const item = mapa[k];
+        if (item.estado === "OCUPADO") {
+          if (item.especie && item.especie !== "Sin info") {
+            item.especie.split("/").forEach(e => {
+              const limpio = e.trim().toUpperCase();
+              if (limpio) especiesSet.add(limpio);
+            });
+          }
+          if (item.subproducto && item.subproducto !== "N/A") {
+            item.subproducto.split("/").forEach(s => {
+              const limpio = s.trim().toUpperCase();
+              if (limpio) subproductosSet.add(limpio);
+            });
+          }
+        }
+      }
+
+      selEsp.innerHTML = '<option value="">Todas las Especies</option>';
+      Array.from(especiesSet).sort().forEach(esp => {
+        const opt = document.createElement("option");
+        opt.value = esp;
+        opt.textContent = esp;
+        selEsp.appendChild(opt);
+      });
+
+      selSub.innerHTML = '<option value="">Todos los SubProd.</option>';
+      Array.from(subproductosSet).sort().forEach(sub => {
+        const opt = document.createElement("option");
+        opt.value = sub;
+        opt.textContent = sub;
+        selSub.appendChild(opt);
+      });
+
+      selEsp.value = vEspPrev;
+      selSub.value = vSubPrev;
+    }
+
+    function actualizarListaRacks(racksConCoincidencia = null) {
       const rackMapSelect = document.getElementById("selectorRackMapa");
       if (!rackMapSelect) return;
 
@@ -951,11 +1160,123 @@
 
         const opt = document.createElement("option");
         opt.value = val;
-        opt.textContent = `Rack ${r} ${cuentaOcupados > 0 ? '🔴 (' + cuentaOcupados + ')' : ''}`;
+
+        let extraTxt = "";
+        if (racksConCoincidencia && racksConCoincidencia[val] !== undefined) {
+          extraTxt = ` 🎯 (${racksConCoincidencia[val]})`;
+        } else if (cuentaOcupados > 0) {
+          extraTxt = ` 🔴 (${cuentaOcupados})`;
+        }
+
+        opt.textContent = `Rack ${r}${extraTxt}`;
         rackMapSelect.appendChild(opt);
       }
 
       rackMapSelect.value = valorPrevio;
+    }
+
+    function cambiarRackDesdeSelector(rack) {
+      renderizarMatrizRack(rack);
+      aplicarEfectoFiltroEnGrid();
+    }
+
+    function aplicarFiltrosCruzados() {
+      const espFiltro = document.getElementById("filtroEspecie").value.trim().toUpperCase();
+      const subFiltro = document.getElementById("filtroSubProducto").value.trim().toUpperCase();
+
+      const banner = document.getElementById("radarBanner");
+      const tagsContainer = document.getElementById("radarTagsContainer");
+      const countTxt = document.getElementById("radarCountTxt");
+
+      const mapa = obtenerMapaLocal();
+      const racksMap = {};
+      let totalCoincidencias = 0;
+
+      const hayFiltro = (espFiltro !== "" || subFiltro !== "");
+
+      if (hayFiltro) {
+        for (let k in mapa) {
+          const item = mapa[k];
+          if (item.estado === "OCUPADO") {
+            const espItem = String(item.especie || "").toUpperCase();
+            const subItem = String(item.subproducto || "").toUpperCase();
+
+            const matchEsp = !espFiltro || espItem.includes(espFiltro);
+            const matchSub = !subFiltro || subItem.includes(subFiltro);
+
+            if (matchEsp && matchSub) {
+              totalCoincidencias++;
+              racksMap[item.rack] = (racksMap[item.rack] || 0) + 1;
+            }
+          }
+        }
+
+        banner.style.display = "flex";
+        tagsContainer.innerHTML = "";
+        countTxt.textContent = `🎯 ${totalCoincidencias} coincidencias en:`;
+
+        const racksArray = Object.keys(racksMap).sort();
+        if (racksArray.length === 0) {
+          tagsContainer.innerHTML = "<span style='color:#f87171;'>Sin coincidencias</span>";
+        } else {
+          racksArray.forEach(rVal => {
+            const tag = document.createElement("span");
+            tag.className = "radar-tag";
+            tag.innerHTML = `Rack ${parseInt(rVal.replace('R',''), 10)} <strong>(${racksMap[rVal]})</strong>`;
+            tag.onclick = () => {
+              document.getElementById("selectorRackMapa").value = rVal;
+              cambiarRackDesdeSelector(rVal);
+            };
+            tagsContainer.appendChild(tag);
+          });
+        }
+
+        actualizarListaRacks(racksMap);
+
+        // Si el rack actual no tiene coincidencias pero otros sí, saltar al primer rack con coincidencia
+        const rackActual = document.getElementById("selectorRackMapa").value;
+        if (!racksMap[rackActual] && racksArray.length > 0) {
+          document.getElementById("selectorRackMapa").value = racksArray[0];
+        }
+      } else {
+        banner.style.display = "none";
+        actualizarListaRacks(null);
+      }
+
+      const selR = document.getElementById("selectorRackMapa").value || "R15";
+      renderizarMatrizRack(selR);
+      aplicarEfectoFiltroEnGrid();
+    }
+
+    function aplicarEfectoFiltroEnGrid() {
+      const espFiltro = document.getElementById("filtroEspecie").value.trim().toUpperCase();
+      const subFiltro = document.getElementById("filtroSubProducto").value.trim().toUpperCase();
+      const hayFiltro = (espFiltro !== "" || subFiltro !== "");
+
+      const mapa = obtenerMapaLocal();
+      document.querySelectorAll(".slot-box").forEach(box => {
+        box.classList.remove("filter-match", "filter-dimmed");
+        const uId = box.dataset.uid;
+        const item = mapa[uId];
+
+        if (hayFiltro) {
+          if (item && item.estado === "OCUPADO") {
+            const espItem = String(item.especie || "").toUpperCase();
+            const subItem = String(item.subproducto || "").toUpperCase();
+
+            const matchEsp = !espFiltro || espItem.includes(espFiltro);
+            const matchSub = !subFiltro || subItem.includes(subFiltro);
+
+            if (matchEsp && matchSub) {
+              box.classList.add("filter-match");
+            } else {
+              box.classList.add("filter-dimmed");
+            }
+          } else {
+            box.classList.add("filter-dimmed");
+          }
+        }
+      });
     }
 
     function inicializarSelectoresModal() {
@@ -1012,11 +1333,21 @@
 
             const esOcupado = item.estado === 'OCUPADO';
             const tarjaTexto = item.tarja != null ? String(item.tarja) : "";
+            const dias = obtenerDiasEnCamara(item);
+            const claseColor = obtenerClaseColorFIFO(item);
 
             const box = document.createElement("div");
-            box.className = `slot-box ${esOcupado ? 'occupied' : 'free'}`;
+            box.className = `slot-box ${claseColor}`;
             box.dataset.uid = uId;
-            box.textContent = esOcupado ? (tarjaTexto ? tarjaTexto.substring(0, 5) : 'OCUP') : pos;
+
+            if (esOcupado) {
+              box.innerHTML = `
+                <div>${tarjaTexto ? tarjaTexto.substring(0, 5) : 'OCUP'}</div>
+                <div class="slot-days">${dias}d</div>
+              `;
+            } else {
+              box.textContent = pos;
+            }
 
             box.onclick = () => manejarClickPosicion(uId, item);
             posRow.appendChild(box);
@@ -1092,6 +1423,7 @@
         mapa[uDestino].tarja = tarja;
         mapa[uDestino].adicionales = extrasLimpias;
         mapa[uDestino].fechaEntrada = fechaEntradaDisplay;
+        mapa[uDestino].dias = 0;
         mapa[uDestino].especie = "Sincronizando con Produsis...";
         localStorage.setItem("stock_camara_local", JSON.stringify(mapa));
       }
@@ -1101,8 +1433,10 @@
       imagenComprimidaBase64 = "";
 
       actualizarContadores();
+      poblarSelectoresFiltroCruzado();
       actualizarListaRacks();
       renderizarMatrizRack(document.getElementById("selectorRackMapa").value);
+      aplicarEfectoFiltroEnGrid();
       cambiarPestana("mapa");
       alert(`✅ Ingreso de folio ${tarja} guardado.`);
     }
@@ -1122,7 +1456,6 @@
         rowAdicionales.style.display = "none";
       }
 
-      // Detalle Produsis
       document.getElementById("modalEspecie").textContent = item.especie ? item.especie : "Sin datos en Produsis";
       document.getElementById("modalSubProducto").textContent = item.subproducto ? item.subproducto : "N/A";
       document.getElementById("modalEnvase").textContent = item.envase ? item.envase : "N/A";
@@ -1130,15 +1463,15 @@
       document.getElementById("modalKilos").textContent = item.kilos ? item.kilos : "0";
       document.getElementById("modalOrigenBD").textContent = item.origen ? ("Fuente: " + item.origen) : "";
 
+      const dias = obtenerDiasEnCamara(item);
+      document.getElementById("modalDiasPermanencia").textContent = `${dias} día(s)`;
       document.getElementById("modalFechaProceso").textContent = formatearFechaDisplay(item.fechaProceso) || "Consultando...";
       document.getElementById("modalFechaEntrada").textContent = formatearFechaDisplay(item.fechaEntrada) || "Registrado";
 
-      // Precargar campos de Edición
       document.getElementById("mInputFolioGuia").value = String(item.tarja || "");
       document.getElementById("mInputFoliosExtras").value = (item.adicionales && item.adicionales !== "N/A") ? String(item.adicionales) : "";
       document.getElementById("mChkEsRecepcion").checked = false;
 
-      // Pestaña EDITAR por defecto
       cambiarSubAccionModal("EDITAR");
       document.getElementById("modalPallet").style.display = "flex";
     }
@@ -1207,9 +1540,11 @@
 
       cerrarModal();
       actualizarContadores();
+      poblarSelectoresFiltroCruzado();
       actualizarListaRacks();
       renderizarMatrizRack(document.getElementById("selectorRackMapa").value);
-      alert(`✅ Cambios guardados para posición ${uActual}. Se actualizará Produsis al sincronizar.`);
+      aplicarEfectoFiltroEnGrid();
+      alert(`✅ Cambios guardados para posición ${uActual}.`);
     }
 
     function confirmarReubicacionModal() {
@@ -1256,6 +1591,7 @@
         mapa[uOrigen].cajas = 0;
         mapa[uOrigen].kilos = 0;
         mapa[uOrigen].fechaProceso = "";
+        mapa[uOrigen].dias = null;
       }
       if (mapa[uDestino]) {
         mapa[uDestino].estado = "OCUPADO";
@@ -1267,13 +1603,16 @@
         mapa[uDestino].cajas = palletSeleccionadoModal.cajas;
         mapa[uDestino].kilos = palletSeleccionadoModal.kilos;
         mapa[uDestino].fechaProceso = palletSeleccionadoModal.fechaProceso;
+        mapa[uDestino].dias = palletSeleccionadoModal.dias;
       }
       localStorage.setItem("stock_camara_local", JSON.stringify(mapa));
 
       cerrarModal();
       actualizarContadores();
+      poblarSelectoresFiltroCruzado();
       actualizarListaRacks();
       renderizarMatrizRack(document.getElementById("selectorRackMapa").value);
+      aplicarEfectoFiltroEnGrid();
       alert(`✅ Pallet movido con éxito a ${uDestino}.`);
     }
 
@@ -1310,13 +1649,16 @@
         mapa[uOrigen].cajas = 0;
         mapa[uOrigen].kilos = 0;
         mapa[uOrigen].fechaProceso = "";
+        mapa[uOrigen].dias = null;
         localStorage.setItem("stock_camara_local", JSON.stringify(mapa));
       }
 
       cerrarModal();
       actualizarContadores();
+      poblarSelectoresFiltroCruzado();
       actualizarListaRacks();
       renderizarMatrizRack(document.getElementById("selectorRackMapa").value);
+      aplicarEfectoFiltroEnGrid();
       alert(`✅ Pallet despachado. La posición ${uOrigen} quedó LIBRE.`);
     }
 
@@ -1343,7 +1685,7 @@
 
       if (encontrado) {
         document.getElementById("selectorRackMapa").value = encontrado.rack;
-        renderizarMatrizRack(encontrado.rack);
+        cambiarRackDesdeSelector(encontrado.rack);
         setTimeout(() => {
           const matchBox = document.querySelector(`[data-uid="${encontrado.id}"]`);
           if (matchBox) matchBox.classList.add("search-match");
@@ -1556,6 +1898,7 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
+      poblarSelectoresFiltroCruzado();
       actualizarListaRacks();
       inicializarSelectoresModal();
       obtenerMapaLocal();
