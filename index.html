@@ -237,6 +237,14 @@
       border-color: var(--petroval-green);
     }
 
+    .checkbox-box {
+      background: #0d1e2e;
+      border: 1.5px solid var(--accent-blue);
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+
     .grid-3 {
       display: grid;
       grid-template-columns: 1fr 1fr 1fr;
@@ -398,27 +406,37 @@
       padding-bottom: 6px;
     }
 
+    /* Caja Produsis con Especie, Subproducto y Envase */
     .produsis-badge-box {
       background: #022c22;
       border: 1.5px solid var(--petroval-green);
-      padding: 10px 12px;
+      padding: 12px;
       border-radius: 8px;
       margin-bottom: 12px;
     }
 
     .produsis-especie {
-      font-size: 1rem;
+      font-size: 1.05rem;
       font-weight: 900;
       color: #34d399;
       margin-bottom: 4px;
     }
 
+    .produsis-sub-env {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
     .produsis-metrics {
       display: flex;
       justify-content: space-between;
-      font-size: 0.85rem;
-      color: #f1f5f9;
-      font-weight: 700;
+      font-size: 0.9rem;
+      color: #ffffff;
+      font-weight: 800;
+      padding-top: 6px;
+      border-top: 1px solid rgba(16, 185, 129, 0.3);
     }
 
     .modal-detail-row { margin-bottom: 6px; font-size: 0.82rem; }
@@ -531,7 +549,7 @@
     <div class="card">
       <div class="form-group" style="margin-bottom: 10px;">
         <label>🔍 Buscar Pallet o Tarja en Cámara</label>
-        <input type="text" id="buscadorTarja" placeholder="Escribe el folio (ej: 110309, 72880)..." oninput="buscarPalletEnMapa(this.value)">
+        <input type="text" id="buscadorTarja" placeholder="Escribe folio (ej: 110309, 72880, 85352)..." oninput="buscarPalletEnMapa(this.value)">
       </div>
 
       <div class="map-header">
@@ -563,9 +581,17 @@
         </div>
         <input type="hidden" id="ubicacionDestinoFija" value="CAM3-R01-P1-POS01">
 
+        <!-- Casilla para Indicar si es Recepción -->
+        <div class="checkbox-box">
+          <label style="display:flex; align-items:center; gap:10px; cursor:pointer; margin:0; color:#fff; font-size:0.85rem;">
+            <input type="checkbox" id="chkEsRecepcion" style="width:22px; height:22px; accent-color: var(--accent-blue);">
+            <span>¿Es Folio de Recepción / Huerto?</span>
+          </label>
+        </div>
+
         <div class="form-group">
           <label>Tarja / Folio Guía Principal</label>
-          <input type="text" id="tarjaGuia" placeholder="Ej: 110309" required autocomplete="off">
+          <input type="text" id="tarjaGuia" placeholder="Ej: 110309 ó 72880" required autocomplete="off">
         </div>
 
         <div class="form-group">
@@ -594,18 +620,23 @@
     </div>
   </main>
 
-  <!-- MODAL DETALLE PALLET CON PRODUSIS -->
+  <!-- MODAL CON DETALLE COMPLETO (ESPECIE, SUBPRODUCTO, ENVASE, KILOS Y CAJAS) -->
   <div id="modalPallet" class="modal-overlay">
     <div class="modal-content">
       <div id="modalUbicacionId" class="modal-title">CAM3-R14-P1-POS01</div>
 
+      <!-- Tarjeta Produsis Enriquecida -->
       <div class="produsis-badge-box">
-        <div id="modalEspecie" class="produsis-especie">Consultando producto...</div>
+        <div id="modalEspecie" class="produsis-especie">Consultando especie...</div>
+        <div class="produsis-sub-env">
+          <div>SubProducto: <strong id="modalSubProducto" style="color:#fff;"></strong></div>
+          <div>Envase: <strong id="modalEnvase" style="color:#fff;"></strong></div>
+        </div>
         <div class="produsis-metrics">
           <span>📦 <strong id="modalCajas">0</strong> Cajas</span>
           <span>⚖️ <strong id="modalKilos">0</strong> Kg Netos</span>
         </div>
-        <div id="modalOrigenBD" style="font-size:0.7rem; color:var(--text-muted); margin-top:4px;"></div>
+        <div id="modalOrigenBD" style="font-size:0.7rem; color:var(--text-muted); margin-top:6px;"></div>
       </div>
 
       <div class="modal-detail-row"><span>Tarja Guía:</span> <strong id="modalTarjaGuia" style="color: #fff;"></strong></div>
@@ -667,7 +698,6 @@
     let imagenComprimidaBase64 = "";
     let palletSeleccionadoModal = null;
 
-    // Sanitiza automáticamente comas, espacios o barras por guiones "-"
     function sanitizarGuiones(input) {
       input.value = input.value.replace(/[\s,;/]+/g, '-');
     }
@@ -688,6 +718,8 @@
               mapa[item.id].adicionales = item.adicionales != null ? String(item.adicionales).trim() : "";
               mapa[item.id].fecha = item.fecha != null ? String(item.fecha).trim() : "";
               mapa[item.id].especie = item.especie != null ? String(item.especie).trim() : "";
+              mapa[item.id].subproducto = item.subproducto != null ? String(item.subproducto).trim() : "";
+              mapa[item.id].envase = item.envase != null ? String(item.envase).trim() : "";
               mapa[item.id].cajas = item.cajas != null ? item.cajas : 0;
               mapa[item.id].kilos = item.kilos != null ? item.kilos : 0;
               mapa[item.id].origen = item.origen != null ? String(item.origen).trim() : "";
@@ -770,7 +802,7 @@
             for (let pos = 1; pos <= 10; pos++) {
               const posStr = "POS" + (pos < 10 ? "0" + pos : pos);
               const id = `CAM3-${rStr}-${pStr}-${posStr}`;
-              mapa[id] = { id, rack: rStr, piso: pStr, pos: posStr, estado: "LIBRE", tarja: "", adicionales: "", fecha: "", especie: "", cajas: 0, kilos: 0, origen: "" };
+              mapa[id] = { id, rack: rStr, piso: pStr, pos: posStr, estado: "LIBRE", tarja: "", adicionales: "", fecha: "", especie: "", subproducto: "", envase: "", cajas: 0, kilos: 0, origen: "" };
             }
           }
         }
@@ -895,6 +927,7 @@
       cambiarPestana("operacion");
       document.getElementById("tarjaGuia").value = "";
       document.getElementById("tarjasAdicionales").value = "";
+      document.getElementById("chkEsRecepcion").checked = false;
       document.getElementById("fotoPreview").style.display = "none";
       imagenComprimidaBase64 = "";
       document.getElementById("tarjaGuia").focus();
@@ -905,6 +938,7 @@
       const tarja = document.getElementById("tarjaGuia").value.trim().toUpperCase();
       const uDestino = document.getElementById("ubicacionDestinoFija").value;
       const extrasLimpias = document.getElementById("tarjasAdicionales").value.trim().replace(/[\s,;/]+/g, '-').replace(/^-+|-+$/g, '');
+      const esRecepcion = document.getElementById("chkEsRecepcion").checked;
 
       if (!tarja) {
         alert("Ingrese la tarja o folio guía.");
@@ -917,6 +951,7 @@
         tipoAccion: "INGRESO",
         tarjaGuia: tarja,
         tarjasAdicionales: extrasLimpias,
+        esRecepcion: esRecepcion,
         camaraOrigen: "",
         ubicacionOrigen: "",
         camaraDestino: "Cámara 03",
@@ -935,6 +970,7 @@
         mapa[uDestino].tarja = tarja;
         mapa[uDestino].adicionales = extrasLimpias;
         mapa[uDestino].fecha = "Reciente";
+        mapa[uDestino].especie = "Sincronizando...";
         localStorage.setItem("stock_camara_local", JSON.stringify(mapa));
       }
 
@@ -946,7 +982,7 @@
       actualizarListaRacks();
       renderizarMatrizRack(document.getElementById("selectorRackMapa").value);
       cambiarPestana("mapa");
-      alert(`✅ Ingreso de pallet ${tarja} registrado en ${uDestino}.`);
+      alert(`✅ Ingreso de pallet ${tarja} guardado.`);
     }
 
     function abrirModalPalletOcupado(ubicacionId, item) {
@@ -955,8 +991,10 @@
       document.getElementById("txtOrigenModalMover").textContent = ubicacionId;
       document.getElementById("modalTarjaGuia").textContent = String(item.tarja || "Sin Tarja");
 
-      // Detalle Produsis
-      document.getElementById("modalEspecie").textContent = item.especie ? item.especie : "Sin datos de especie";
+      // Detalle Produsis con Especie, Subproducto y Envase
+      document.getElementById("modalEspecie").textContent = item.especie ? item.especie : "Sin datos en Produsis";
+      document.getElementById("modalSubProducto").textContent = item.subproducto ? item.subproducto : "N/A";
+      document.getElementById("modalEnvase").textContent = item.envase ? item.envase : "N/A";
       document.getElementById("modalCajas").textContent = item.cajas ? item.cajas : "0";
       document.getElementById("modalKilos").textContent = item.kilos ? item.kilos : "0";
       document.getElementById("modalOrigenBD").textContent = item.origen ? ("Fuente: " + item.origen) : "";
@@ -1034,6 +1072,8 @@
         mapa[uOrigen].tarja = "";
         mapa[uOrigen].adicionales = "";
         mapa[uOrigen].especie = "";
+        mapa[uOrigen].subproducto = "";
+        mapa[uOrigen].envase = "";
         mapa[uOrigen].cajas = 0;
         mapa[uOrigen].kilos = 0;
       }
@@ -1043,6 +1083,8 @@
         mapa[uDestino].adicionales = palletSeleccionadoModal.adicionales;
         mapa[uDestino].fecha = "Reciente";
         mapa[uDestino].especie = palletSeleccionadoModal.especie;
+        mapa[uDestino].subproducto = palletSeleccionadoModal.subproducto;
+        mapa[uDestino].envase = palletSeleccionadoModal.envase;
         mapa[uDestino].cajas = palletSeleccionadoModal.cajas;
         mapa[uDestino].kilos = palletSeleccionadoModal.kilos;
       }
@@ -1124,6 +1166,8 @@
         mapa[uOrigen].tarja = "";
         mapa[uOrigen].adicionales = "";
         mapa[uOrigen].especie = "";
+        mapa[uOrigen].subproducto = "";
+        mapa[uOrigen].envase = "";
         mapa[uOrigen].cajas = 0;
         mapa[uOrigen].kilos = 0;
         localStorage.setItem("stock_camara_local", JSON.stringify(mapa));
@@ -1149,8 +1193,9 @@
         const t = String(p.tarja || "").toUpperCase();
         const a = String(p.adicionales || "").toUpperCase();
         const esp = String(p.especie || "").toUpperCase();
+        const sub = String(p.subproducto || "").toUpperCase();
 
-        if (p.estado === "OCUPADO" && (t.includes(termino) || a.includes(termino) || esp.includes(termino))) {
+        if (p.estado === "OCUPADO" && (t.includes(termino) || a.includes(termino) || esp.includes(termino) || sub.includes(termino))) {
           encontrado = p;
           break;
         }
