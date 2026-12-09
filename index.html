@@ -267,6 +267,20 @@
       gap: 8px;
     }
 
+    /* Caja de error de duplicado (sin bloqueos ni alerts infinitos) */
+    .duplicate-alert-box {
+      display: none;
+      background: #450a0a;
+      border: 1.5px solid #ef4444;
+      color: #fecaca;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      line-height: 1.35;
+    }
+
     .form-group { margin-bottom: 10px; }
 
     label {
@@ -763,6 +777,9 @@
         </div>
         <input type="hidden" id="ubicacionDestinoFija" value="CAM3-R01-P1-POS01">
 
+        <!-- Caja de Alerta Visual en Línea para Ingreso -->
+        <div id="alertaDuplicadoIngreso" class="duplicate-alert-box"></div>
+
         <div class="checkbox-box">
           <label style="display:flex; align-items:center; gap:10px; cursor:pointer; margin:0; color:#fff; font-size:0.85rem;">
             <input type="checkbox" id="chkEsRecepcion" style="width:22px; height:22px; accent-color: var(--accent-blue);">
@@ -772,12 +789,12 @@
 
         <div class="form-group">
           <label>Folio Guía Principal</label>
-          <input type="text" id="tarjaGuia" placeholder="Ej: 110309 ó 72880" required autocomplete="off" onblur="validarFolioEnVivo(this.value)">
+          <input type="text" id="tarjaGuia" placeholder="Ej: 110309 ó 72880" required autocomplete="off" oninput="comprobarDuplicadosIngresoEnVivo()">
         </div>
 
         <div class="form-group">
           <label>Folios Extras (Separados por guion "-")</label>
-          <input type="text" id="tarjasAdicionales" placeholder="Ej: 109777-109831-108727" autocomplete="off" oninput="sanitizarGuiones(this)">
+          <input type="text" id="tarjasAdicionales" placeholder="Ej: 109777-109831-108727" autocomplete="off" oninput="sanitizarGuiones(this); comprobarDuplicadosIngresoEnVivo()">
         </div>
 
         <div class="camera-box">
@@ -788,7 +805,7 @@
           <img id="fotoPreview" class="preview-img" alt="Vista previa de tarjas">
         </div>
 
-        <button type="submit" class="btn-submit ingreso">Guardar Ingreso en Pallet</button>
+        <button type="submit" id="btnGuardarIngreso" class="btn-submit ingreso">Guardar Ingreso en Pallet</button>
       </div>
     </form>
   </main>
@@ -834,13 +851,16 @@
 
       <!-- SUBPANEL EDITAR -->
       <div id="subpanelEditar" class="modal-subpanel active">
+        <!-- Caja de Alerta Visual para Edición -->
+        <div id="alertaDuplicadoEditar" class="duplicate-alert-box"></div>
+
         <div class="form-group">
           <label>Folio Guía (Corregir si hubo error):</label>
-          <input type="text" id="mInputFolioGuia" placeholder="Ej: 110309">
+          <input type="text" id="mInputFolioGuia" placeholder="Ej: 110309" oninput="comprobarDuplicadosEditarEnVivo()">
         </div>
         <div class="form-group">
           <label>Folios Extras (Separados por guion "-"):</label>
-          <input type="text" id="mInputFoliosExtras" placeholder="Ej: 109777-109831-108727" oninput="sanitizarGuiones(this)">
+          <input type="text" id="mInputFoliosExtras" placeholder="Ej: 109777-109831-108727" oninput="sanitizarGuiones(this); comprobarDuplicadosEditarEnVivo()">
         </div>
         <div class="checkbox-box" style="margin-bottom: 12px;">
           <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin:0; color:#fff; font-size:0.8rem;">
@@ -848,7 +868,7 @@
             <span>¿Es Folio de Recepción / Huerto?</span>
           </label>
         </div>
-        <button class="btn-submit actualizar" onclick="confirmarEdicionModal()">💾 Guardar Cambios en Pallet</button>
+        <button type="button" id="btnGuardarEdicion" class="btn-submit actualizar" onclick="confirmarEdicionModal()">💾 Guardar Cambios en Pallet</button>
       </div>
 
       <!-- SUBPANEL MOVER -->
@@ -970,9 +990,9 @@
       return "slot-black";
     }
 
-    // ==========================================
-    // MOTOR DE RESTRICCIÓN DE DUPLICADOS EN TIEMPO REAL
-    // ==========================================
+    // ========================================================
+    // MOTOR DE RESTRICCIÓN DE DUPLICADOS (100% LIBRE DE BUCLES)
+    // ========================================================
     function verificarDuplicadosEnCamara(folioGuia, foliosExtras, ubicacionExcluida = null) {
       const foliosAValidar = [];
       const guiaLimpio = String(folioGuia || "").trim().toUpperCase();
@@ -982,17 +1002,16 @@
 
       if (foliosExtras) {
         const partes = String(foliosExtras).split("-");
-        partes.forEach(p => {
+        for (let p of partes) {
           const ex = p.trim().toUpperCase();
           if (ex && ex !== "N/A") {
-            // Validar que no se repita en el mismo formulario
             const yaEnLista = foliosAValidar.find(item => item.folio === ex);
             if (yaEnLista) {
-              return `El folio ${ex} está escrito dos veces en el mismo pallet (aparece como ${yaEnLista.tipoEntrada} y Folio Extra).`;
+              return `El folio "${ex}" está repetido en este mismo pallet (aparece como ${yaEnLista.tipoEntrada} y Folio Extra).`;
             }
             foliosAValidar.push({ folio: ex, tipoEntrada: "Folio Extra" });
           }
-        });
+        }
       }
 
       const mapa = obtenerMapaLocal();
@@ -1007,24 +1026,56 @@
 
           for (let v of foliosAValidar) {
             if (v.folio === gOcupado) {
-              return `El folio "${v.folio}" ya se encuentra ingresado en la posición:\n📍 ${uId} (Rack ${item.rack.replace('R','')}, Piso ${item.piso.replace('P','')}, Posición ${item.pos.replace('POS','')})\nComo: Folio Guía del pallet.`;
+              return `El folio "${v.folio}" ya está ingresado en la posición:\n📍 ${uId} (Rack ${item.rack.replace('R','')}, Piso ${item.piso.replace('P','')}, Posición ${item.pos.replace('POS','')})\nComo: Folio Guía del pallet.`;
             }
             if (extrasOcupados.includes(v.folio)) {
-              return `El folio "${v.folio}" ya se encuentra ingresado en la posición:\n📍 ${uId} (Rack ${item.rack.replace('R','')}, Piso ${item.piso.replace('P','')}, Posición ${item.pos.replace('POS','')})\nComo: Folio Extra del pallet.`;
+              return `El folio "${v.folio}" ya está ingresado en la posición:\n📍 ${uId} (Rack ${item.rack.replace('R','')}, Piso ${item.piso.replace('P','')}, Posición ${item.pos.replace('POS','')})\nComo: Folio Extra del pallet.`;
             }
           }
         }
       }
 
-      return null; // Sin duplicados
+      return null;
     }
 
-    function validarFolioEnVivo(valor) {
-      if (!valor) return;
-      const error = verificarDuplicadosEnCamara(valor, "", null);
-      if (error) {
-        alert("⛔ ALERTA DE DUPLICADO:\n\n" + error);
-        document.getElementById("tarjaGuia").focus();
+    // Validación visual para formulario de Ingreso (sin alerts que bloqueen)
+    function comprobarDuplicadosIngresoEnVivo() {
+      const g = document.getElementById("tarjaGuia").value;
+      const ex = document.getElementById("tarjasAdicionales").value;
+      const box = document.getElementById("alertaDuplicadoIngreso");
+      const btn = document.getElementById("btnGuardarIngreso");
+
+      const err = verificarDuplicadosEnCamara(g, ex, null);
+      if (err) {
+        box.style.display = "block";
+        box.innerHTML = `⚠️ <strong>RESTRICCIÓN DE DUPLICADO:</strong><br>${err.replace(/\n/g, '<br>')}`;
+        btn.disabled = true;
+        btn.style.opacity = "0.5";
+      } else {
+        box.style.display = "none";
+        btn.disabled = false;
+        btn.style.opacity = "1";
+      }
+    }
+
+    // Validación visual para modal de Edición (sin alerts que bloqueen)
+    function comprobarDuplicadosEditarEnVivo() {
+      if (!palletSeleccionadoModal) return;
+      const g = document.getElementById("mInputFolioGuia").value;
+      const ex = document.getElementById("mInputFoliosExtras").value;
+      const box = document.getElementById("alertaDuplicadoEditar");
+      const btn = document.getElementById("btnGuardarEdicion");
+
+      const err = verificarDuplicadosEnCamara(g, ex, palletSeleccionadoModal.ubicacionId);
+      if (err) {
+        box.style.display = "block";
+        box.innerHTML = `⚠️ <strong>RESTRICCIÓN DE DUPLICADO:</strong><br>${err.replace(/\n/g, '<br>')}`;
+        btn.disabled = true;
+        btn.style.opacity = "0.5";
+      } else {
+        box.style.display = "none";
+        btn.disabled = false;
+        btn.style.opacity = "1";
       }
     }
 
@@ -1420,6 +1471,15 @@
     function prepararIngresoEnUbicacion(ubicacionId) {
       document.getElementById("ubicacionDestinoFija").value = ubicacionId;
       document.getElementById("txtUbicacionFija").textContent = ubicacionId;
+      
+      const boxAlerta = document.getElementById("alertaDuplicadoIngreso");
+      if (boxAlerta) boxAlerta.style.display = "none";
+      const btnGuardar = document.getElementById("btnGuardarIngreso");
+      if (btnGuardar) {
+        btnGuardar.disabled = false;
+        btnGuardar.style.opacity = "1";
+      }
+
       cambiarPestana("operacion");
       document.getElementById("tarjaGuia").value = "";
       document.getElementById("tarjasAdicionales").value = "";
@@ -1441,10 +1501,11 @@
         return;
       }
 
-      // VALIDACIÓN ESTRICTA ANTI-DUPLICADOS
       const errorDuplicado = verificarDuplicadosEnCamara(tarja, extrasLimpias, null);
       if (errorDuplicado) {
-        alert("⛔ RESTRICCIÓN DE DUPLICADO:\n\n" + errorDuplicado + "\n\nCorrige el número antes de guardar.");
+        const box = document.getElementById("alertaDuplicadoIngreso");
+        box.style.display = "block";
+        box.innerHTML = `⚠️ <strong>RESTRICCIÓN DE DUPLICADO:</strong><br>${errorDuplicado.replace(/\n/g, '<br>')}`;
         return;
       }
 
@@ -1525,6 +1586,14 @@
       document.getElementById("mInputFoliosExtras").value = (item.adicionales && item.adicionales !== "N/A") ? String(item.adicionales) : "";
       document.getElementById("mChkEsRecepcion").checked = false;
 
+      const boxAlerta = document.getElementById("alertaDuplicadoEditar");
+      if (boxAlerta) boxAlerta.style.display = "none";
+      const btnGuardar = document.getElementById("btnGuardarEdicion");
+      if (btnGuardar) {
+        btnGuardar.disabled = false;
+        btnGuardar.style.opacity = "1";
+      }
+
       cambiarSubAccionModal("EDITAR");
       document.getElementById("modalPallet").style.display = "flex";
     }
@@ -1564,10 +1633,11 @@
 
       const uActual = palletSeleccionadoModal.ubicacionId;
 
-      // VALIDACIÓN ANTI-DUPLICADOS EN EDICIÓN (Excluyendo la posición actual)
       const errorDuplicado = verificarDuplicadosEnCamara(nuevoGuia, nuevosExtras, uActual);
       if (errorDuplicado) {
-        alert("⛔ RESTRICCIÓN DE DUPLICADO:\n\n" + errorDuplicado + "\n\nCorrige el número antes de guardar.");
+        const box = document.getElementById("alertaDuplicadoEditar");
+        box.style.display = "block";
+        box.innerHTML = `⚠️ <strong>RESTRICCIÓN DE DUPLICADO:</strong><br>${errorDuplicado.replace(/\n/g, '<br>')}`;
         return;
       }
 
