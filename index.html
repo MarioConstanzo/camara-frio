@@ -200,7 +200,6 @@
       margin-bottom: 12px;
     }
 
-    /* Barra de Filtros Cruzados */
     .filter-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -405,7 +404,6 @@
 
     .slot-box:active { transform: scale(0.92); }
 
-    /* Clases de Color FIFO */
     .slot-box.slot-free { 
       background: var(--fifo-free); 
       color: #64748b; 
@@ -449,7 +447,6 @@
       font-weight: 700;
     }
 
-    /* Efectos del Filtro Radar */
     .slot-box.filter-match {
       outline: 3px solid #38bdf8;
       box-shadow: 0 0 8px #38bdf8;
@@ -472,7 +469,6 @@
       50% { transform: scale(1.08); }
     }
 
-    /* Leyenda FIFO */
     .legend-box {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -487,7 +483,6 @@
     .legend-item { display: flex; align-items: center; gap: 6px; }
     .legend-dot { width: 14px; height: 14px; border-radius: 4px; flex-shrink: 0; }
 
-    /* Modales */
     .modal-overlay {
       display: none;
       position: fixed;
@@ -691,7 +686,7 @@
     <button id="tabBtnHistorial" class="tab-btn" onclick="cambiarPestana('historial')">Cola (<span id="totalPendientes">0</span>)</button>
   </div>
 
-  <!-- PESTAÑA 1: MAPA CON FILTROS CRUZADOS Y CÓDIGO CROMÁTICO FIFO -->
+  <!-- PESTAÑA 1: MAPA -->
   <main id="panelMapa" class="panel active">
     <div class="card">
       <div class="form-group" style="margin-bottom: 8px;">
@@ -699,7 +694,6 @@
         <input type="text" id="buscadorTarja" placeholder="Escribe folio (ej: 110309, 72880, 91381)..." oninput="buscarPalletEnMapa(this.value)">
       </div>
 
-      <!-- BARRA DE FILTROS CRUZADOS (ESPECIE Y SUBPRODUCTO) -->
       <div class="filter-grid">
         <div class="form-group" style="margin:0;">
           <label>🍇 Filtrar por Especie</label>
@@ -715,7 +709,6 @@
         </div>
       </div>
 
-      <!-- BANNER INFORMATIVO RADAR (RACKS DONDE HAY COINCIDENCIAS) -->
       <div id="radarBanner" class="radar-banner">
         <span id="radarCountTxt">Coincidencias:</span>
         <div id="radarTagsContainer" style="display:inline-flex; gap:5px; flex-wrap:wrap;"></div>
@@ -728,7 +721,6 @@
 
       <div id="rackMatrix" class="rack-grid"></div>
 
-      <!-- LEYENDA FIFO DE 6 COLORES -->
       <div class="legend-box">
         <div class="legend-item">
           <div class="legend-dot" style="background: var(--fifo-free); border: 1.5px solid #334155;"></div>
@@ -780,7 +772,7 @@
 
         <div class="form-group">
           <label>Folio Guía Principal</label>
-          <input type="text" id="tarjaGuia" placeholder="Ej: 110309 ó 72880" required autocomplete="off">
+          <input type="text" id="tarjaGuia" placeholder="Ej: 110309 ó 72880" required autocomplete="off" onblur="validarFolioEnVivo(this.value)">
         </div>
 
         <div class="form-group">
@@ -947,7 +939,6 @@
       }
     }
 
-    // Calcula los días exactos que lleva un pallet en cámara
     function obtenerDiasEnCamara(item) {
       if (item.dias != null && !isNaN(Number(item.dias))) {
         return Number(item.dias);
@@ -969,7 +960,6 @@
       }
     }
 
-    // Devuelve la clase de color según el rango de días FIFO solicitado
     function obtenerClaseColorFIFO(item) {
       if (item.estado !== "OCUPADO") return "slot-free";
       const dias = obtenerDiasEnCamara(item);
@@ -978,6 +968,64 @@
       if (dias <= 90) return "slot-red";
       if (dias <= 180) return "slot-purple";
       return "slot-black";
+    }
+
+    // ==========================================
+    // MOTOR DE RESTRICCIÓN DE DUPLICADOS EN TIEMPO REAL
+    // ==========================================
+    function verificarDuplicadosEnCamara(folioGuia, foliosExtras, ubicacionExcluida = null) {
+      const foliosAValidar = [];
+      const guiaLimpio = String(folioGuia || "").trim().toUpperCase();
+      if (guiaLimpio && guiaLimpio !== "SIN TARJA" && guiaLimpio !== "N/A") {
+        foliosAValidar.push({ folio: guiaLimpio, tipoEntrada: "Folio Guía" });
+      }
+
+      if (foliosExtras) {
+        const partes = String(foliosExtras).split("-");
+        partes.forEach(p => {
+          const ex = p.trim().toUpperCase();
+          if (ex && ex !== "N/A") {
+            // Validar que no se repita en el mismo formulario
+            const yaEnLista = foliosAValidar.find(item => item.folio === ex);
+            if (yaEnLista) {
+              return `El folio ${ex} está escrito dos veces en el mismo pallet (aparece como ${yaEnLista.tipoEntrada} y Folio Extra).`;
+            }
+            foliosAValidar.push({ folio: ex, tipoEntrada: "Folio Extra" });
+          }
+        });
+      }
+
+      const mapa = obtenerMapaLocal();
+
+      for (let uId in mapa) {
+        if (ubicacionExcluida && uId === ubicacionExcluida) continue;
+
+        const item = mapa[uId];
+        if (item.estado === "OCUPADO") {
+          const gOcupado = String(item.tarja || "").trim().toUpperCase();
+          const extrasOcupados = String(item.adicionales || "").split("-").map(x => x.trim().toUpperCase()).filter(Boolean);
+
+          for (let v of foliosAValidar) {
+            if (v.folio === gOcupado) {
+              return `El folio "${v.folio}" ya se encuentra ingresado en la posición:\n📍 ${uId} (Rack ${item.rack.replace('R','')}, Piso ${item.piso.replace('P','')}, Posición ${item.pos.replace('POS','')})\nComo: Folio Guía del pallet.`;
+            }
+            if (extrasOcupados.includes(v.folio)) {
+              return `El folio "${v.folio}" ya se encuentra ingresado en la posición:\n📍 ${uId} (Rack ${item.rack.replace('R','')}, Piso ${item.piso.replace('P','')}, Posición ${item.pos.replace('POS','')})\nComo: Folio Extra del pallet.`;
+            }
+          }
+        }
+      }
+
+      return null; // Sin duplicados
+    }
+
+    function validarFolioEnVivo(valor) {
+      if (!valor) return;
+      const error = verificarDuplicadosEnCamara(valor, "", null);
+      if (error) {
+        alert("⛔ ALERTA DE DUPLICADO:\n\n" + error);
+        document.getElementById("tarjaGuia").focus();
+      }
     }
 
     async function descargarStockDesdeSheets() {
@@ -1088,7 +1136,6 @@
       return mapa;
     }
 
-    // Llena los selectores de Especie y SubProducto con los datos reales en el mapa
     function poblarSelectoresFiltroCruzado() {
       const mapa = obtenerMapaLocal();
       const selEsp = document.getElementById("filtroEspecie");
@@ -1233,7 +1280,6 @@
 
         actualizarListaRacks(racksMap);
 
-        // Si el rack actual no tiene coincidencias pero otros sí, saltar al primer rack con coincidencia
         const rackActual = document.getElementById("selectorRackMapa").value;
         if (!racksMap[rackActual] && racksArray.length > 0) {
           document.getElementById("selectorRackMapa").value = racksArray[0];
@@ -1395,6 +1441,13 @@
         return;
       }
 
+      // VALIDACIÓN ESTRICTA ANTI-DUPLICADOS
+      const errorDuplicado = verificarDuplicadosEnCamara(tarja, extrasLimpias, null);
+      if (errorDuplicado) {
+        alert("⛔ RESTRICCIÓN DE DUPLICADO:\n\n" + errorDuplicado + "\n\nCorrige el número antes de guardar.");
+        return;
+      }
+
       const ahoraD = new Date();
       const fechaEntradaDisplay = ("0" + ahoraD.getDate()).slice(-2) + "/" + ("0" + (ahoraD.getMonth()+1)).slice(-2) + "/" + ahoraD.getFullYear() + " " + ("0" + ahoraD.getHours()).slice(-2) + ":" + ("0" + ahoraD.getMinutes()).slice(-2);
 
@@ -1510,6 +1563,14 @@
       }
 
       const uActual = palletSeleccionadoModal.ubicacionId;
+
+      // VALIDACIÓN ANTI-DUPLICADOS EN EDICIÓN (Excluyendo la posición actual)
+      const errorDuplicado = verificarDuplicadosEnCamara(nuevoGuia, nuevosExtras, uActual);
+      if (errorDuplicado) {
+        alert("⛔ RESTRICCIÓN DE DUPLICADO:\n\n" + errorDuplicado + "\n\nCorrige el número antes de guardar.");
+        return;
+      }
+
       const ahoraD = new Date();
 
       const registro = {
@@ -1561,8 +1622,13 @@
         return;
       }
 
-      const ahoraD = new Date();
       const mapa = obtenerMapaLocal();
+      if (mapa[uDestino] && mapa[uDestino].estado === "OCUPADO") {
+        alert(`⛔ La posición ${uDestino} ya está OCUPADA por el folio ${mapa[uDestino].tarja}. Despáchalo o muévelo antes de usar esta posición.`);
+        return;
+      }
+
+      const ahoraD = new Date();
       const registro = {
         idEvento: "EVT-" + Date.now(),
         fechaHora: ahoraD.toISOString(),
