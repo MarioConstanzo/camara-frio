@@ -163,7 +163,6 @@
       font-weight: 700;
     }
 
-    /* Pestañas: Mapa, Totales y Cola */
     .nav-tabs {
       display: flex;
       gap: 6px;
@@ -497,7 +496,7 @@
     .legend-item { display: flex; align-items: center; gap: 6px; }
     .legend-dot { width: 14px; height: 14px; border-radius: 4px; flex-shrink: 0; }
 
-    /* Estilos de la Pestaña Totales */
+    /* Totales */
     .summary-product-group {
       background: var(--card-inner);
       border: 1px solid var(--border);
@@ -563,7 +562,7 @@
       flex-shrink: 0;
     }
 
-    /* Modales */
+    /* Modal Contextual */
     .modal-overlay {
       display: none;
       position: fixed;
@@ -586,13 +585,30 @@
       overflow-y: auto;
     }
 
-    .modal-title {
-      font-size: 1.15rem;
-      font-weight: 900;
-      color: var(--petroval-green);
+    .modal-title-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       margin-bottom: 10px;
       border-bottom: 1px solid var(--border);
       padding-bottom: 6px;
+    }
+
+    .modal-title {
+      font-size: 1.12rem;
+      font-weight: 900;
+      color: var(--petroval-green);
+    }
+
+    .badge-mixto {
+      background: #7c3aed;
+      color: #fff;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
     }
 
     .produsis-badge-box {
@@ -625,6 +641,52 @@
       font-weight: 800;
       padding-top: 6px;
       border-top: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    /* Caja de Desglose para Pallets Mixtos */
+    .desglose-container {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .desglose-item {
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(30, 58, 95, 0.4);
+      font-size: 0.78rem;
+    }
+
+    .desglose-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .desglose-item:first-child {
+      padding-top: 0;
+    }
+
+    .desglose-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2px;
+    }
+
+    .desglose-folio {
+      font-weight: 900;
+      color: #38bdf8;
+    }
+
+    .desglose-rol {
+      background: #1e293b;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.65rem;
+      color: #94a3b8;
+      font-weight: 800;
     }
 
     .modal-detail-row { margin-bottom: 7px; font-size: 0.82rem; }
@@ -762,7 +824,6 @@
     <div class="kpi-card"><div id="kpiPorcentaje" class="kpi-num" style="color: #38bdf8;">0%</div><div class="kpi-label">% Ocupación</div></div>
   </div>
 
-  <!-- NAVEGACIÓN: MAPA, TOTALES Y COLA -->
   <div class="nav-tabs">
     <button id="tabBtnMapa" class="tab-btn active" onclick="cambiarPestana('mapa')">🗺️ Mapa Racks</button>
     <button id="tabBtnTotales" class="tab-btn" onclick="cambiarPestana('totales')">📊 Totales</button>
@@ -833,7 +894,7 @@
     </div>
   </main>
 
-  <!-- PESTAÑA 2: NUEVA PESTAÑA TOTALES EN CÁMARA (CATEGORIZADO POR ESPECIE Y SUBPRODUCTO) -->
+  <!-- PESTAÑA 2: TOTALES EN CÁMARA -->
   <main id="panelTotales" class="panel">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -841,7 +902,6 @@
         <span id="txtUltimaActualizacionTotales" style="font-size:0.7rem; color:var(--text-muted);">En vivo</span>
       </div>
 
-      <!-- Resumen General -->
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
         <div style="background:var(--card-inner); border:1px solid var(--border); padding:10px; border-radius:8px; text-align:center;">
           <div style="font-size:0.7rem; color:var(--text-muted); font-weight:bold; text-transform:uppercase;">Total Cajas</div>
@@ -857,7 +917,6 @@
         <input type="text" id="buscadorEnTotales" placeholder="🔍 Filtrar resumen por producto o subproducto..." oninput="filtrarAcordeonTotales(this.value)">
       </div>
 
-      <!-- Contenedor dinámico de totales -->
       <div id="contenedorGruposTotales"></div>
     </div>
   </main>
@@ -915,14 +974,18 @@
     </div>
   </main>
 
-  <!-- MODAL DETALLE PALLET OCUPADO -->
+  <!-- MODAL DETALLE PALLET OCUPADO (ADAPTATIVO) -->
   <div id="modalPallet" class="modal-overlay">
     <div class="modal-content">
-      <div id="modalUbicacionId" class="modal-title">CAM3-R14-P1-POS01</div>
+      <div class="modal-title-box">
+        <div id="modalUbicacionId" class="modal-title">CAM3-R14-P1-POS01</div>
+        <span id="badgePalletMixto" class="badge-mixto" style="display:none;">🔀 Pallet Mixto</span>
+      </div>
 
+      <!-- Tarjeta Resumen Produsis -->
       <div class="produsis-badge-box">
         <div id="modalEspecie" class="produsis-especie">Consultando especie...</div>
-        <div class="produsis-sub-env">
+        <div id="modalBoxSubEnv" class="produsis-sub-env">
           <div>SubProducto: <strong id="modalSubProducto" style="color:#fff;"></strong></div>
           <div>Envase: <strong id="modalEnvase" style="color:#fff;"></strong></div>
         </div>
@@ -931,6 +994,14 @@
           <span>⚖️ <strong id="modalKilos">0</strong> Kg Netos</span>
         </div>
         <div id="modalOrigenBD" style="font-size:0.7rem; color:var(--text-muted); margin-top:6px;"></div>
+      </div>
+
+      <!-- Contenedor de Desglose para Pallets Mixtos -->
+      <div id="contenedorDesgloseMixto" class="desglose-container">
+        <div style="font-size:0.72rem; font-weight:800; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px;">
+          Desglose por Folio en este Pallet:
+        </div>
+        <div id="listaItemsDesglose"></div>
       </div>
 
       <div class="modal-detail-row"><span>Folio Guía:</span> <strong id="modalTarjaGuia" style="color: #fff; font-size: 1rem;"></strong></div>
@@ -1193,6 +1264,7 @@
               mapa[item.id].kilos = item.kilos != null ? item.kilos : 0;
               mapa[item.id].origen = item.origen != null ? String(item.origen).trim() : "";
               mapa[item.id].fechaProceso = item.fechaProceso != null ? String(item.fechaProceso).trim() : "";
+              mapa[item.id].desglose = item.desglose || null;
             }
           });
           localStorage.setItem("stock_camara_local", JSON.stringify(mapa));
@@ -1274,7 +1346,7 @@
             for (let pos = 1; pos <= 10; pos++) {
               const posStr = "POS" + (pos < 10 ? "0" + pos : pos);
               const id = `CAM3-${rStr}-${pStr}-${posStr}`;
-              mapa[id] = { id, rack: rStr, piso: pStr, pos: posStr, estado: "LIBRE", tarja: "", adicionales: "", fechaEntrada: "", dias: null, especie: "", subproducto: "", envase: "", cajas: 0, kilos: 0, origen: "", fechaProceso: "" };
+              mapa[id] = { id, rack: rStr, piso: pStr, pos: posStr, estado: "LIBRE", tarja: "", adicionales: "", fechaEntrada: "", dias: null, especie: "", subproducto: "", envase: "", cajas: 0, kilos: 0, origen: "", fechaProceso: "", desglose: null };
             }
           }
         }
@@ -1298,17 +1370,28 @@
       for (let k in mapa) {
         const item = mapa[k];
         if (item.estado === "OCUPADO") {
-          if (item.especie && item.especie !== "Sin info") {
-            item.especie.split("/").forEach(e => {
-              const limpio = e.trim().toUpperCase();
-              if (limpio) especiesSet.add(limpio);
+          if (item.desglose && item.desglose.length > 0) {
+            item.desglose.forEach(d => {
+              if (d.especie && d.especie !== "Sin info" && d.especie !== "No encontrado") {
+                especiesSet.add(d.especie.trim().toUpperCase());
+              }
+              if (d.subproducto && d.subproducto !== "N/A") {
+                subproductosSet.add(d.subproducto.trim().toUpperCase());
+              }
             });
-          }
-          if (item.subproducto && item.subproducto !== "N/A") {
-            item.subproducto.split("/").forEach(s => {
-              const limpio = s.trim().toUpperCase();
-              if (limpio) subproductosSet.add(limpio);
-            });
+          } else {
+            if (item.especie && item.especie !== "Sin info") {
+              item.especie.split("/").forEach(e => {
+                const limpio = e.trim().toUpperCase();
+                if (limpio) especiesSet.add(limpio);
+              });
+            }
+            if (item.subproducto && item.subproducto !== "N/A") {
+              item.subproducto.split("/").forEach(s => {
+                const limpio = s.trim().toUpperCase();
+                if (limpio) subproductosSet.add(limpio);
+              });
+            }
           }
         }
       }
@@ -1392,13 +1475,25 @@
         for (let k in mapa) {
           const item = mapa[k];
           if (item.estado === "OCUPADO") {
-            const espItem = String(item.especie || "").toUpperCase();
-            const subItem = String(item.subproducto || "").toUpperCase();
+            let coincideItem = false;
 
-            const matchEsp = !espFiltro || espItem.includes(espFiltro);
-            const matchSub = !subFiltro || subItem.includes(subFiltro);
+            if (item.desglose && item.desglose.length > 0) {
+              coincideItem = item.desglose.some(d => {
+                const espD = String(d.especie || "").toUpperCase();
+                const subD = String(d.subproducto || "").toUpperCase();
+                const mEsp = !espFiltro || espD.includes(espFiltro);
+                const mSub = !subFiltro || subD.includes(subFiltro);
+                return mEsp && mSub;
+              });
+            } else {
+              const espItem = String(item.especie || "").toUpperCase();
+              const subItem = String(item.subproducto || "").toUpperCase();
+              const mEsp = !espFiltro || espItem.includes(espFiltro);
+              const mSub = !subFiltro || subItem.includes(subFiltro);
+              coincideItem = mEsp && mSub;
+            }
 
-            if (matchEsp && matchSub) {
+            if (coincideItem) {
               totalCoincidencias++;
               racksMap[item.rack] = (racksMap[item.rack] || 0) + 1;
             }
@@ -1454,13 +1549,25 @@
 
         if (hayFiltro) {
           if (item && item.estado === "OCUPADO") {
-            const espItem = String(item.especie || "").toUpperCase();
-            const subItem = String(item.subproducto || "").toUpperCase();
+            let coincideItem = false;
 
-            const matchEsp = !espFiltro || espItem.includes(espFiltro);
-            const matchSub = !subFiltro || subItem.includes(subFiltro);
+            if (item.desglose && item.desglose.length > 0) {
+              coincideItem = item.desglose.some(d => {
+                const espD = String(d.especie || "").toUpperCase();
+                const subD = String(d.subproducto || "").toUpperCase();
+                const mEsp = !espFiltro || espD.includes(espFiltro);
+                const mSub = !subFiltro || subD.includes(subFiltro);
+                return mEsp && mSub;
+              });
+            } else {
+              const espItem = String(item.especie || "").toUpperCase();
+              const subItem = String(item.subproducto || "").toUpperCase();
+              const mEsp = !espFiltro || espItem.includes(espFiltro);
+              const mSub = !subFiltro || subItem.includes(subFiltro);
+              coincideItem = mEsp && mSub;
+            }
 
-            if (matchEsp && matchSub) {
+            if (coincideItem) {
               box.classList.add("filter-match");
             } else {
               box.classList.add("filter-dimmed");
@@ -1652,6 +1759,7 @@
       alert(`✅ Ingreso de folio ${tarja} guardado.`);
     }
 
+    // Modal Adaptativo: Detecta automáticamente si es pallet mixto o estándar
     function abrirModalPalletOcupado(ubicacionId, item) {
       palletSeleccionadoModal = { ubicacionId, ...item };
       document.getElementById("modalUbicacionId").textContent = ubicacionId;
@@ -1667,9 +1775,52 @@
         rowAdicionales.style.display = "none";
       }
 
-      document.getElementById("modalEspecie").textContent = item.especie ? item.especie : "Sin datos en Produsis";
-      document.getElementById("modalSubProducto").textContent = item.subproducto ? item.subproducto : "N/A";
-      document.getElementById("modalEnvase").textContent = item.envase ? item.envase : "N/A";
+      const badgeMixto = document.getElementById("badgePalletMixto");
+      const boxDesglose = document.getElementById("contenedorDesgloseMixto");
+      const listaDesglose = document.getElementById("listaItemsDesglose");
+      const boxSubEnv = document.getElementById("modalBoxSubEnv");
+
+      const tieneVariosDesglose = (item.desglose && Array.isArray(item.desglose) && item.desglose.length > 1);
+      const esMixto = tieneVariosDesglose && (
+        new Set(item.desglose.map(d => d.especie)).size > 1 || 
+        new Set(item.desglose.map(d => d.subproducto)).size > 1
+      );
+
+      if (esMixto) {
+        badgeMixto.style.display = "inline-block";
+        boxDesglose.style.display = "block";
+        boxSubEnv.style.display = "none"; // Ocultamos el bloque simple para no duplicar
+
+        document.getElementById("modalEspecie").textContent = "Pallet Multiproducto";
+
+        let htmlDesglose = "";
+        item.desglose.forEach(d => {
+          htmlDesglose += `
+            <div class="desglose-item">
+              <div class="desglose-header">
+                <span class="desglose-folio">Folio ${d.folio}</span>
+                <span class="desglose-rol">${d.rol}</span>
+              </div>
+              <div style="color:#fff; font-weight:700;">🍇 ${d.especie}</div>
+              <div style="color:#cbd5e1; font-size:0.72rem;">📦 SubProd: <strong>${d.subproducto}</strong> (${d.envase})</div>
+              <div style="color:var(--petroval-green); font-weight:800; font-size:0.75rem; margin-top:2px;">
+                ${d.cajas} Cajas  |  ${d.kilos} Kg
+              </div>
+            </div>
+          `;
+        });
+        listaDesglose.innerHTML = htmlDesglose;
+      } else {
+        // Pallet normal de un solo producto: visualización limpia estándar
+        badgeMixto.style.display = "none";
+        boxDesglose.style.display = "none";
+        boxSubEnv.style.display = "block";
+
+        document.getElementById("modalEspecie").textContent = item.especie ? item.especie : "Sin datos en Produsis";
+        document.getElementById("modalSubProducto").textContent = item.subproducto ? item.subproducto : "N/A";
+        document.getElementById("modalEnvase").textContent = item.envase ? item.envase : "N/A";
+      }
+
       document.getElementById("modalCajas").textContent = item.cajas ? item.cajas : "0";
       document.getElementById("modalKilos").textContent = item.kilos ? item.kilos : "0";
       document.getElementById("modalOrigenBD").textContent = item.origen ? ("Fuente: " + item.origen) : "";
@@ -1826,6 +1977,7 @@
         mapa[uOrigen].kilos = 0;
         mapa[uOrigen].fechaProceso = "";
         mapa[uOrigen].dias = null;
+        mapa[uOrigen].desglose = null;
       }
       if (mapa[uDestino]) {
         mapa[uDestino].estado = "OCUPADO";
@@ -1838,6 +1990,7 @@
         mapa[uDestino].kilos = palletSeleccionadoModal.kilos;
         mapa[uDestino].fechaProceso = palletSeleccionadoModal.fechaProceso;
         mapa[uDestino].dias = palletSeleccionadoModal.dias;
+        mapa[uDestino].desglose = palletSeleccionadoModal.desglose;
       }
       localStorage.setItem("stock_camara_local", JSON.stringify(mapa));
 
@@ -1885,6 +2038,7 @@
         mapa[uOrigen].kilos = 0;
         mapa[uOrigen].fechaProceso = "";
         mapa[uOrigen].dias = null;
+        mapa[uOrigen].desglose = null;
         localStorage.setItem("stock_camara_local", JSON.stringify(mapa));
       }
 
@@ -1898,9 +2052,7 @@
       alert(`✅ Pallet despachado. La posición ${uOrigen} quedó LIBRE.`);
     }
 
-    // ========================================================
-    // RENDERIZADO Y CONSOLIDACIÓN DE LA PESTAÑA TOTALES
-    // ========================================================
+    // Totales calculados con precisión atómica usando desglose si existe
     function renderizarResumenTotales() {
       const contenedor = document.getElementById("contenedorGruposTotales");
       if (!contenedor) return;
@@ -1913,40 +2065,64 @@
       for (let k in mapa) {
         const item = mapa[k];
         if (item.estado === "OCUPADO") {
-          const esp = (item.especie && item.especie !== "Sin info") ? item.especie.trim() : "SIN ESPECIE ASIGNADA";
-          const sub = (item.subproducto && item.subproducto !== "N/A") ? item.subproducto.trim() : "SIN SUBPRODUCTO";
-          const cj = Number(item.cajas) || 0;
-          const kg = Number(item.kilos) || 0;
+          if (item.desglose && Array.isArray(item.desglose) && item.desglose.length > 0) {
+            // Pallet con desglose: sumamos cada producto y subproducto a su casillero exacto
+            item.desglose.forEach(d => {
+              const esp = (d.especie && d.especie !== "Sin info" && d.especie !== "No encontrado") ? d.especie.trim() : "SIN ESPECIE ASIGNADA";
+              const sub = (d.subproducto && d.subproducto !== "N/A") ? d.subproducto.trim() : "SIN SUBPRODUCTO";
+              const cj = Number(d.cajas) || 0;
+              const kg = Number(d.kilos) || 0;
 
-          granTotalCajas += cj;
-          granTotalKilos += kg;
+              granTotalCajas += cj;
+              granTotalKilos += kg;
 
-          if (!grupos[esp]) {
-            grupos[esp] = {
-              totalPallets: 0,
-              totalCajas: 0,
-              totalKilos: 0,
-              subproductos: {}
-            };
+              if (!grupos[esp]) {
+                grupos[esp] = { totalPallets: 0, totalCajas: 0, totalKilos: 0, subproductos: {} };
+              }
+              grupos[esp].totalCajas += cj;
+              grupos[esp].totalKilos += kg;
+
+              if (!grupos[esp].subproductos[sub]) {
+                grupos[esp].subproductos[sub] = { pallets: 0, cajas: 0, kilos: 0, racks: new Set() };
+              }
+              grupos[esp].subproductos[sub].cajas += cj;
+              grupos[esp].subproductos[sub].kilos += kg;
+              grupos[esp].subproductos[sub].racks.add(item.rack);
+            });
+            // Contamos 1 pallet en la especie principal
+            const espPrincipal = (item.desglose[0].especie && item.desglose[0].especie !== "Sin info") ? item.desglose[0].especie.trim() : "SIN ESPECIE ASIGNADA";
+            const subPrincipal = (item.desglose[0].subproducto && item.desglose[0].subproducto !== "N/A") ? item.desglose[0].subproducto.trim() : "SIN SUBPRODUCTO";
+            if (grupos[espPrincipal]) {
+              grupos[espPrincipal].totalPallets += 1;
+              if (grupos[espPrincipal].subproductos[subPrincipal]) {
+                grupos[espPrincipal].subproductos[subPrincipal].pallets += 1;
+              }
+            }
+          } else {
+            // Pallet simple
+            const esp = (item.especie && item.especie !== "Sin info") ? item.especie.trim() : "SIN ESPECIE ASIGNADA";
+            const sub = (item.subproducto && item.subproducto !== "N/A") ? item.subproducto.trim() : "SIN SUBPRODUCTO";
+            const cj = Number(item.cajas) || 0;
+            const kg = Number(item.kilos) || 0;
+
+            granTotalCajas += cj;
+            granTotalKilos += kg;
+
+            if (!grupos[esp]) {
+              grupos[esp] = { totalPallets: 0, totalCajas: 0, totalKilos: 0, subproductos: {} };
+            }
+            grupos[esp].totalPallets += 1;
+            grupos[esp].totalCajas += cj;
+            grupos[esp].totalKilos += kg;
+
+            if (!grupos[esp].subproductos[sub]) {
+              grupos[esp].subproductos[sub] = { pallets: 0, cajas: 0, kilos: 0, racks: new Set() };
+            }
+            grupos[esp].subproductos[sub].pallets += 1;
+            grupos[esp].subproductos[sub].cajas += cj;
+            grupos[esp].subproductos[sub].kilos += kg;
+            grupos[esp].subproductos[sub].racks.add(item.rack);
           }
-
-          grupos[esp].totalPallets += 1;
-          grupos[esp].totalCajas += cj;
-          grupos[esp].totalKilos += kg;
-
-          if (!grupos[esp].subproductos[sub]) {
-            grupos[esp].subproductos[sub] = {
-              pallets: 0,
-              cajas: 0,
-              kilos: 0,
-              racks: new Set()
-            };
-          }
-
-          grupos[esp].subproductos[sub].pallets += 1;
-          grupos[esp].subproductos[sub].cajas += cj;
-          grupos[esp].subproductos[sub].kilos += kg;
-          grupos[esp].subproductos[sub].racks.add(item.rack);
         }
       }
 
