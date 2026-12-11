@@ -200,6 +200,47 @@
       margin-bottom: 12px;
     }
 
+    /* BARRA FLOTANTE MODO DESPACHO MASIVO */
+    .dispatch-mode-bar {
+      background: #022c22;
+      border: 1.5px solid var(--petroval-green);
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn-dispatch-action {
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-toggle-dispatch-mode {
+      background: #1e293b;
+      border: 1px solid #38bdf8;
+      color: #38bdf8;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-toggle-dispatch-mode.active {
+      background: #0284c7;
+      color: #fff;
+    }
+
     .filter-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -315,12 +356,6 @@
       margin-bottom: 12px;
     }
 
-    .grid-3 {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 6px;
-    }
-
     .camera-box {
       border: 2px dashed var(--border);
       padding: 14px;
@@ -413,6 +448,7 @@
       line-height: 1.1;
       text-align: center;
       padding: 2px;
+      position: relative;
     }
 
     .slot-box:active { transform: scale(0.92); }
@@ -423,36 +459,11 @@
       border-color: #334155; 
     }
 
-    .slot-box.slot-green { 
-      background: var(--fifo-green); 
-      color: #ffffff; 
-      border-color: #34d399; 
-    }
-
-    .slot-box.slot-yellow { 
-      background: var(--fifo-yellow); 
-      color: #ffffff; 
-      border-color: #fbbf24; 
-    }
-
-    .slot-box.slot-red { 
-      background: var(--fifo-red); 
-      color: #ffffff; 
-      border-color: #f87171; 
-    }
-
-    .slot-box.slot-purple { 
-      background: var(--fifo-purple); 
-      color: #ffffff; 
-      border-color: #c084fc; 
-    }
-
-    .slot-box.slot-black { 
-      background: var(--fifo-black); 
-      color: #ffffff; 
-      border: 2px solid #ffffff; 
-      box-shadow: 0 0 6px rgba(255,255,255,0.6); 
-    }
+    .slot-box.slot-green { background: var(--fifo-green); color: #ffffff; border-color: #34d399; }
+    .slot-box.slot-yellow { background: var(--fifo-yellow); color: #ffffff; border-color: #fbbf24; }
+    .slot-box.slot-red { background: var(--fifo-red); color: #ffffff; border-color: #f87171; }
+    .slot-box.slot-purple { background: var(--fifo-purple); color: #ffffff; border-color: #c084fc; }
+    .slot-box.slot-black { background: var(--fifo-black); color: #ffffff; border: 2px solid #ffffff; box-shadow: 0 0 6px rgba(255,255,255,0.6); }
 
     .slot-days {
       font-size: 0.55rem;
@@ -460,26 +471,30 @@
       font-weight: 700;
     }
 
-    .slot-box.filter-match {
-      outline: 3px solid #38bdf8;
-      box-shadow: 0 0 8px #38bdf8;
-      transform: scale(1.04);
-      z-index: 2;
+    /* Estilo Selección de Galería para Despacho Masivo */
+    .slot-box.selected-for-dispatch {
+      outline: 3px solid #38bdf8 !important;
+      box-shadow: 0 0 10px #38bdf8 !important;
+      transform: scale(1.05);
+      z-index: 5;
     }
 
-    .slot-box.filter-dimmed {
-      opacity: 0.22;
-      transform: scale(0.94);
-    }
-
-    .slot-box.search-match {
-      outline: 3px solid #fbbf24;
-      animation: pulse 1s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.08); }
+    .slot-box.selected-for-dispatch::after {
+      content: "✓";
+      position: absolute;
+      top: 1px;
+      right: 2px;
+      background: #0284c7;
+      color: #fff;
+      border-radius: 50%;
+      width: 14px;
+      height: 14px;
+      font-size: 0.65rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      box-shadow: 0 0 4px #000;
     }
 
     .legend-box {
@@ -529,15 +544,8 @@
       font-size: 0.8rem;
     }
 
-    .summary-subproduct-row:last-child {
-      border-bottom: none;
-    }
-
-    .summary-sub-title {
-      font-weight: 800;
-      color: #f1f5f9;
-      margin-bottom: 2px;
-    }
+    .summary-subproduct-row:last-child { border-bottom: none; }
+    .summary-sub-title { font-weight: 800; color: #f1f5f9; margin-bottom: 2px; }
 
     .summary-sub-metrics {
       display: flex;
@@ -546,9 +554,7 @@
       color: var(--text-muted);
     }
 
-    .summary-sub-metrics strong {
-      color: var(--petroval-green);
-    }
+    .summary-sub-metrics strong { color: var(--petroval-green); }
 
     .btn-view-map {
       background: #022c22;
@@ -562,7 +568,7 @@
       flex-shrink: 0;
     }
 
-    /* Modal Contextual */
+    /* Modales */
     .modal-overlay {
       display: none;
       position: fixed;
@@ -643,7 +649,6 @@
       border-top: 1px solid rgba(16, 185, 129, 0.3);
     }
 
-    /* Caja de Desglose para Pallets Mixtos */
     .desglose-container {
       background: var(--card-inner);
       border: 1px solid var(--border);
@@ -659,14 +664,8 @@
       font-size: 0.78rem;
     }
 
-    .desglose-item:last-child {
-      border-bottom: none;
-      padding-bottom: 0;
-    }
-
-    .desglose-item:first-child {
-      padding-top: 0;
-    }
+    .desglose-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .desglose-item:first-child { padding-top: 0; }
 
     .desglose-header {
       display: flex;
@@ -675,10 +674,7 @@
       margin-bottom: 2px;
     }
 
-    .desglose-folio {
-      font-weight: 900;
-      color: #38bdf8;
-    }
+    .desglose-folio { font-weight: 900; color: #38bdf8; }
 
     .desglose-rol {
       background: #1e293b;
@@ -738,6 +734,24 @@
       gap: 8px;
     }
 
+    .btn-download-doc {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 14px;
+      border-radius: 8px;
+      font-weight: 900;
+      font-size: 0.95rem;
+      text-decoration: none;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    .btn-download-doc.word { background: #0284c7; color: #fff; }
+    .btn-download-doc.gdocs { background: #059669; color: #fff; }
+
     .progress-box {
       width: 100%;
       height: 14px;
@@ -777,25 +791,9 @@
       transition: all 0.2s;
     }
 
-    .sync-float-btn:disabled {
-      opacity: 0.7;
-      cursor: not-allowed;
-    }
-
-    .sync-badge {
-      background: rgba(0, 0, 0, 0.4);
-      padding: 4px 10px;
-      border-radius: 20px;
-      font-size: 0.8rem;
-    }
-
-    .record-item {
-      background: var(--card-inner);
-      border: 1px solid var(--border);
-      padding: 12px;
-      border-radius: 8px;
-      margin-bottom: 10px;
-    }
+    .sync-float-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+    .sync-badge { background: rgba(0, 0, 0, 0.4); padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; }
+    .record-item { background: var(--card-inner); border: 1px solid var(--border); padding: 12px; border-radius: 8px; margin-bottom: 10px; }
   </style>
 </head>
 <body>
@@ -833,20 +831,38 @@
   <!-- PESTAÑA 1: MAPA -->
   <main id="panelMapa" class="panel active">
     <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <label style="margin:0; font-size:0.8rem; color:#fff;">Control Operacional:</label>
+        <button type="button" id="btnToggleModoDespacho" class="btn-toggle-dispatch-mode" onclick="toggleModoDespacho()">
+          📦 Salida Masiva
+        </button>
+      </div>
+
+      <!-- BARRA DE SELECCIÓN TIPO GALERÍA -->
+      <div id="barSeleccionDespacho" class="dispatch-mode-bar">
+        <div>
+          <div style="font-size:0.85rem; font-weight:900; color:#fff;" id="txtCantSeleccionados">0 seleccionados</div>
+          <div style="font-size:0.75rem; color:#6ee7b7;" id="txtSubTotalesSeleccionados">0 Cajas | 0 Kg</div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn-dispatch-action" style="background:#334155; color:#fff;" onclick="cancelarModoDespacho()">Cancelar</button>
+          <button type="button" id="btnContinuarDespacho" class="btn-dispatch-action" style="background:var(--danger); color:#fff;" onclick="abrirModalConfirmarDespacho()" disabled>Continuar ➔</button>
+        </div>
+      </div>
+
       <div class="form-group" style="margin-bottom: 8px;">
-        <label>🔍 Buscar Folio en Cámara</label>
-        <input type="text" id="buscadorTarja" placeholder="Escribe folio (ej: 110309, 72880, 91381)..." oninput="buscarPalletEnMapa(this.value)">
+        <input type="text" id="buscadorTarja" placeholder="🔍 Buscar folio en cámara (ej: 110309, 72880)..." oninput="buscarPalletEnMapa(this.value)">
       </div>
 
       <div class="filter-grid">
         <div class="form-group" style="margin:0;">
-          <label>🍇 Filtrar por Especie</label>
+          <label>🍇 Filtrar Especie</label>
           <select id="filtroEspecie" onchange="aplicarFiltrosCruzados()">
             <option value="">Todas las Especies</option>
           </select>
         </div>
         <div class="form-group" style="margin:0;">
-          <label>📦 Filtrar por SubProducto</label>
+          <label>📦 Filtrar SubProd.</label>
           <select id="filtroSubProducto" onchange="aplicarFiltrosCruzados()">
             <option value="">Todos los SubProd.</option>
           </select>
@@ -866,30 +882,12 @@
       <div id="rackMatrix" class="rack-grid"></div>
 
       <div class="legend-box">
-        <div class="legend-item">
-          <div class="legend-dot" style="background: var(--fifo-free); border: 1.5px solid #334155;"></div>
-          <span>Libre (Ingreso)</span>
-        </div>
-        <div class="legend-item">
-          <div class="legend-dot" style="background: var(--fifo-green); border: 1px solid #34d399;"></div>
-          <span>0 - 10 días</span>
-        </div>
-        <div class="legend-item">
-          <div class="legend-dot" style="background: var(--fifo-yellow); border: 1px solid #fbbf24;"></div>
-          <span>11 - 30 días</span>
-        </div>
-        <div class="legend-item">
-          <div class="legend-dot" style="background: var(--fifo-red); border: 1px solid #f87171;"></div>
-          <span>1 - 3 meses</span>
-        </div>
-        <div class="legend-item">
-          <div class="legend-dot" style="background: var(--fifo-purple); border: 1px solid #c084fc;"></div>
-          <span>3 - 6 meses</span>
-        </div>
-        <div class="legend-item">
-          <div class="legend-dot" style="background: var(--fifo-black); border: 1.5px solid #ffffff; box-shadow: 0 0 4px #fff;"></div>
-          <span>> 6 meses</span>
-        </div>
+        <div class="legend-item"><div class="legend-dot" style="background: var(--fifo-free); border: 1.5px solid #334155;"></div><span>Libre</span></div>
+        <div class="legend-item"><div class="legend-dot" style="background: var(--fifo-green); border: 1px solid #34d399;"></div><span>0-10 días</span></div>
+        <div class="legend-item"><div class="legend-dot" style="background: var(--fifo-yellow); border: 1px solid #fbbf24;"></div><span>11-30 días</span></div>
+        <div class="legend-item"><div class="legend-dot" style="background: var(--fifo-red); border: 1px solid #f87171;"></div><span>1-3 meses</span></div>
+        <div class="legend-item"><div class="legend-dot" style="background: var(--fifo-purple); border: 1px solid #c084fc;"></div><span>3-6 meses</span></div>
+        <div class="legend-item"><div class="legend-dot" style="background: var(--fifo-black); border: 1.5px solid #ffffff; box-shadow: 0 0 4px #fff;"></div><span>>6 meses</span></div>
       </div>
     </div>
   </main>
@@ -974,7 +972,7 @@
     </div>
   </main>
 
-  <!-- MODAL DETALLE PALLET OCUPADO (ADAPTATIVO) -->
+  <!-- MODAL 1: DETALLE PALLET OCUPADO -->
   <div id="modalPallet" class="modal-overlay">
     <div class="modal-content">
       <div class="modal-title-box">
@@ -982,7 +980,6 @@
         <span id="badgePalletMixto" class="badge-mixto" style="display:none;">🔀 Pallet Mixto</span>
       </div>
 
-      <!-- Tarjeta Resumen Produsis -->
       <div class="produsis-badge-box">
         <div id="modalEspecie" class="produsis-especie">Consultando especie...</div>
         <div id="modalBoxSubEnv" class="produsis-sub-env">
@@ -996,7 +993,6 @@
         <div id="modalOrigenBD" style="font-size:0.7rem; color:var(--text-muted); margin-top:6px;"></div>
       </div>
 
-      <!-- Contenedor de Desglose para Pallets Mixtos -->
       <div id="contenedorDesgloseMixto" class="desglose-container">
         <div style="font-size:0.72rem; font-weight:800; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px;">
           Desglose por Folio en este Pallet:
@@ -1017,7 +1013,6 @@
         <button id="mTabBtnSalida" class="modal-tab-btn salida" onclick="cambiarSubAccionModal('SALIDA')">📤 Salida</button>
       </div>
 
-      <!-- SUBPANEL EDITAR -->
       <div id="subpanelEditar" class="modal-subpanel active">
         <div id="alertaDuplicadoEditar" class="duplicate-alert-box"></div>
 
@@ -1038,7 +1033,6 @@
         <button type="button" id="btnGuardarEdicion" class="btn-submit actualizar" onclick="confirmarEdicionModal()">💾 Guardar Cambios en Pallet</button>
       </div>
 
-      <!-- SUBPANEL MOVER -->
       <div id="subpanelMover" class="modal-subpanel">
         <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:8px;">
           Origen fijado: <strong id="txtOrigenModalMover" style="color:#fff;"></strong>
@@ -1052,10 +1046,9 @@
         <button class="btn-submit reubicacion" onclick="confirmarReubicacionModal()">Confirmar Reubicación</button>
       </div>
 
-      <!-- SUBPANEL SALIDA -->
       <div id="subpanelSalida" class="modal-subpanel">
         <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 14px;">
-          ¿Confirmas el despacho de este pallet? La posición quedará desocupada (LIBRE) de inmediato.
+          ¿Confirmas el despacho de este pallet individual? La posición quedará desocupada (LIBRE) de inmediato.
         </p>
         <button class="btn-submit salida" onclick="confirmarSalidaModal()">Confirmar Salida de Cámara</button>
       </div>
@@ -1067,12 +1060,84 @@
     </div>
   </div>
 
-  <!-- MODAL DE PROGRESO DE SINCRONIZACIÓN -->
+  <!-- MODAL 2: CONFIRMACIÓN DE DESPACHO MASIVO Y GENERACIÓN DE PICKING LIST -->
+  <div id="modalConfirmarDespacho" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-title-box">
+        <div class="modal-title">📦 Despacho Masivo</div>
+      </div>
+
+      <div class="produsis-badge-box">
+        <div id="despachoModalResumen" class="produsis-especie">0 Pallets Seleccionados</div>
+        <div class="produsis-metrics" style="border:none; padding-top:2px;">
+          <span>📦 <strong id="despachoModalCajas">0</strong> Cajas</span>
+          <span>⚖️ <strong id="despachoModalKilos">0</strong> Kg Netos</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Mercado / Destino de la Picking List:</label>
+        <select id="despachoTipoMercado">
+          <option value="INTERNACIONAL">🌐 Internacional (Plantilla R.POE.33.01)</option>
+          <option value="NACIONAL">🇨🇱 Nacional (Mercado Interno / Local)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Cliente / Destinatario:</label>
+        <input type="text" id="despachoCliente" placeholder="Ej: Nature Fresh, Cencosud, etc." required>
+      </div>
+
+      <div class="form-group">
+        <label>N° Guía / N° Embarque / DUS (Opcional):</label>
+        <input type="text" id="despachoGuia" placeholder="Ej: EMB-2026-089">
+      </div>
+
+      <div class="form-group" id="groupContenedor">
+        <label>N° Contenedor / Camión (Opcional):</label>
+        <input type="text" id="despachoContenedor" placeholder="Ej: MSCU-102938-4">
+      </div>
+
+      <button type="button" id="btnEjecutarDespacho" class="btn-submit salida" style="margin-top:12px;" onclick="ejecutarDespachoMasivo()">
+        🚀 Confirmar Salida y Generar Word
+      </button>
+
+      <button type="button" class="btn-cancel-modal" onclick="cerrarModalConfirmarDespacho()">
+        <span>✕</span>
+        <span>Cancelar / Modificar Selección</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL 3: DOCUMENTO GENERADO (DESCARGA WORD Y GOOGLE DOCS) -->
+  <div id="modalDescargaDocumento" class="modal-overlay">
+    <div class="modal-content" style="text-align: center;">
+      <div style="font-size:2.4rem; margin-bottom:8px;">📄</div>
+      <h3 style="color:var(--petroval-green); margin-bottom:6px;">¡Picking List Generada!</h3>
+      <p style="font-size:0.85rem; color:#cbd5e1; margin-bottom:16px;" id="txtDocGeneradoDesc">
+        El despacho fue procesado y el documento editable está listo en Google Drive.
+      </p>
+
+      <a id="linkWordDoc" href="#" class="btn-download-doc word" target="_blank">
+        <span>📥</span> Descargar en Word (.docx)
+      </a>
+
+      <a id="linkGDocs" href="#" class="btn-download-doc gdocs" target="_blank">
+        <span>✏️</span> Abrir en Google Docs
+      </a>
+
+      <button type="button" class="btn-cancel-modal" onclick="cerrarModalDescarga()">
+        <span>Listo / Volver al Mapa</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL 4: PROGRESO SINCRONIZACIÓN -->
   <div id="modalProgresoSync" class="modal-overlay">
     <div class="modal-content" style="text-align: center; max-width: 360px;">
-      <h3 style="color: var(--petroval-green); margin-bottom: 6px;">Sincronizando con Sheets</h3>
+      <h3 style="color: var(--petroval-green); margin-bottom: 6px;">Procesando en Servidor</h3>
       <div id="syncProgressText" style="font-size: 0.9rem; font-weight: 800; color: #fff; margin: 8px 0;">
-        Preparando registros...
+        Generando Picking List...
       </div>
       
       <div class="progress-box">
@@ -1080,7 +1145,7 @@
       </div>
 
       <div id="syncSubText" style="font-size: 0.75rem; color: var(--text-muted); margin-top: 6px;">
-        Cruzando folios con bases Produsis...
+        Guardando documento en Drive...
       </div>
     </div>
   </div>
@@ -1099,6 +1164,10 @@
     let imagenComprimidaBase64 = "";
     let palletSeleccionadoModal = null;
 
+    // ESTADO MODO DESPACHO MASIVO (SELECCIÓN TIPO GALERÍA)
+    let modoDespachoActivo = false;
+    let posicionesSeleccionadasDespacho = new Set();
+
     function sanitizarGuiones(input) {
       input.value = input.value.replace(/[\s,;/]+/g, '-');
     }
@@ -1110,7 +1179,6 @@
       try {
         const d = new Date(str);
         if (isNaN(d.getTime())) return str;
-
         const dia = ("0" + d.getDate()).slice(-2);
         const mes = ("0" + (d.getMonth() + 1)).slice(-2);
         const anio = d.getFullYear();
@@ -1155,6 +1223,235 @@
       if (dias <= 90) return "slot-red";
       if (dias <= 180) return "slot-purple";
       return "slot-black";
+    }
+
+    // ==========================================
+    // MODO DESPACHO MASIVO (SELECCIÓN TIPO GALERÍA)
+    // ==========================================
+    function toggleModoDespacho() {
+      modoDespachoActivo = !modoDespachoActivo;
+      const btn = document.getElementById("btnToggleModoDespacho");
+      const bar = document.getElementById("barSeleccionDespacho");
+
+      if (modoDespachoActivo) {
+        btn.classList.add("active");
+        btn.textContent = "✕ Salir Modo Selección";
+        bar.style.display = "flex";
+      } else {
+        cancelarModoDespacho();
+      }
+    }
+
+    function cancelarModoDespacho() {
+      modoDespachoActivo = false;
+      posicionesSeleccionadasDespacho.clear();
+      document.getElementById("btnToggleModoDespacho").classList.remove("active");
+      document.getElementById("btnToggleModoDespacho").textContent = "📦 Salida Masiva";
+      document.getElementById("barSeleccionDespacho").style.display = "none";
+      actualizarBarraSeleccionDespacho();
+
+      // Desmarcar casilleros en el grid
+      document.querySelectorAll(".slot-box").forEach(b => b.classList.remove("selected-for-dispatch"));
+    }
+
+    function toggleSeleccionPallet(uId, item) {
+      if (posicionesSeleccionadasDespacho.has(uId)) {
+        posicionesSeleccionadasDespacho.delete(uId);
+      } else {
+        posicionesSeleccionadasDespacho.add(uId);
+      }
+
+      const box = document.querySelector(`[data-uid="${uId}"]`);
+      if (box) {
+        box.classList.toggle("selected-for-dispatch", posicionesSeleccionadasDespacho.has(uId));
+      }
+
+      actualizarBarraSeleccionDespacho();
+    }
+
+    function actualizarBarraSeleccionDespacho() {
+      const cant = posicionesSeleccionadasDespacho.size;
+      const mapa = obtenerMapaLocal();
+      let totalCajas = 0;
+      let totalKilos = 0;
+
+      posicionesSeleccionadasDespacho.forEach(uId => {
+        const item = mapa[uId];
+        if (item) {
+          totalCajas += Number(item.cajas) || 0;
+          totalKilos += Number(item.kilos) || 0;
+        }
+      });
+
+      document.getElementById("txtCantSeleccionados").textContent = `${cant} pallet(s) seleccionado(s)`;
+      document.getElementById("txtSubTotalesSeleccionados").textContent = `${totalCajas} Cajas | ${Math.round(totalKilos)} Kg`;
+
+      const btnCont = document.getElementById("btnContinuarDespacho");
+      btnCont.disabled = (cant === 0);
+      btnCont.textContent = `Despachar (${cant}) ➔`;
+    }
+
+    function abrirModalConfirmarDespacho() {
+      if (posicionesSeleccionadasDespacho.size === 0) return;
+
+      const mapa = obtenerMapaLocal();
+      let totalCajas = 0;
+      let totalKilos = 0;
+
+      posicionesSeleccionadasDespacho.forEach(uId => {
+        const item = mapa[uId];
+        if (item) {
+          totalCajas += Number(item.cajas) || 0;
+          totalKilos += Number(item.kilos) || 0;
+        }
+      });
+
+      document.getElementById("despachoModalResumen").textContent = `${posicionesSeleccionadasDespacho.size} Pallet(s) Seleccionado(s)`;
+      document.getElementById("despachoModalCajas").textContent = totalCajas.toLocaleString("es-CL");
+      document.getElementById("despachoModalKilos").textContent = Math.round(totalKilos).toLocaleString("es-CL");
+
+      document.getElementById("modalConfirmarDespacho").style.display = "flex";
+    }
+
+    function cerrarModalConfirmarDespacho() {
+      document.getElementById("modalConfirmarDespacho").style.display = "none";
+    }
+
+    // CONTRUCCIÓN Y GENERACIÓN DE PICKING LIST
+    async function ejecutarDespachoMasivo() {
+      const cliente = document.getElementById("despachoCliente").value.trim();
+      if (!cliente) {
+        alert("Por favor ingresa el nombre del Cliente o Destinatario.");
+        return;
+      }
+
+      const tipoMercado = document.getElementById("despachoTipoMercado").value;
+      const guia = document.getElementById("despachoGuia").value.trim();
+      const contenedor = document.getElementById("despachoContenedor").value.trim();
+
+      const mapa = obtenerMapaLocal();
+      const listaPos = Array.from(posicionesSeleccionadasDespacho);
+      const filasPicking = [];
+      let correlativoPallet = 1;
+
+      listaPos.forEach(uId => {
+        const item = mapa[uId];
+        if (item) {
+          if (item.desglose && Array.isArray(item.desglose) && item.desglose.length > 0) {
+            item.desglose.forEach(d => {
+              filasPicking.push({
+                nroPallet: correlativoPallet,
+                producto: d.especie,
+                formato: d.subproducto,
+                calidad: "",
+                fechaProceso: d.fechaProceso || item.fechaProceso,
+                folioTarja: d.folio,
+                nroTarja: d.folio,
+                cajas: d.cajas,
+                kilos: d.kilos,
+                envase: d.envase
+              });
+            });
+          } else {
+            filasPicking.push({
+              nroPallet: correlativoPallet,
+              producto: item.especie,
+              formato: item.subproducto,
+              calidad: "",
+              fechaProceso: item.fechaProceso,
+              folioTarja: item.tarja,
+              nroTarja: item.tarja,
+              cajas: item.cajas,
+              kilos: item.kilos,
+              envase: item.envase
+            });
+          }
+          correlativoPallet++;
+        }
+      });
+
+      // 1. Liberar de inmediato las posiciones en local
+      listaPos.forEach(uId => {
+        if (mapa[uId]) {
+          mapa[uId].estado = "LIBRE";
+          mapa[uId].tarja = "";
+          mapa[uId].adicionales = "";
+          mapa[uId].especie = "";
+          mapa[uId].subproducto = "";
+          mapa[uId].envase = "";
+          mapa[uId].cajas = 0;
+          mapa[uId].kilos = 0;
+          mapa[uId].fechaProceso = "";
+          mapa[uId].desglose = null;
+        }
+      });
+      localStorage.setItem("stock_camara_local", JSON.stringify(mapa));
+
+      cerrarModalConfirmarDespacho();
+
+      // 2. Enviar a Apps Script para generar documento y registrar salidas
+      const modalProg = document.getElementById("modalProgresoSync");
+      const progBar = document.getElementById("syncProgressBar");
+      const progTxt = document.getElementById("syncProgressText");
+      const subTxt = document.getElementById("syncSubText");
+
+      modalProg.style.display = "flex";
+      progBar.style.width = "40%";
+      progTxt.textContent = "Generando documento...";
+      subTxt.textContent = `Creando Picking List para ${cliente}...`;
+
+      try {
+        const payload = {
+          action: "GENERAR_PICKING_LIST",
+          tipoFormato: tipoMercado,
+          cliente: cliente,
+          guia: guia,
+          contenedor: contenedor,
+          pallets: filasPicking,
+          posiciones: listaPos
+        };
+
+        progBar.style.width = "75%";
+
+        const respuesta = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+
+        const res = await respuesta.json();
+
+        if (res.success && res.documento) {
+          progBar.style.width = "100%";
+          progTxt.textContent = "¡Listo!";
+          await new Promise(r => setTimeout(r, 400));
+          modalProg.style.display = "none";
+
+          // Mostrar modal con enlaces directos
+          document.getElementById("linkWordDoc").href = res.documento.docxUrl;
+          document.getElementById("linkGDocs").href = res.documento.docUrl;
+          document.getElementById("txtDocGeneradoDesc").textContent = 
+            `Se despacharon ${listaPos.length} pallets. El archivo "${res.documento.nombre}" quedó guardado en Google Drive.`;
+          
+          document.getElementById("modalDescargaDocumento").style.display = "flex";
+        } else {
+          throw new Error(res.error || "No se pudo generar el documento.");
+        }
+      } catch (err) {
+        modalProg.style.display = "none";
+        alert("⚠️ El despacho se guardó localmente, pero hubo un error generando el documento en Drive: " + err.message);
+      } finally {
+        cancelarModoDespacho();
+        poblarSelectoresFiltroCruzado();
+        actualizarListaRacks();
+        renderizarMatrizRack(document.getElementById("selectorRackMapa").value);
+        renderizarResumenTotales();
+        actualizarKPIs();
+      }
+    }
+
+    function cerrarModalDescarga() {
+      document.getElementById("modalDescargaDocumento").style.display = "none";
     }
 
     function verificarDuplicadosEnCamara(folioGuia, foliosExtras, ubicacionExcluida = null) {
@@ -1640,6 +1937,10 @@
             box.className = `slot-box ${claseColor}`;
             box.dataset.uid = uId;
 
+            if (posicionesSeleccionadasDespacho.has(uId)) {
+              box.classList.add("selected-for-dispatch");
+            }
+
             if (esOcupado) {
               box.innerHTML = `
                 <div>${tarjaTexto ? tarjaTexto.substring(0, 5) : 'OCUP'}</div>
@@ -1664,6 +1965,17 @@
     }
 
     function manejarClickPosicion(ubicacionId, item) {
+      // Si está activo el modo despacho masivo tipo galería:
+      if (modoDespachoActivo) {
+        if (item.estado === "OCUPADO") {
+          toggleSeleccionPallet(ubicacionId, item);
+        } else {
+          alert("Esta posición está vacía. Solo puedes seleccionar pallets ocupados para despacho.");
+        }
+        return;
+      }
+
+      // Modo normal:
       if (item.estado === "OCUPADO") {
         abrirModalPalletOcupado(ubicacionId, item);
       } else {
@@ -1759,7 +2071,6 @@
       alert(`✅ Ingreso de folio ${tarja} guardado.`);
     }
 
-    // Modal Adaptativo: Detecta automáticamente si es pallet mixto o estándar
     function abrirModalPalletOcupado(ubicacionId, item) {
       palletSeleccionadoModal = { ubicacionId, ...item };
       document.getElementById("modalUbicacionId").textContent = ubicacionId;
@@ -1789,7 +2100,7 @@
       if (esMixto) {
         badgeMixto.style.display = "inline-block";
         boxDesglose.style.display = "block";
-        boxSubEnv.style.display = "none"; // Ocultamos el bloque simple para no duplicar
+        boxSubEnv.style.display = "none";
 
         document.getElementById("modalEspecie").textContent = "Pallet Multiproducto";
 
@@ -1811,7 +2122,6 @@
         });
         listaDesglose.innerHTML = htmlDesglose;
       } else {
-        // Pallet normal de un solo producto: visualización limpia estándar
         badgeMixto.style.display = "none";
         boxDesglose.style.display = "none";
         boxSubEnv.style.display = "block";
@@ -2052,7 +2362,6 @@
       alert(`✅ Pallet despachado. La posición ${uOrigen} quedó LIBRE.`);
     }
 
-    // Totales calculados con precisión atómica usando desglose si existe
     function renderizarResumenTotales() {
       const contenedor = document.getElementById("contenedorGruposTotales");
       if (!contenedor) return;
@@ -2066,7 +2375,6 @@
         const item = mapa[k];
         if (item.estado === "OCUPADO") {
           if (item.desglose && Array.isArray(item.desglose) && item.desglose.length > 0) {
-            // Pallet con desglose: sumamos cada producto y subproducto a su casillero exacto
             item.desglose.forEach(d => {
               const esp = (d.especie && d.especie !== "Sin info" && d.especie !== "No encontrado") ? d.especie.trim() : "SIN ESPECIE ASIGNADA";
               const sub = (d.subproducto && d.subproducto !== "N/A") ? d.subproducto.trim() : "SIN SUBPRODUCTO";
@@ -2076,30 +2384,22 @@
               granTotalCajas += cj;
               granTotalKilos += kg;
 
-              if (!grupos[esp]) {
-                grupos[esp] = { totalPallets: 0, totalCajas: 0, totalKilos: 0, subproductos: {} };
-              }
+              if (!grupos[esp]) grupos[esp] = { totalPallets: 0, totalCajas: 0, totalKilos: 0, subproductos: {} };
               grupos[esp].totalCajas += cj;
               grupos[esp].totalKilos += kg;
 
-              if (!grupos[esp].subproductos[sub]) {
-                grupos[esp].subproductos[sub] = { pallets: 0, cajas: 0, kilos: 0, racks: new Set() };
-              }
+              if (!grupos[esp].subproductos[sub]) grupos[esp].subproductos[sub] = { pallets: 0, cajas: 0, kilos: 0, racks: new Set() };
               grupos[esp].subproductos[sub].cajas += cj;
               grupos[esp].subproductos[sub].kilos += kg;
               grupos[esp].subproductos[sub].racks.add(item.rack);
             });
-            // Contamos 1 pallet en la especie principal
             const espPrincipal = (item.desglose[0].especie && item.desglose[0].especie !== "Sin info") ? item.desglose[0].especie.trim() : "SIN ESPECIE ASIGNADA";
             const subPrincipal = (item.desglose[0].subproducto && item.desglose[0].subproducto !== "N/A") ? item.desglose[0].subproducto.trim() : "SIN SUBPRODUCTO";
             if (grupos[espPrincipal]) {
               grupos[espPrincipal].totalPallets += 1;
-              if (grupos[espPrincipal].subproductos[subPrincipal]) {
-                grupos[espPrincipal].subproductos[subPrincipal].pallets += 1;
-              }
+              if (grupos[espPrincipal].subproductos[subPrincipal]) grupos[espPrincipal].subproductos[subPrincipal].pallets += 1;
             }
           } else {
-            // Pallet simple
             const esp = (item.especie && item.especie !== "Sin info") ? item.especie.trim() : "SIN ESPECIE ASIGNADA";
             const sub = (item.subproducto && item.subproducto !== "N/A") ? item.subproducto.trim() : "SIN SUBPRODUCTO";
             const cj = Number(item.cajas) || 0;
@@ -2108,16 +2408,12 @@
             granTotalCajas += cj;
             granTotalKilos += kg;
 
-            if (!grupos[esp]) {
-              grupos[esp] = { totalPallets: 0, totalCajas: 0, totalKilos: 0, subproductos: {} };
-            }
+            if (!grupos[esp]) grupos[esp] = { totalPallets: 0, totalCajas: 0, totalKilos: 0, subproductos: {} };
             grupos[esp].totalPallets += 1;
             grupos[esp].totalCajas += cj;
             grupos[esp].totalKilos += kg;
 
-            if (!grupos[esp].subproductos[sub]) {
-              grupos[esp].subproductos[sub] = { pallets: 0, cajas: 0, kilos: 0, racks: new Set() };
-            }
+            if (!grupos[esp].subproductos[sub]) grupos[esp].subproductos[sub] = { pallets: 0, cajas: 0, kilos: 0, racks: new Set() };
             grupos[esp].subproductos[sub].pallets += 1;
             grupos[esp].subproductos[sub].cajas += cj;
             grupos[esp].subproductos[sub].kilos += kg;
