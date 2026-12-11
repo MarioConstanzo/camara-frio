@@ -163,6 +163,7 @@
       font-weight: 700;
     }
 
+    /* Pestañas: Mapa, Totales y Cola */
     .nav-tabs {
       display: flex;
       gap: 6px;
@@ -171,13 +172,13 @@
 
     .tab-btn {
       flex: 1;
-      padding: 12px 4px;
+      padding: 12px 2px;
       background: var(--card-bg);
       color: var(--text-muted);
       border: 1px solid var(--border);
       border-radius: 8px;
       font-weight: 800;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       text-align: center;
       cursor: pointer;
       text-transform: uppercase;
@@ -267,7 +268,6 @@
       gap: 8px;
     }
 
-    /* Caja de error de duplicado (sin bloqueos ni alerts infinitos) */
     .duplicate-alert-box {
       display: none;
       background: #450a0a;
@@ -497,6 +497,73 @@
     .legend-item { display: flex; align-items: center; gap: 6px; }
     .legend-dot { width: 14px; height: 14px; border-radius: 4px; flex-shrink: 0; }
 
+    /* Estilos de la Pestaña Totales */
+    .summary-product-group {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .summary-product-header {
+      background: #1e293b;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .summary-product-title {
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: #38bdf8;
+    }
+
+    .summary-subproduct-row {
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(30, 58, 95, 0.4);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+    }
+
+    .summary-subproduct-row:last-child {
+      border-bottom: none;
+    }
+
+    .summary-sub-title {
+      font-weight: 800;
+      color: #f1f5f9;
+      margin-bottom: 2px;
+    }
+
+    .summary-sub-metrics {
+      display: flex;
+      gap: 12px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .summary-sub-metrics strong {
+      color: var(--petroval-green);
+    }
+
+    .btn-view-map {
+      background: #022c22;
+      border: 1px solid var(--petroval-green);
+      color: #6ee7b7;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Modales */
     .modal-overlay {
       display: none;
       position: fixed;
@@ -695,8 +762,10 @@
     <div class="kpi-card"><div id="kpiPorcentaje" class="kpi-num" style="color: #38bdf8;">0%</div><div class="kpi-label">% Ocupación</div></div>
   </div>
 
+  <!-- NAVEGACIÓN: MAPA, TOTALES Y COLA -->
   <div class="nav-tabs">
     <button id="tabBtnMapa" class="tab-btn active" onclick="cambiarPestana('mapa')">🗺️ Mapa Racks</button>
+    <button id="tabBtnTotales" class="tab-btn" onclick="cambiarPestana('totales')">📊 Totales</button>
     <button id="tabBtnHistorial" class="tab-btn" onclick="cambiarPestana('historial')">Cola (<span id="totalPendientes">0</span>)</button>
   </div>
 
@@ -764,7 +833,36 @@
     </div>
   </main>
 
-  <!-- PESTAÑA 2: INGRESO -->
+  <!-- PESTAÑA 2: NUEVA PESTAÑA TOTALES EN CÁMARA (CATEGORIZADO POR ESPECIE Y SUBPRODUCTO) -->
+  <main id="panelTotales" class="panel">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h2 style="font-size:1.05rem; font-weight:900; color:var(--petroval-green);">Resumen Total en Cámara</h2>
+        <span id="txtUltimaActualizacionTotales" style="font-size:0.7rem; color:var(--text-muted);">En vivo</span>
+      </div>
+
+      <!-- Resumen General -->
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
+        <div style="background:var(--card-inner); border:1px solid var(--border); padding:10px; border-radius:8px; text-align:center;">
+          <div style="font-size:0.7rem; color:var(--text-muted); font-weight:bold; text-transform:uppercase;">Total Cajas</div>
+          <div id="totalesCajasCamara" style="font-size:1.25rem; font-weight:900; color:#38bdf8;">0</div>
+        </div>
+        <div style="background:var(--card-inner); border:1px solid var(--border); padding:10px; border-radius:8px; text-align:center;">
+          <div style="font-size:0.7rem; color:var(--text-muted); font-weight:bold; text-transform:uppercase;">Total Kilos Netos</div>
+          <div id="totalesKilosCamara" style="font-size:1.25rem; font-weight:900; color:var(--petroval-green);">0 kg</div>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:12px;">
+        <input type="text" id="buscadorEnTotales" placeholder="🔍 Filtrar resumen por producto o subproducto..." oninput="filtrarAcordeonTotales(this.value)">
+      </div>
+
+      <!-- Contenedor dinámico de totales -->
+      <div id="contenedorGruposTotales"></div>
+    </div>
+  </main>
+
+  <!-- PESTAÑA 3: INGRESO -->
   <main id="panelOperacion" class="panel">
     <button type="button" class="btn-back-map" onclick="cambiarPestana('mapa')">
       ← Volver al Mapa de Racks
@@ -777,7 +875,6 @@
         </div>
         <input type="hidden" id="ubicacionDestinoFija" value="CAM3-R01-P1-POS01">
 
-        <!-- Caja de Alerta Visual en Línea para Ingreso -->
         <div id="alertaDuplicadoIngreso" class="duplicate-alert-box"></div>
 
         <div class="checkbox-box">
@@ -810,7 +907,7 @@
     </form>
   </main>
 
-  <!-- PESTAÑA 3: COLA -->
+  <!-- PESTAÑA 4: COLA -->
   <main id="panelHistorial" class="panel">
     <div class="card">
       <h3 style="margin-bottom: 12px; font-size: 0.95rem;">Movimientos Pendientes de Envío</h3>
@@ -851,7 +948,6 @@
 
       <!-- SUBPANEL EDITAR -->
       <div id="subpanelEditar" class="modal-subpanel active">
-        <!-- Caja de Alerta Visual para Edición -->
         <div id="alertaDuplicadoEditar" class="duplicate-alert-box"></div>
 
         <div class="form-group">
@@ -990,9 +1086,6 @@
       return "slot-black";
     }
 
-    // ========================================================
-    // MOTOR DE RESTRICCIÓN DE DUPLICADOS (100% LIBRE DE BUCLES)
-    // ========================================================
     function verificarDuplicadosEnCamara(folioGuia, foliosExtras, ubicacionExcluida = null) {
       const foliosAValidar = [];
       const guiaLimpio = String(folioGuia || "").trim().toUpperCase();
@@ -1038,7 +1131,6 @@
       return null;
     }
 
-    // Validación visual para formulario de Ingreso (sin alerts que bloqueen)
     function comprobarDuplicadosIngresoEnVivo() {
       const g = document.getElementById("tarjaGuia").value;
       const ex = document.getElementById("tarjasAdicionales").value;
@@ -1058,7 +1150,6 @@
       }
     }
 
-    // Validación visual para modal de Edición (sin alerts que bloqueen)
     function comprobarDuplicadosEditarEnVivo() {
       if (!palletSeleccionadoModal) return;
       const g = document.getElementById("mInputFolioGuia").value;
@@ -1109,6 +1200,7 @@
           actualizarListaRacks();
           aplicarFiltrosCruzados();
           actualizarKPIs();
+          renderizarResumenTotales();
         }
       } catch (e) {
         console.warn("Aviso descarga Sheets:", e);
@@ -1159,6 +1251,10 @@
       if (p === "mapa") {
         document.getElementById("tabBtnMapa").classList.add("active");
         document.getElementById("panelMapa").classList.add("active");
+      } else if (p === "totales") {
+        document.getElementById("tabBtnTotales").classList.add("active");
+        document.getElementById("panelTotales").classList.add("active");
+        renderizarResumenTotales();
       } else if (p === "operacion") {
         document.getElementById("panelOperacion").classList.add("active");
       } else {
@@ -1551,6 +1647,7 @@
       actualizarListaRacks();
       renderizarMatrizRack(document.getElementById("selectorRackMapa").value);
       aplicarEfectoFiltroEnGrid();
+      renderizarResumenTotales();
       cambiarPestana("mapa");
       alert(`✅ Ingreso de folio ${tarja} guardado.`);
     }
@@ -1675,6 +1772,7 @@
       actualizarListaRacks();
       renderizarMatrizRack(document.getElementById("selectorRackMapa").value);
       aplicarEfectoFiltroEnGrid();
+      renderizarResumenTotales();
       alert(`✅ Cambios guardados para posición ${uActual}.`);
     }
 
@@ -1749,6 +1847,7 @@
       actualizarListaRacks();
       renderizarMatrizRack(document.getElementById("selectorRackMapa").value);
       aplicarEfectoFiltroEnGrid();
+      renderizarResumenTotales();
       alert(`✅ Pallet movido con éxito a ${uDestino}.`);
     }
 
@@ -1795,7 +1894,146 @@
       actualizarListaRacks();
       renderizarMatrizRack(document.getElementById("selectorRackMapa").value);
       aplicarEfectoFiltroEnGrid();
+      renderizarResumenTotales();
       alert(`✅ Pallet despachado. La posición ${uOrigen} quedó LIBRE.`);
+    }
+
+    // ========================================================
+    // RENDERIZADO Y CONSOLIDACIÓN DE LA PESTAÑA TOTALES
+    // ========================================================
+    function renderizarResumenTotales() {
+      const contenedor = document.getElementById("contenedorGruposTotales");
+      if (!contenedor) return;
+
+      const mapa = obtenerMapaLocal();
+      const grupos = {};
+      let granTotalCajas = 0;
+      let granTotalKilos = 0;
+
+      for (let k in mapa) {
+        const item = mapa[k];
+        if (item.estado === "OCUPADO") {
+          const esp = (item.especie && item.especie !== "Sin info") ? item.especie.trim() : "SIN ESPECIE ASIGNADA";
+          const sub = (item.subproducto && item.subproducto !== "N/A") ? item.subproducto.trim() : "SIN SUBPRODUCTO";
+          const cj = Number(item.cajas) || 0;
+          const kg = Number(item.kilos) || 0;
+
+          granTotalCajas += cj;
+          granTotalKilos += kg;
+
+          if (!grupos[esp]) {
+            grupos[esp] = {
+              totalPallets: 0,
+              totalCajas: 0,
+              totalKilos: 0,
+              subproductos: {}
+            };
+          }
+
+          grupos[esp].totalPallets += 1;
+          grupos[esp].totalCajas += cj;
+          grupos[esp].totalKilos += kg;
+
+          if (!grupos[esp].subproductos[sub]) {
+            grupos[esp].subproductos[sub] = {
+              pallets: 0,
+              cajas: 0,
+              kilos: 0,
+              racks: new Set()
+            };
+          }
+
+          grupos[esp].subproductos[sub].pallets += 1;
+          grupos[esp].subproductos[sub].cajas += cj;
+          grupos[esp].subproductos[sub].kilos += kg;
+          grupos[esp].subproductos[sub].racks.add(item.rack);
+        }
+      }
+
+      document.getElementById("totalesCajasCamara").textContent = granTotalCajas.toLocaleString("es-CL");
+      document.getElementById("totalesKilosCamara").textContent = Math.round(granTotalKilos).toLocaleString("es-CL") + " kg";
+
+      const especiesOrdenadas = Object.keys(grupos).sort();
+
+      if (especiesOrdenadas.length === 0) {
+        contenedor.innerHTML = "<p style='color:var(--text-muted); font-size:0.85rem; text-align:center; padding:18px;'>Cámara vacía. No hay pallets registrados.</p>";
+        return;
+      }
+
+      let html = "";
+      especiesOrdenadas.forEach(esp => {
+        const g = grupos[esp];
+        html += `
+          <div class="summary-product-group" data-producto="${esp.toUpperCase()}">
+            <div class="summary-product-header">
+              <span class="summary-product-title">🍇 ${esp}</span>
+              <span style="font-size:0.75rem; color:#fff; font-weight:bold;">
+                ${g.totalPallets} pal. | ${Math.round(g.totalKilos).toLocaleString("es-CL")} kg
+              </span>
+            </div>
+            <div>
+        `;
+
+        const subOrdenados = Object.keys(g.subproductos).sort();
+        subOrdenados.forEach(sub => {
+          const s = g.subproductos[sub];
+          const racksList = Array.from(s.racks).sort().join(", ");
+          html += `
+            <div class="summary-subproduct-row" data-sub="${sub.toUpperCase()}">
+              <div style="flex-grow:1; padding-right:10px;">
+                <div class="summary-sub-title">📦 ${sub}</div>
+                <div class="summary-sub-metrics">
+                  <span>Pallets: <strong>${s.pallets}</strong></span>
+                  <span>Cajas: <strong>${s.cajas.toLocaleString("es-CL")}</strong></span>
+                  <span>Kilos: <strong>${Math.round(s.kilos).toLocaleString("es-CL")}</strong></span>
+                </div>
+                <div style="font-size:0.68rem; color:var(--text-muted); margin-top:2px;">Ubicado en: ${racksList}</div>
+              </div>
+              <button type="button" class="btn-view-map" onclick="filtrarMapaDesdeTotales('${esp}', '${sub}')">
+                🔍 Ver
+              </button>
+            </div>
+          `;
+        });
+
+        html += `
+            </div>
+          </div>
+        `;
+      });
+
+      contenedor.innerHTML = html;
+    }
+
+    function filtrarAcordeonTotales(filtro) {
+      filtro = filtro.trim().toUpperCase();
+      document.querySelectorAll(".summary-product-group").forEach(grupo => {
+        const prodName = grupo.dataset.producto || "";
+        let algunSubCoincide = false;
+
+        grupo.querySelectorAll(".summary-subproduct-row").forEach(row => {
+          const subName = row.dataset.sub || "";
+          if (!filtro || prodName.includes(filtro) || subName.includes(filtro)) {
+            row.style.display = "flex";
+            algunSubCoincide = true;
+          } else {
+            row.style.display = "none";
+          }
+        });
+
+        grupo.style.display = algunSubCoincide ? "block" : "none";
+      });
+    }
+
+    function filtrarMapaDesdeTotales(esp, sub) {
+      cambiarPestana("mapa");
+      const selE = document.getElementById("filtroEspecie");
+      const selS = document.getElementById("filtroSubProducto");
+
+      if (selE) selE.value = esp.toUpperCase();
+      if (selS) selS.value = sub.toUpperCase();
+
+      aplicarFiltrosCruzados();
     }
 
     function buscarPalletEnMapa(termino) {
@@ -2042,6 +2280,7 @@
       actualizarContadores();
       descargarStockDesdeSheets();
       renderizarMatrizRack("R15");
+      renderizarResumenTotales();
     });
   </script>
 </body>
