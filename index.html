@@ -41,6 +41,7 @@
       color: var(--text);
       padding: 12px;
       padding-bottom: 110px;
+      transition: all 0.2s ease;
     }
 
     @keyframes spinAnim {
@@ -101,6 +102,7 @@
       transition: all 0.2s;
     }
 
+    .chamber-pill:hover { background: #064e3b; }
     .chamber-pill:active { transform: scale(0.95); }
 
     .header-actions {
@@ -228,6 +230,19 @@
       border-radius: 12px;
       border: 1px solid var(--border);
       margin-bottom: 12px;
+    }
+
+    /* CONTENEDOR DESKTOP PARA MAPA (2 COLUMNAS) */
+    .desktop-map-layout {
+      display: block;
+    }
+
+    .desktop-sidebar-controls {
+      display: block;
+    }
+
+    .desktop-matrix-area {
+      display: block;
     }
 
     .dispatch-mode-bar {
@@ -471,7 +486,7 @@
       font-weight: 800;
       cursor: pointer;
       border: 1.5px solid var(--border);
-      transition: transform 0.1s, opacity 0.2s;
+      transition: transform 0.12s, box-shadow 0.12s;
       user-select: none;
       line-height: 1.1;
       text-align: center;
@@ -854,6 +869,143 @@
     .sync-float-btn:disabled { opacity: 0.7; cursor: not-allowed; }
     .sync-badge { background: rgba(0, 0, 0, 0.4); padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; }
     .record-item { background: var(--card-inner); border: 1px solid var(--border); padding: 12px; border-radius: 8px; margin-bottom: 10px; }
+
+    /* ==========================================================================
+       MEDIA QUERIES AVANZADAS: MODO PC / ESCRITORIO (≥ 1024px)
+       ========================================================================== */
+    @media (min-width: 1024px) {
+      body {
+        max-width: 1550px;
+        margin: 0 auto;
+        padding: 20px;
+        padding-bottom: 50px;
+      }
+
+      header {
+        padding: 14px 20px;
+        margin-bottom: 16px;
+      }
+
+      .logo-img {
+        height: 46px;
+        max-width: 140px;
+      }
+
+      .brand h1 {
+        font-size: 1.25rem;
+      }
+
+      .chamber-pill {
+        font-size: 0.85rem;
+        padding: 4px 12px;
+      }
+
+      .kpi-container {
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      .kpi-card {
+        padding: 14px 10px;
+        border-radius: 10px;
+      }
+
+      .kpi-num {
+        font-size: 1.6rem;
+      }
+
+      .kpi-label {
+        font-size: 0.75rem;
+      }
+
+      .nav-tabs {
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      .tab-btn {
+        padding: 14px 6px;
+        font-size: 0.88rem;
+        border-radius: 10px;
+      }
+
+      /* DISPOSICIÓN EN 2 COLUMNAS PARA EL MAPA EN PC */
+      .desktop-map-layout {
+        display: grid;
+        grid-template-columns: 360px 1fr;
+        gap: 18px;
+        align-items: start;
+      }
+
+      .desktop-sidebar-controls {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .filter-grid {
+        grid-template-columns: 1fr;
+      }
+
+      /* RACK GRID EXPANDIDO EN PC */
+      .rack-grid {
+        padding: 18px;
+        border-radius: 12px;
+      }
+
+      .floor-row {
+        gap: 10px;
+        margin-bottom: 6px;
+      }
+
+      .floor-label {
+        width: 60px;
+        font-size: 0.88rem;
+      }
+
+      .positions-row {
+        gap: 8px;
+      }
+
+      .slot-box {
+        font-size: 0.8rem;
+        border-radius: 8px;
+        min-height: 52px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+      }
+
+      .slot-box:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(0,0,0,0.5);
+      }
+
+      .slot-days {
+        font-size: 0.68rem;
+      }
+
+      /* PESTAÑA TOTALES EN PC (GRILLA DE 2 COLUMNAS) */
+      #contenedorGruposTotales {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+
+      .modal-content {
+        max-width: 520px;
+        padding: 24px;
+      }
+
+      /* BOTÓN DE SINCRONIZACIÓN ACOPLADO EN PC */
+      .sync-float-btn {
+        position: fixed;
+        bottom: 20px;
+        right: 24px;
+        left: auto;
+        min-width: 280px;
+        border-radius: 30px;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+      }
+    }
   </style>
 </head>
 <body>
@@ -898,70 +1050,78 @@
     <button id="tabBtnCola" class="tab-btn" onclick="cambiarPestana('historial')">Cola (<span id="totalPendientes">0</span>)</button>
   </div>
 
-  <!-- PESTAÑA 1: MAPA -->
+  <!-- PESTAÑA 1: MAPA (ADAPTATIVO 2 COLUMNAS EN PC / 1 EN MÓVIL) -->
   <main id="panelMapa" class="panel active">
     <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <label style="margin:0; font-size:0.8rem; color:#fff;" id="lblControlOperacional">Control Cámara 03:</label>
-        <button type="button" id="btnToggleModoDespacho" class="btn-toggle-dispatch-mode" onclick="toggleModoDespacho()">
-          📦 Salida Masiva
-        </button>
-      </div>
+      <div class="desktop-map-layout">
+        <!-- COLUMNA IZQUIERDA EN PC / SUPERIOR EN MÓVIL -->
+        <div class="desktop-sidebar-controls">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <label style="margin:0; font-size:0.8rem; color:#fff;" id="lblControlOperacional">Control Cámara 03:</label>
+            <button type="button" id="btnToggleModoDespacho" class="btn-toggle-dispatch-mode" onclick="toggleModoDespacho()">
+              📦 Salida Masiva
+            </button>
+          </div>
 
-      <div id="barSeleccionDespacho" class="dispatch-mode-bar">
-        <div>
-          <div style="font-size:0.85rem; font-weight:900; color:#fff;" id="txtCantSeleccionados">0 seleccionados</div>
-          <div style="font-size:0.75rem; color:#6ee7b7;" id="txtSubTotalesSeleccionados">0 Cajas | 0 Kg</div>
+          <div id="barSeleccionDespacho" class="dispatch-mode-bar">
+            <div>
+              <div style="font-size:0.85rem; font-weight:900; color:#fff;" id="txtCantSeleccionados">0 seleccionados</div>
+              <div style="font-size:0.75rem; color:#6ee7b7;" id="txtSubTotalesSeleccionados">0 Cajas | 0 Kg</div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn-dispatch-action" style="background:#334155; color:#fff;" onclick="cancelarModoDespacho()">Cancelar</button>
+              <button type="button" id="btnContinuarDespacho" class="btn-dispatch-action" style="background:var(--danger); color:#fff;" onclick="abrirModalConfirmarDespacho()" disabled>Continuar ➔</button>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 8px;">
+            <input type="text" id="buscadorTarja" placeholder="🔍 Buscar folio en cámara activa (ej: 110309, 72880)..." oninput="buscarPalletEnMapa(this.value)">
+          </div>
+
+          <div class="filter-grid">
+            <div class="form-group" style="margin:0;">
+              <label>🍇 Filtrar Especie</label>
+              <select id="filtroEspecie" onchange="aplicarFiltrosCruzados()">
+                <option value="">Todas las Especies</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label>📦 Filtrar SubProd.</label>
+              <select id="filtroSubProducto" onchange="aplicarFiltrosCruzados()">
+                <option value="">Todos los SubProd.</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="radarBanner" class="radar-banner">
+            <span id="radarCountTxt">Coincidencias:</span>
+            <div id="radarTagsContainer" style="display:inline-flex; gap:5px; flex-wrap:wrap;"></div>
+          </div>
+
+          <div class="map-header">
+            <label style="margin: 0; color: #fff; font-size: 0.9rem;">Elevación del Rack:</label>
+            <select id="selectorRackMapa" style="width: auto; padding: 6px 12px; font-size: 0.9rem;" onchange="cambiarRackDesdeSelector(this.value)"></select>
+          </div>
+
+          <div class="legend-box">
+            <div class="legend-item"><div class="legend-dot" style="background: var(--fifo-free); border: 1.5px solid #334155;"></div><span>Libre</span></div>
+            <div class="legend-item"><div class="legend-dot" style="background: var(--fifo-green); border: 1px solid #34d399;"></div><span>0-10 días</span></div>
+            <div class="legend-item"><div class="legend-dot" style="background: var(--fifo-yellow); border: 1px solid #fbbf24;"></div><span>11-30 días</span></div>
+            <div class="legend-item"><div class="legend-dot" style="background: var(--fifo-red); border: 1px solid #f87171;"></div><span>1-3 meses</span></div>
+            <div class="legend-item"><div class="legend-dot" style="background: var(--fifo-purple); border: 1px solid #c084fc;"></div><span>3-6 meses</span></div>
+            <div class="legend-item"><div class="legend-dot" style="background: var(--fifo-black); border: 1.5px solid #ffffff; box-shadow: 0 0 4px #fff;"></div><span>>6 meses</span></div>
+          </div>
         </div>
-        <div style="display:flex; gap:6px;">
-          <button type="button" class="btn-dispatch-action" style="background:#334155; color:#fff;" onclick="cancelarModoDespacho()">Cancelar</button>
-          <button type="button" id="btnContinuarDespacho" class="btn-dispatch-action" style="background:var(--danger); color:#fff;" onclick="abrirModalConfirmarDespacho()" disabled>Continuar ➔</button>
+
+        <!-- COLUMNA DERECHA EN PC (MATRIZ PANORÁMICA) -->
+        <div class="desktop-matrix-area">
+          <div id="rackMatrix" class="rack-grid"></div>
         </div>
-      </div>
-
-      <div class="form-group" style="margin-bottom: 8px;">
-        <input type="text" id="buscadorTarja" placeholder="🔍 Buscar folio en cámara activa (ej: 110309, 72880)..." oninput="buscarPalletEnMapa(this.value)">
-      </div>
-
-      <div class="filter-grid">
-        <div class="form-group" style="margin:0;">
-          <label>🍇 Filtrar Especie</label>
-          <select id="filtroEspecie" onchange="aplicarFiltrosCruzados()">
-            <option value="">Todas las Especies</option>
-          </select>
-        </div>
-        <div class="form-group" style="margin:0;">
-          <label>📦 Filtrar SubProd.</label>
-          <select id="filtroSubProducto" onchange="aplicarFiltrosCruzados()">
-            <option value="">Todos los SubProd.</option>
-          </select>
-        </div>
-      </div>
-
-      <div id="radarBanner" class="radar-banner">
-        <span id="radarCountTxt">Coincidencias:</span>
-        <div id="radarTagsContainer" style="display:inline-flex; gap:5px; flex-wrap:wrap;"></div>
-      </div>
-
-      <div class="map-header">
-        <label style="margin: 0; color: #fff; font-size: 0.9rem;">Elevación del Rack:</label>
-        <select id="selectorRackMapa" style="width: auto; padding: 6px 12px; font-size: 0.9rem;" onchange="cambiarRackDesdeSelector(this.value)"></select>
-      </div>
-
-      <div id="rackMatrix" class="rack-grid"></div>
-
-      <div class="legend-box">
-        <div class="legend-item"><div class="legend-dot" style="background: var(--fifo-free); border: 1.5px solid #334155;"></div><span>Libre</span></div>
-        <div class="legend-item"><div class="legend-dot" style="background: var(--fifo-green); border: 1px solid #34d399;"></div><span>0-10 días</span></div>
-        <div class="legend-item"><div class="legend-dot" style="background: var(--fifo-yellow); border: 1px solid #fbbf24;"></div><span>11-30 días</span></div>
-        <div class="legend-item"><div class="legend-dot" style="background: var(--fifo-red); border: 1px solid #f87171;"></div><span>1-3 meses</span></div>
-        <div class="legend-item"><div class="legend-dot" style="background: var(--fifo-purple); border: 1px solid #c084fc;"></div><span>3-6 meses</span></div>
-        <div class="legend-item"><div class="legend-dot" style="background: var(--fifo-black); border: 1.5px solid #ffffff; box-shadow: 0 0 4px #fff;"></div><span>>6 meses</span></div>
       </div>
     </div>
   </main>
 
-  <!-- PESTAÑA 2: TOTALES CON FILTROS DE CÁMARA Y DESGLOSE EJECUTIVO -->
+  <!-- PESTAÑA 2: TOTALES CON FILTROS Y RESUMEN EN 2 COLUMNAS (PC) -->
   <main id="panelTotales" class="panel">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -1076,7 +1236,7 @@
 
   <!-- MODAL SELECCIONAR CÁMARA ACTIVA -->
   <div id="modalSelectorCamara" class="modal-overlay">
-    <div class="modal-content" style="max-width: 320px; text-align: center;">
+    <div class="modal-content" style="max-width: 340px; text-align: center;">
       <h3 style="color: var(--petroval-green); margin-bottom: 6px;">Seleccionar Cámara</h3>
       <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 14px;">Elige la cámara donde vas a operar o consultar:</p>
 
@@ -1925,7 +2085,7 @@
       const err = verificarDuplicadosEnCamara(g, ex, palletSeleccionadoModal.ubicacionId);
       if (err) {
         box.style.display = "block";
-        box.innerHTML = `⚠️ <strong>RESTRICCIÓN DE DUPLICADO:</strong><br>${err.replace(/\n/g, '<br>')}`;
+        box.innerHTML = `⚠️ <strong>RESTRICCIÓN DE DUPLICADO:</strong><br>${errorDuplicado.replace(/\n/g, '<br>')}`;
         btn.disabled = true;
         btn.style.opacity = "0.5";
       } else {
@@ -3244,6 +3404,16 @@
       window.addEventListener("offline", actualizar);
       actualizar();
     }
+
+    // SOPORTE TECLADO PC: CERRAR MODALES CON ESCAPE
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        cerrarModal();
+        cerrarModalSelectorCamara();
+        cerrarModalConfirmarDespacho();
+        cerrarModalDescarga();
+      }
+    });
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
