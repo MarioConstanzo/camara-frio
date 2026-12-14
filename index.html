@@ -93,47 +93,39 @@
       letter-spacing: 0.5px;
     }
 
+    .user-pill {
+      background: #1e293b;
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #38bdf8;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
     .header-actions {
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-      gap: 6px;
+      gap: 4px;
     }
 
     .badge-status {
       display: inline-flex;
       align-items: center;
-      padding: 4px 8px;
+      padding: 3px 8px;
       border-radius: 20px;
-      font-size: 0.68rem;
+      font-size: 0.65rem;
       font-weight: 800;
       text-transform: uppercase;
     }
 
     .online { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid var(--petroval-green); }
     .offline { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid var(--danger); }
-
-    .btn-update-cache {
-      background: #1e293b;
-      color: #94a3b8;
-      border: 1px solid var(--border);
-      padding: 5px 9px;
-      border-radius: 6px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: all 0.2s;
-    }
-
-    .btn-update-cache:disabled {
-      opacity: 0.65;
-      cursor: not-allowed;
-      border-color: var(--petroval-green);
-      color: #fff;
-    }
 
     .kpi-container {
       display: grid;
@@ -165,19 +157,19 @@
 
     .nav-tabs {
       display: flex;
-      gap: 6px;
+      gap: 5px;
       margin-bottom: 12px;
     }
 
     .tab-btn {
       flex: 1;
-      padding: 12px 2px;
+      padding: 11px 2px;
       background: var(--card-bg);
       color: var(--text-muted);
       border: 1px solid var(--border);
       border-radius: 8px;
       font-weight: 800;
-      font-size: 0.8rem;
+      font-size: 0.75rem;
       text-align: center;
       cursor: pointer;
       text-transform: uppercase;
@@ -200,7 +192,6 @@
       margin-bottom: 12px;
     }
 
-    /* BARRA FLOTANTE MODO DESPACHO MASIVO */
     .dispatch-mode-bar {
       background: #022c22;
       border: 1.5px solid var(--petroval-green);
@@ -452,26 +443,15 @@
     }
 
     .slot-box:active { transform: scale(0.92); }
-
-    .slot-box.slot-free { 
-      background: var(--fifo-free); 
-      color: #64748b; 
-      border-color: #334155; 
-    }
-
+    .slot-box.slot-free { background: var(--fifo-free); color: #64748b; border-color: #334155; }
     .slot-box.slot-green { background: var(--fifo-green); color: #ffffff; border-color: #34d399; }
     .slot-box.slot-yellow { background: var(--fifo-yellow); color: #ffffff; border-color: #fbbf24; }
     .slot-box.slot-red { background: var(--fifo-red); color: #ffffff; border-color: #f87171; }
     .slot-box.slot-purple { background: var(--fifo-purple); color: #ffffff; border-color: #c084fc; }
     .slot-box.slot-black { background: var(--fifo-black); color: #ffffff; border: 2px solid #ffffff; box-shadow: 0 0 6px rgba(255,255,255,0.6); }
 
-    .slot-days {
-      font-size: 0.55rem;
-      opacity: 0.9;
-      font-weight: 700;
-    }
+    .slot-days { font-size: 0.55rem; opacity: 0.9; font-weight: 700; }
 
-    /* Estilo Selección de Galería para Despacho Masivo */
     .slot-box.selected-for-dispatch {
       outline: 3px solid #38bdf8 !important;
       box-shadow: 0 0 10px #38bdf8 !important;
@@ -529,11 +509,7 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .summary-product-title {
-      font-size: 0.92rem;
-      font-weight: 900;
-      color: #38bdf8;
-    }
+    .summary-product-title { font-size: 0.92rem; font-weight: 900; color: #38bdf8; }
 
     .summary-subproduct-row {
       padding: 10px 12px;
@@ -546,14 +522,7 @@
 
     .summary-subproduct-row:last-child { border-bottom: none; }
     .summary-sub-title { font-weight: 800; color: #f1f5f9; margin-bottom: 2px; }
-
-    .summary-sub-metrics {
-      display: flex;
-      gap: 12px;
-      font-size: 0.75rem;
-      color: var(--text-muted);
-    }
-
+    .summary-sub-metrics { display: flex; gap: 12px; font-size: 0.75rem; color: var(--text-muted); }
     .summary-sub-metrics strong { color: var(--petroval-green); }
 
     .btn-view-map {
@@ -573,7 +542,7 @@
       display: none;
       position: fixed;
       top: 0; left: 0; right: 0; bottom: 0;
-      background: rgba(0, 0, 0, 0.8);
+      background: rgba(0, 0, 0, 0.82);
       z-index: 999;
       align-items: center;
       justify-content: center;
@@ -600,11 +569,7 @@
       padding-bottom: 6px;
     }
 
-    .modal-title {
-      font-size: 1.12rem;
-      font-weight: 900;
-      color: var(--petroval-green);
-    }
+    .modal-title { font-size: 1.12rem; font-weight: 900; color: var(--petroval-green); }
 
     .badge-mixto {
       background: #7c3aed;
@@ -625,19 +590,8 @@
       margin-bottom: 12px;
     }
 
-    .produsis-especie {
-      font-size: 1.05rem;
-      font-weight: 900;
-      color: #34d399;
-      margin-bottom: 4px;
-    }
-
-    .produsis-sub-env {
-      font-size: 0.85rem;
-      color: #cbd5e1;
-      margin-bottom: 8px;
-      font-weight: 600;
-    }
+    .produsis-especie { font-size: 1.05rem; font-weight: 900; color: #34d399; margin-bottom: 4px; }
+    .produsis-sub-env { font-size: 0.85rem; color: #cbd5e1; margin-bottom: 8px; font-weight: 600; }
 
     .produsis-metrics {
       display: flex;
@@ -666,24 +620,9 @@
 
     .desglose-item:last-child { border-bottom: none; padding-bottom: 0; }
     .desglose-item:first-child { padding-top: 0; }
-
-    .desglose-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 2px;
-    }
-
+    .desglose-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px; }
     .desglose-folio { font-weight: 900; color: #38bdf8; }
-
-    .desglose-rol {
-      background: #1e293b;
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-size: 0.65rem;
-      color: #94a3b8;
-      font-weight: 800;
-    }
+    .desglose-rol { background: #1e293b; padding: 2px 6px; border-radius: 4px; font-size: 0.65rem; color: #94a3b8; font-weight: 800; }
 
     .modal-detail-row { margin-bottom: 7px; font-size: 0.82rem; }
     .modal-detail-row span { color: var(--text-muted); font-weight: 600; }
@@ -752,6 +691,43 @@
     .btn-download-doc.word { background: #0284c7; color: #fff; }
     .btn-download-doc.gdocs { background: #059669; color: #fff; }
 
+    /* TECLADO PIN PARA ENTORNO INDUSTRIAL (USO CON GUANTES) */
+    .pin-display {
+      background: var(--card-inner);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 1.8rem;
+      letter-spacing: 12px;
+      text-align: center;
+      color: #fff;
+      margin-bottom: 14px;
+    }
+
+    .pin-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .pin-btn {
+      background: var(--card-inner);
+      border: 1.5px solid var(--border);
+      color: #fff;
+      font-size: 1.3rem;
+      font-weight: 800;
+      padding: 16px 0;
+      border-radius: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .pin-btn:active {
+      background: var(--accent-blue);
+      transform: scale(0.94);
+    }
+
     .progress-box {
       width: 100%;
       height: 14px;
@@ -808,10 +784,9 @@
     </div>
     <div class="header-actions">
       <div id="connectionStatus" class="badge-status online">Conectado</div>
-      <button id="btnActualizarApp" class="btn-update-cache" onclick="forzarActualizacionApp()">
-        <span id="updateIcon">🔄</span>
-        <span id="updateText">Actualizar</span>
-      </button>
+      <div id="btnUsuarioActual" class="user-pill" onclick="abrirModalLogin()">
+        <span id="txtUserPill">👤 Acceder</span>
+      </div>
     </div>
   </header>
 
@@ -822,13 +797,15 @@
     <div class="kpi-card"><div id="kpiPorcentaje" class="kpi-num" style="color: #38bdf8;">0%</div><div class="kpi-label">% Ocupación</div></div>
   </div>
 
-  <div class="nav-tabs">
+  <!-- NAVEGACIÓN DINÁMICA POR ROL -->
+  <div class="nav-tabs" id="mainNavTabs">
     <button id="tabBtnMapa" class="tab-btn active" onclick="cambiarPestana('mapa')">🗺️ Mapa Racks</button>
     <button id="tabBtnTotales" class="tab-btn" onclick="cambiarPestana('totales')">📊 Totales</button>
-    <button id="tabBtnHistorial" class="tab-btn" onclick="cambiarPestana('historial')">Cola (<span id="totalPendientes">0</span>)</button>
+    <button id="tabBtnHistorialCamara" class="tab-btn" onclick="cambiarPestana('historialCamara')">📜 Historial</button>
+    <button id="tabBtnCola" class="tab-btn" onclick="cambiarPestana('historial')">Cola (<span id="totalPendientes">0</span>)</button>
   </div>
 
-  <!-- PESTAÑA 1: MAPA -->
+  <!-- PESTAÑA 1: MAPA (SOLO OPERADORES Y ADMIN) -->
   <main id="panelMapa" class="panel active">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
@@ -838,7 +815,6 @@
         </button>
       </div>
 
-      <!-- BARRA DE SELECCIÓN TIPO GALERÍA -->
       <div id="barSeleccionDespacho" class="dispatch-mode-bar">
         <div>
           <div style="font-size:0.85rem; font-weight:900; color:#fff;" id="txtCantSeleccionados">0 seleccionados</div>
@@ -892,7 +868,7 @@
     </div>
   </main>
 
-  <!-- PESTAÑA 2: TOTALES EN CÁMARA -->
+  <!-- PESTAÑA 2: TOTALES EN CÁMARA (VISIBLE PARA TODOS LOS ROLES) -->
   <main id="panelTotales" class="panel">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -919,7 +895,18 @@
     </div>
   </main>
 
-  <!-- PESTAÑA 3: INGRESO -->
+  <!-- PESTAÑA 3: HISTORIAL DE MOVIMIENTOS DE CÁMARA (NUEVA: OPERADORES Y ADMIN) -->
+  <main id="panelHistorialCamara" class="panel">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="font-size: 0.95rem; color: var(--petroval-green);">📜 Historial de Movimientos</h3>
+        <button type="button" class="btn-view-map" onclick="descargarStockDesdeSheets()">🔄 Refrescar</button>
+      </div>
+      <div id="listaHistorialCamaraContainer"></div>
+    </div>
+  </main>
+
+  <!-- PESTAÑA 4: INGRESO -->
   <main id="panelOperacion" class="panel">
     <button type="button" class="btn-back-map" onclick="cambiarPestana('mapa')">
       ← Volver al Mapa de Racks
@@ -964,7 +951,7 @@
     </form>
   </main>
 
-  <!-- PESTAÑA 4: COLA -->
+  <!-- PESTAÑA 5: COLA -->
   <main id="panelHistorial" class="panel">
     <div class="card">
       <h3 style="margin-bottom: 12px; font-size: 0.95rem;">Movimientos Pendientes de Envío</h3>
@@ -972,7 +959,44 @@
     </div>
   </main>
 
-  <!-- MODAL 1: DETALLE PALLET OCUPADO -->
+  <!-- MODAL LOGIN PIN INDUSTRIAL -->
+  <div id="modalLogin" class="modal-overlay">
+    <div class="modal-content" style="max-width: 340px; text-align: center;">
+      <h3 style="color: var(--petroval-green); margin-bottom: 6px;">Identificación de Operador</h3>
+      <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 12px;">Selecciona tu usuario e ingresa tu PIN de 4 dígitos</p>
+
+      <div class="form-group" style="margin-bottom: 12px;">
+        <select id="loginUserSelect" onchange="resetPinInput()"></select>
+      </div>
+
+      <div id="pinDisplayBox" class="pin-display">····</div>
+
+      <div class="pin-grid">
+        <button type="button" class="pin-btn" onclick="pressPin('1')">1</button>
+        <button type="button" class="pin-btn" onclick="pressPin('2')">2</button>
+        <button type="button" class="pin-btn" onclick="pressPin('3')">3</button>
+        <button type="button" class="pin-btn" onclick="pressPin('4')">4</button>
+        <button type="button" class="pin-btn" onclick="pressPin('5')">5</button>
+        <button type="button" class="pin-btn" onclick="pressPin('6')">6</button>
+        <button type="button" class="pin-btn" onclick="pressPin('7')">7</button>
+        <button type="button" class="pin-btn" onclick="pressPin('8')">8</button>
+        <button type="button" class="pin-btn" onclick="pressPin('9')">9</button>
+        <button type="button" class="pin-btn" style="color:var(--danger);" onclick="clearPin()">C</button>
+        <button type="button" class="pin-btn" onclick="pressPin('0')">0</button>
+        <button type="button" class="pin-btn" style="color:var(--petroval-green);" onclick="submitPin()">➔</button>
+      </div>
+
+      <div id="loginErrorMsg" style="color:var(--danger); font-size:0.75rem; font-weight:bold; display:none; margin-top:6px;">
+        PIN incorrecto. Reintente.
+      </div>
+
+      <button type="button" class="btn-cancel-modal" style="margin-top:8px;" onclick="cerrarModalLogin()">
+        Cerrar
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL DETALLE PALLET OCUPADO -->
   <div id="modalPallet" class="modal-overlay">
     <div class="modal-content">
       <div class="modal-title-box">
@@ -1007,7 +1031,7 @@
       <div class="modal-detail-row"><span>Fecha de Último Proceso:</span> <strong id="modalFechaProceso" style="color: #38bdf8;"></strong></div>
       <div class="modal-detail-row"><span>Fecha de Entrada:</span> <strong id="modalFechaEntrada" style="color: var(--petroval-green);"></strong></div>
 
-      <div class="modal-actions-grid">
+      <div class="modal-actions-grid" id="modalActionsGrid">
         <button id="mTabBtnEditar" class="modal-tab-btn active editar" onclick="cambiarSubAccionModal('EDITAR')">✏️ Editar</button>
         <button id="mTabBtnMover" class="modal-tab-btn mover" onclick="cambiarSubAccionModal('MOVER')">🔄 Mover</button>
         <button id="mTabBtnSalida" class="modal-tab-btn salida" onclick="cambiarSubAccionModal('SALIDA')">📤 Salida</button>
@@ -1055,12 +1079,12 @@
 
       <button type="button" class="btn-cancel-modal" onclick="cerrarModal()">
         <span>✕</span>
-        <span>Cancelar / Volver al Mapa</span>
+        <span>Cancelar / Volver</span>
       </button>
     </div>
   </div>
 
-  <!-- MODAL 2: CONFIRMACIÓN DE DESPACHO MASIVO Y GENERACIÓN DE PICKING LIST -->
+  <!-- MODAL DESPACHO MASIVO -->
   <div id="modalConfirmarDespacho" class="modal-overlay">
     <div class="modal-content">
       <div class="modal-title-box">
@@ -1109,7 +1133,7 @@
     </div>
   </div>
 
-  <!-- MODAL 3: DOCUMENTO GENERADO (DESCARGA WORD Y GOOGLE DOCS) -->
+  <!-- MODAL DESCARGA DOCUMENTO -->
   <div id="modalDescargaDocumento" class="modal-overlay">
     <div class="modal-content" style="text-align: center;">
       <div style="font-size:2.4rem; margin-bottom:8px;">📄</div>
@@ -1132,18 +1156,16 @@
     </div>
   </div>
 
-  <!-- MODAL 4: PROGRESO SINCRONIZACIÓN -->
+  <!-- MODAL PROGRESO -->
   <div id="modalProgresoSync" class="modal-overlay">
     <div class="modal-content" style="text-align: center; max-width: 360px;">
       <h3 style="color: var(--petroval-green); margin-bottom: 6px;">Procesando en Servidor</h3>
       <div id="syncProgressText" style="font-size: 0.9rem; font-weight: 800; color: #fff; margin: 8px 0;">
         Generando Picking List...
       </div>
-      
       <div class="progress-box">
         <div id="syncProgressBar" class="progress-bar"></div>
       </div>
-
       <div id="syncSubText" style="font-size: 0.75rem; color: var(--text-muted); margin-top: 6px;">
         Guardando documento en Drive...
       </div>
@@ -1164,9 +1186,12 @@
     let imagenComprimidaBase64 = "";
     let palletSeleccionadoModal = null;
 
-    // ESTADO MODO DESPACHO MASIVO (SELECCIÓN TIPO GALERÍA)
     let modoDespachoActivo = false;
     let posicionesSeleccionadasDespacho = new Set();
+
+    // ESTADO DE USUARIO Y CONTROL DE ROLES OFFLINE
+    let pinBuffer = "";
+    let usuarioActual = JSON.parse(localStorage.getItem("usuario_activo_camara") || "null");
 
     function sanitizarGuiones(input) {
       input.value = input.value.replace(/[\s,;/]+/g, '-');
@@ -1195,9 +1220,7 @@
     }
 
     function obtenerDiasEnCamara(item) {
-      if (item.dias != null && !isNaN(Number(item.dias))) {
-        return Number(item.dias);
-      }
+      if (item.dias != null && !isNaN(Number(item.dias))) return Number(item.dias);
       if (!item.fechaEntrada) return 0;
       try {
         let dEntrada = null;
@@ -1226,7 +1249,168 @@
     }
 
     // ==========================================
-    // MODO DESPACHO MASIVO (SELECCIÓN TIPO GALERÍA)
+    // GESTIÓN DE USUARIOS, PIN Y ROLES OFFLINE
+    // ==========================================
+    function obtenerUsuariosLocales() {
+      let uList = JSON.parse(localStorage.getItem("usuarios_camara_local") || "null");
+      if (!uList || uList.length === 0) {
+        // Fallback predeterminado por si entran en cámara antes de sincronizar
+        uList = [
+          { id: "USR-01", nombre: "Mario Constanzo", pin: "1234", rol: "ADMIN" },
+          { id: "USR-02", nombre: "Operador Cámara 1", pin: "2024", rol: "OPERADOR" },
+          { id: "USR-03", nombre: "Operador Cámara 2", pin: "2025", rol: "OPERADOR" },
+          { id: "USR-04", nombre: "Consulta Comercial", pin: "0000", rol: "LECTURA" }
+        ];
+        localStorage.setItem("usuarios_camara_local", JSON.stringify(uList));
+      }
+      return uList;
+    }
+
+    function abrirModalLogin() {
+      const modal = document.getElementById("modalLogin");
+      const sel = document.getElementById("loginUserSelect");
+      const users = obtenerUsuariosLocales();
+
+      sel.innerHTML = "";
+      users.forEach(u => {
+        const opt = document.createElement("option");
+        opt.value = u.id;
+        opt.textContent = `${u.nombre} (${u.rol})`;
+        sel.appendChild(opt);
+      });
+
+      if (usuarioActual) sel.value = usuarioActual.id;
+      resetPinInput();
+      modal.style.display = "flex";
+    }
+
+    function cerrarModalLogin() {
+      document.getElementById("modalLogin").style.display = "none";
+    }
+
+    function resetPinInput() {
+      pinBuffer = "";
+      document.getElementById("pinDisplayBox").textContent = "····";
+      document.getElementById("loginErrorMsg").style.display = "none";
+    }
+
+    function pressPin(digit) {
+      if (pinBuffer.length < 4) {
+        pinBuffer += digit;
+        let mask = "";
+        for (let i = 0; i < 4; i++) {
+          mask += (i < pinBuffer.length) ? "●" : "·";
+        }
+        document.getElementById("pinDisplayBox").textContent = mask;
+      }
+      if (pinBuffer.length === 4) {
+        setTimeout(submitPin, 150);
+      }
+    }
+
+    function clearPin() {
+      resetPinInput();
+    }
+
+    function submitPin() {
+      const uId = document.getElementById("loginUserSelect").value;
+      const users = obtenerUsuariosLocales();
+      const userObj = users.find(u => u.id === uId);
+
+      if (userObj && userObj.pin === pinBuffer) {
+        usuarioActual = userObj;
+        localStorage.setItem("usuario_activo_camara", JSON.stringify(userObj));
+        cerrarModalLogin();
+        aplicarPermisosRol();
+        alert(`👋 Bienvenido, ${userObj.nombre} (${userObj.rol}).`);
+      } else {
+        document.getElementById("loginErrorMsg").style.display = "block";
+        pinBuffer = "";
+        document.getElementById("pinDisplayBox").textContent = "····";
+      }
+    }
+
+    function aplicarPermisosRol() {
+      if (!usuarioActual) {
+        // Por defecto, asignar Mario como ADMIN si no hay nadie seleccionado
+        const users = obtenerUsuariosLocales();
+        usuarioActual = users[0];
+        localStorage.setItem("usuario_activo_camara", JSON.stringify(usuarioActual));
+      }
+
+      const rol = usuarioActual.rol;
+      document.getElementById("txtUserPill").textContent = `👤 ${usuarioActual.nombre.split(' ')[0]} (${rol})`;
+
+      const btnMapa = document.getElementById("tabBtnMapa");
+      const btnHistCam = document.getElementById("tabBtnHistorialCamara");
+      const btnCola = document.getElementById("tabBtnCola");
+      const btnToggleDespacho = document.getElementById("btnToggleModoDespacho");
+      const modalActions = document.getElementById("modalActionsGrid");
+
+      if (rol === "LECTURA") {
+        // Usuario Comercial / Lectura: SOLO VE TOTALES
+        btnMapa.style.display = "none";
+        btnHistCam.style.display = "none";
+        btnCola.style.display = "none";
+        if (btnToggleDespacho) btnToggleDespacho.style.display = "none";
+        if (modalActions) modalActions.style.display = "none";
+        cambiarPestana("totales");
+      } else {
+        // Operadores de Cámara y Admin: Acceso total a las herramientas
+        btnMapa.style.display = "block";
+        btnHistCam.style.display = "block";
+        btnCola.style.display = "block";
+        if (btnToggleDespacho) btnToggleDespacho.style.display = "inline-flex";
+        if (modalActions) modalActions.style.display = "grid";
+      }
+    }
+
+    // ==========================================
+    // RENDERIZADO DEL HISTORIAL DE CÁMARA
+    // ==========================================
+    function renderizarHistorialDeCamara() {
+      const container = document.getElementById("listaHistorialCamaraContainer");
+      if (!container) return;
+
+      const items = JSON.parse(localStorage.getItem("historial_camara_local") || "[]");
+      container.innerHTML = "";
+
+      if (items.length === 0) {
+        container.innerHTML = "<p style='color:var(--text-muted); font-size:0.85rem; text-align:center; padding:18px;'>Sin registros de movimientos en memoria.</p>";
+        return;
+      }
+
+      items.forEach(it => {
+        const div = document.createElement("div");
+        div.className = "record-item";
+
+        let colorBadge = "var(--petroval-green)";
+        if (it.tipoAccion.includes("SALIDA")) colorBadge = "var(--danger)";
+        if (it.tipoAccion.includes("REUBICACION")) colorBadge = "var(--warning)";
+        if (it.tipoAccion.includes("EDITAR")) colorBadge = "var(--accent-blue)";
+
+        div.innerHTML = `
+          <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:var(--text-muted);">
+            <span>${formatearFechaDisplay(it.fechaHora)}</span>
+            <span style="color:${colorBadge}; font-weight:800;">${it.tipoAccion}</span>
+          </div>
+          <div style="font-size:1.05rem; font-weight:900; margin:4px 0; color:#fff;">
+            Folio: ${it.tarjaGuia} ${it.tarjasAdicionales && it.tarjasAdicionales !== "N/A" ? `<span style='font-size:0.8rem; color:var(--text-muted);'>(${it.tarjasAdicionales})</span>` : ''}
+          </div>
+          <div style="font-size:0.82rem; font-weight:700; color:#38bdf8;">
+            ${it.ubicacionOrigen ? `De: ${it.ubicacionOrigen} ` : ''}
+            ${it.ubicacionDestino ? `➔ A: ${it.ubicacionDestino}` : ''}
+          </div>
+          <div style="font-size:0.75rem; color:var(--petroval-green); margin-top:4px;">
+            👤 Operador: <strong>${it.usuario || 'Operador Cámara'}</strong>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    // ==========================================
+    // MODO DESPACHO MASIVO
     // ==========================================
     function toggleModoDespacho() {
       modoDespachoActivo = !modoDespachoActivo;
@@ -1249,8 +1433,6 @@
       document.getElementById("btnToggleModoDespacho").textContent = "📦 Salida Masiva";
       document.getElementById("barSeleccionDespacho").style.display = "none";
       actualizarBarraSeleccionDespacho();
-
-      // Desmarcar casilleros en el grid
       document.querySelectorAll(".slot-box").forEach(b => b.classList.remove("selected-for-dispatch"));
     }
 
@@ -1317,7 +1499,6 @@
       document.getElementById("modalConfirmarDespacho").style.display = "none";
     }
 
-    // CONTRUCCIÓN Y GENERACIÓN DE PICKING LIST
     async function ejecutarDespachoMasivo() {
       const cliente = document.getElementById("despachoCliente").value.trim();
       if (!cliente) {
@@ -1370,7 +1551,6 @@
         }
       });
 
-      // 1. Liberar de inmediato las posiciones en local
       listaPos.forEach(uId => {
         if (mapa[uId]) {
           mapa[uId].estado = "LIBRE";
@@ -1389,7 +1569,6 @@
 
       cerrarModalConfirmarDespacho();
 
-      // 2. Enviar a Apps Script para generar documento y registrar salidas
       const modalProg = document.getElementById("modalProgresoSync");
       const progBar = document.getElementById("syncProgressBar");
       const progTxt = document.getElementById("syncProgressText");
@@ -1408,7 +1587,8 @@
           guia: guia,
           contenedor: contenedor,
           pallets: filasPicking,
-          posiciones: listaPos
+          posiciones: listaPos,
+          operador: usuarioActual ? usuarioActual.nombre : "Operador Cámara"
         };
 
         progBar.style.width = "75%";
@@ -1427,7 +1607,6 @@
           await new Promise(r => setTimeout(r, 400));
           modalProg.style.display = "none";
 
-          // Mostrar modal con enlaces directos
           document.getElementById("linkWordDoc").href = res.documento.docxUrl;
           document.getElementById("linkGDocs").href = res.documento.docUrl;
           document.getElementById("txtDocGeneradoDesc").textContent = 
@@ -1528,7 +1707,7 @@
       const err = verificarDuplicadosEnCamara(g, ex, palletSeleccionadoModal.ubicacionId);
       if (err) {
         box.style.display = "block";
-        box.innerHTML = `⚠️ <strong>RESTRICCIÓN DE DUPLICADO:</strong><br>${err.replace(/\n/g, '<br>')}`;
+        box.innerHTML = `⚠️ <strong>RESTRICCIÓN DE DUPLICADO:</strong><br>${errorDuplicado.replace(/\n/g, '<br>')}`;
         btn.disabled = true;
         btn.style.opacity = "0.5";
       } else {
@@ -1565,6 +1744,16 @@
             }
           });
           localStorage.setItem("stock_camara_local", JSON.stringify(mapa));
+
+          if (data.usuarios && data.usuarios.length > 0) {
+            localStorage.setItem("usuarios_camara_local", JSON.stringify(data.usuarios));
+          }
+
+          if (data.historial && data.historial.length > 0) {
+            localStorage.setItem("historial_camara_local", JSON.stringify(data.historial));
+            renderizarHistorialDeCamara();
+          }
+
           poblarSelectoresFiltroCruzado();
           actualizarListaRacks();
           aplicarFiltrosCruzados();
@@ -1624,32 +1813,16 @@
         document.getElementById("tabBtnTotales").classList.add("active");
         document.getElementById("panelTotales").classList.add("active");
         renderizarResumenTotales();
+      } else if (p === "historialCamara") {
+        document.getElementById("tabBtnHistorialCamara").classList.add("active");
+        document.getElementById("panelHistorialCamara").classList.add("active");
+        renderizarHistorialDeCamara();
       } else if (p === "operacion") {
         document.getElementById("panelOperacion").classList.add("active");
       } else {
-        document.getElementById("tabBtnHistorial").classList.add("active");
+        document.getElementById("tabBtnCola").classList.add("active");
         document.getElementById("panelHistorial").classList.add("active");
       }
-    }
-
-    function obtenerMapaLocal() {
-      let mapa = JSON.parse(localStorage.getItem("stock_camara_local") || "null");
-      if (!mapa) {
-        mapa = {};
-        for (let r = 1; r <= 26; r++) {
-          const rStr = "R" + (r < 10 ? "0" + r : r);
-          for (let p = 1; p <= 4; p++) {
-            const pStr = "P" + p;
-            for (let pos = 1; pos <= 10; pos++) {
-              const posStr = "POS" + (pos < 10 ? "0" + pos : pos);
-              const id = `CAM3-${rStr}-${pStr}-${posStr}`;
-              mapa[id] = { id, rack: rStr, piso: pStr, pos: posStr, estado: "LIBRE", tarja: "", adicionales: "", fechaEntrada: "", dias: null, especie: "", subproducto: "", envase: "", cajas: 0, kilos: 0, origen: "", fechaProceso: "", desglose: null };
-            }
-          }
-        }
-        localStorage.setItem("stock_camara_local", JSON.stringify(mapa));
-      }
-      return mapa;
     }
 
     function poblarSelectoresFiltroCruzado() {
@@ -1965,7 +2138,11 @@
     }
 
     function manejarClickPosicion(ubicacionId, item) {
-      // Si está activo el modo despacho masivo tipo galería:
+      if (usuarioActual && usuarioActual.rol === "LECTURA") {
+        alert("Tu perfil es de solo LECTURA. No tienes permisos para modificar la cámara.");
+        return;
+      }
+
       if (modoDespachoActivo) {
         if (item.estado === "OCUPADO") {
           toggleSeleccionPallet(ubicacionId, item);
@@ -1975,7 +2152,6 @@
         return;
       }
 
-      // Modo normal:
       if (item.estado === "OCUPADO") {
         abrirModalPalletOcupado(ubicacionId, item);
       } else {
@@ -2039,7 +2215,8 @@
         camaraDestino: "Cámara 03",
         ubicacionDestino: uDestino,
         fotoBase64: imagenComprimidaBase64,
-        sincronizado: false
+        sincronizado: false,
+        operador: usuarioActual ? usuarioActual.nombre : "Operador Cámara"
       };
 
       const cola = JSON.parse(localStorage.getItem("cola_movimientos") || "[]");
@@ -2213,7 +2390,8 @@
         camaraDestino: "Cámara 03",
         ubicacionDestino: uActual,
         fotoBase64: "",
-        sincronizado: false
+        sincronizado: false,
+        operador: usuarioActual ? usuarioActual.nombre : "Operador Cámara"
       };
 
       const cola = JSON.parse(localStorage.getItem("cola_movimientos") || "[]");
@@ -2269,7 +2447,8 @@
         camaraDestino: "Cámara 03",
         ubicacionDestino: uDestino,
         fotoBase64: "",
-        sincronizado: false
+        sincronizado: false,
+        operador: usuarioActual ? usuarioActual.nombre : "Operador Cámara"
       };
 
       const cola = JSON.parse(localStorage.getItem("cola_movimientos") || "[]");
@@ -2329,7 +2508,8 @@
         camaraDestino: "",
         ubicacionDestino: "",
         fotoBase64: "",
-        sincronizado: false
+        sincronizado: false,
+        operador: usuarioActual ? usuarioActual.nombre : "Operador Cámara"
       };
 
       const cola = JSON.parse(localStorage.getItem("cola_movimientos") || "[]");
@@ -2498,6 +2678,7 @@
     }
 
     function filtrarMapaDesdeTotales(esp, sub) {
+      if (usuarioActual && usuarioActual.rol === "LECTURA") return;
       cambiarPestana("mapa");
       const selE = document.getElementById("filtroEspecie");
       const selS = document.getElementById("filtroSubProducto");
@@ -2633,6 +2814,7 @@
             ${item.ubicacionDestino ? `➔ A: ${item.ubicacionDestino}` : ''}
           </div>
           ${item.tarjasAdicionales ? `<div style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">Folios extras: ${item.tarjasAdicionales}</div>` : ''}
+          <div style="font-size:0.75rem; color:var(--text-muted); margin-top:4px;">Operador: <strong>${item.operador || 'Operador'}</strong></div>
         `;
         container.appendChild(div);
       });
@@ -2744,6 +2926,8 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
+      obtenerUsuariosLocales();
+      aplicarPermisosRol();
       poblarSelectoresFiltroCruzado();
       actualizarListaRacks();
       inicializarSelectoresModal();
@@ -2753,6 +2937,7 @@
       descargarStockDesdeSheets();
       renderizarMatrizRack("R15");
       renderizarResumenTotales();
+      renderizarHistorialDeCamara();
     });
   </script>
 </body>
