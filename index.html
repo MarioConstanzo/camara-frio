@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#064e3b">
-  <title>Petroval - Control Cámara Frío 03</title>
+  <title>Petroval - Control Multi-Cámara WMS</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./icon-192.png">
   <style>
@@ -73,25 +73,35 @@
     .logo-img {
       height: 38px;
       width: auto;
-      max-width: 110px;
+      max-width: 105px;
       object-fit: contain;
       border-radius: 4px;
     }
 
     .brand h1 {
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 800;
       color: var(--text);
       line-height: 1.2;
     }
 
-    .brand span {
-      color: var(--petroval-green);
-      font-size: 0.7rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
+    .chamber-pill {
+      background: #022c22;
+      border: 1.5px solid var(--petroval-green);
+      color: #6ee7b7;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      margin-top: 3px;
+      transition: all 0.2s;
     }
+
+    .chamber-pill:active { transform: scale(0.95); }
 
     .header-actions {
       display: flex;
@@ -446,7 +456,6 @@
 
     .positions-row {
       display: grid;
-      grid-template-columns: repeat(10, minmax(36px, 1fr));
       gap: 5px;
       flex-grow: 1;
     }
@@ -519,7 +528,35 @@
     .legend-item { display: flex; align-items: center; gap: 6px; }
     .legend-dot { width: 14px; height: 14px; border-radius: 4px; flex-shrink: 0; }
 
-    /* Totales */
+    /* FILTRO DE CÁMARAS EN TOTALES */
+    .chamber-filter-row {
+      display: flex;
+      gap: 5px;
+      margin-bottom: 12px;
+      overflow-x: auto;
+    }
+
+    .chamber-filter-btn {
+      flex: 1;
+      padding: 7px 4px;
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .chamber-filter-btn.active {
+      background: #1e3a5f;
+      color: #38bdf8;
+      border-color: #38bdf8;
+    }
+
+    /* TOTALES */
     .summary-product-group {
       background: var(--card-inner);
       border: 1px solid var(--border);
@@ -565,7 +602,26 @@
       flex-shrink: 0;
     }
 
-    /* Modales */
+    /* MODAL SELECCIONAR CÁMARA */
+    .btn-select-chamber {
+      width: 100%;
+      background: var(--card-inner);
+      border: 1.5px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 8px;
+      text-align: left;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-select-chamber:active { transform: scale(0.98); }
+    .btn-select-chamber.active {
+      border-color: var(--petroval-green);
+      background: #022c22;
+    }
+
+    /* MODALES GENERALES */
     .modal-overlay {
       display: none;
       position: fixed;
@@ -807,7 +863,9 @@
       <img src="./Petroval_logo.png" alt="Petroval Logo" class="logo-img" onerror="this.style.display='none'">
       <div class="brand">
         <h1>Petroval WMS</h1>
-        <span>Cámara de Frío 03</span>
+        <div id="btnSelectorCamara" class="chamber-pill" onclick="abrirModalSelectorCamara()">
+          <span id="txtCamaraPill">❄️ Cámara 03 ▼</span>
+        </div>
       </div>
     </div>
     <div class="header-actions">
@@ -824,8 +882,9 @@
     </div>
   </header>
 
+  <!-- KPIS DE LA CÁMARA ACTIVA -->
   <div class="kpi-container">
-    <div class="kpi-card"><div class="kpi-num">1.040</div><div class="kpi-label">Total Pos.</div></div>
+    <div class="kpi-card"><div id="kpiCapacidadTotal" class="kpi-num">1.040</div><div class="kpi-label">Total Pos.</div></div>
     <div class="kpi-card"><div id="kpiOcupados" class="kpi-num" style="color: var(--danger);">0</div><div class="kpi-label">Ocupados</div></div>
     <div class="kpi-card"><div id="kpiLibres" class="kpi-num" style="color: var(--petroval-green);">1.040</div><div class="kpi-label">Libres</div></div>
     <div class="kpi-card"><div id="kpiPorcentaje" class="kpi-num" style="color: #38bdf8;">0%</div><div class="kpi-label">% Ocupación</div></div>
@@ -843,7 +902,7 @@
   <main id="panelMapa" class="panel active">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <label style="margin:0; font-size:0.8rem; color:#fff;">Control Operacional:</label>
+        <label style="margin:0; font-size:0.8rem; color:#fff;" id="lblControlOperacional">Control Cámara 03:</label>
         <button type="button" id="btnToggleModoDespacho" class="btn-toggle-dispatch-mode" onclick="toggleModoDespacho()">
           📦 Salida Masiva
         </button>
@@ -861,7 +920,7 @@
       </div>
 
       <div class="form-group" style="margin-bottom: 8px;">
-        <input type="text" id="buscadorTarja" placeholder="🔍 Buscar folio en cámara (ej: 110309, 72880)..." oninput="buscarPalletEnMapa(this.value)">
+        <input type="text" id="buscadorTarja" placeholder="🔍 Buscar folio en cámara activa (ej: 110309, 72880)..." oninput="buscarPalletEnMapa(this.value)">
       </div>
 
       <div class="filter-grid">
@@ -902,23 +961,45 @@
     </div>
   </main>
 
-  <!-- PESTAÑA 2: TOTALES EN CÁMARA -->
+  <!-- PESTAÑA 2: TOTALES CON FILTROS DE CÁMARA Y DESGLOSE EJECUTIVO -->
   <main id="panelTotales" class="panel">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h2 style="font-size:1.05rem; font-weight:900; color:var(--petroval-green);">Resumen Total en Cámara</h2>
+        <h2 style="font-size:1.05rem; font-weight:900; color:var(--petroval-green);">Resumen Total de Stock</h2>
         <span id="txtUltimaActualizacionTotales" style="font-size:0.7rem; color:var(--text-muted);">En vivo</span>
       </div>
 
+      <!-- DOBLE CONTADOR: TRANSICIÓN VS TERMINADO -->
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+        <div style="background:var(--card-inner); border:1px solid #38bdf8; padding:8px 10px; border-radius:8px;">
+          <div style="font-size:0.65rem; color:#38bdf8; font-weight:800; text-transform:uppercase;">🔄 Transición (Cam 1 + 2)</div>
+          <div id="totalesTransicionKilos" style="font-size:1.05rem; font-weight:900; color:#fff;">0 kg</div>
+          <div id="totalesTransicionPallets" style="font-size:0.7rem; color:var(--text-muted);">0 Pallets • 0 Cajas</div>
+        </div>
+        <div style="background:var(--card-inner); border:1px solid var(--petroval-green); padding:8px 10px; border-radius:8px;">
+          <div style="font-size:0.65rem; color:var(--petroval-green); font-weight:800; text-transform:uppercase;">❄️ Terminado (Cam 3)</div>
+          <div id="totalesTerminadoKilos" style="font-size:1.05rem; font-weight:900; color:#fff;">0 kg</div>
+          <div id="totalesTerminadoPallets" style="font-size:0.7rem; color:var(--text-muted);">0 Pallets • 0 Cajas</div>
+        </div>
+      </div>
+
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
-        <div style="background:var(--card-inner); border:1px solid var(--border); padding:10px; border-radius:8px; text-align:center;">
-          <div style="font-size:0.7rem; color:var(--text-muted); font-weight:bold; text-transform:uppercase;">Total Cajas</div>
-          <div id="totalesCajasCamara" style="font-size:1.25rem; font-weight:900; color:#38bdf8;">0</div>
+        <div style="background:#1e293b; border:1px solid var(--border); padding:8px; border-radius:8px; text-align:center;">
+          <div style="font-size:0.65rem; color:var(--text-muted); font-weight:bold; text-transform:uppercase;">Total Cajas Planta</div>
+          <div id="totalesCajasCamara" style="font-size:1.15rem; font-weight:900; color:#38bdf8;">0</div>
         </div>
-        <div style="background:var(--card-inner); border:1px solid var(--border); padding:10px; border-radius:8px; text-align:center;">
-          <div style="font-size:0.7rem; color:var(--text-muted); font-weight:bold; text-transform:uppercase;">Total Kilos Netos</div>
-          <div id="totalesKilosCamara" style="font-size:1.25rem; font-weight:900; color:var(--petroval-green);">0 kg</div>
+        <div style="background:#1e293b; border:1px solid var(--border); padding:8px; border-radius:8px; text-align:center;">
+          <div style="font-size:0.65rem; color:var(--text-muted); font-weight:bold; text-transform:uppercase;">Total Kilos Planta</div>
+          <div id="totalesKilosCamara" style="font-size:1.15rem; font-weight:900; color:var(--petroval-green);">0 kg</div>
         </div>
+      </div>
+
+      <!-- PASTILLAS FILTRO DE CÁMARA EN TOTALES -->
+      <div class="chamber-filter-row">
+        <button type="button" class="chamber-filter-btn active" id="btnFiltroCamaraTodos" onclick="filtrarTotalesPorCamara('TODAS')">🌐 Toda la Planta</button>
+        <button type="button" class="chamber-filter-btn" id="btnFiltroCamaraCAM1" onclick="filtrarTotalesPorCamara('CAM1')">❄️ Cámara 01</button>
+        <button type="button" class="chamber-filter-btn" id="btnFiltroCamaraCAM2" onclick="filtrarTotalesPorCamara('CAM2')">❄️ Cámara 02</button>
+        <button type="button" class="chamber-filter-btn" id="btnFiltroCamaraCAM3" onclick="filtrarTotalesPorCamara('CAM3')">❄️ Cámara 03</button>
       </div>
 
       <div class="form-group" style="margin-bottom:12px;">
@@ -993,10 +1074,42 @@
     </div>
   </main>
 
+  <!-- MODAL SELECCIONAR CÁMARA ACTIVA -->
+  <div id="modalSelectorCamara" class="modal-overlay">
+    <div class="modal-content" style="max-width: 320px; text-align: center;">
+      <h3 style="color: var(--petroval-green); margin-bottom: 6px;">Seleccionar Cámara</h3>
+      <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 14px;">Elige la cámara donde vas a operar o consultar:</p>
+
+      <button type="button" id="btnCamOptCAM1" class="btn-select-chamber" onclick="seleccionarCamara('CAM1')">
+        <div style="font-weight:900; font-size:0.95rem; color:#fff;">❄️ Cámara 01 (Transición)</div>
+        <div style="font-size:0.7rem; color:var(--text-muted);">14 Racks • 3 Pisos • 7 Pos (294 pallets)</div>
+      </button>
+
+      <button type="button" id="btnCamOptCAM2" class="btn-select-chamber" onclick="seleccionarCamara('CAM2')">
+        <div style="font-weight:900; font-size:0.95rem; color:#fff;">❄️ Cámara 02 (Transición)</div>
+        <div style="font-size:0.7rem; color:var(--text-muted);">14 Racks • 3 Pisos • 7 Pos (294 pallets)</div>
+      </button>
+
+      <button type="button" id="btnCamOptCAM3" class="btn-select-chamber active" onclick="seleccionarCamara('CAM3')">
+        <div style="font-weight:900; font-size:0.95rem; color:#fff;">❄️ Cámara 03 (Terminado)</div>
+        <div style="font-size:0.7rem; color:var(--text-muted);">26 Racks • 4 Pisos • 10 Pos (1.040 pallets)</div>
+      </button>
+
+      <button type="button" class="btn-select-chamber" style="opacity:0.45; cursor:not-allowed;" disabled>
+        <div style="font-weight:900; font-size:0.95rem; color:#94a3b8;">⏳ Cámara 04 (Próximamente)</div>
+        <div style="font-size:0.7rem; color:var(--text-muted);">En construcción</div>
+      </button>
+
+      <button type="button" class="btn-cancel-modal" style="margin-top:10px;" onclick="cerrarModalSelectorCamara()">
+        Cancelar
+      </button>
+    </div>
+  </div>
+
   <!-- MODAL DE ACCESO / LOGIN -->
   <div id="modalLogin" class="modal-overlay">
     <div class="modal-content" style="max-width: 340px; text-align: center;">
-      <h3 style="color: var(--petroval-green); margin-bottom: 4px;">Acceso Cámara 03</h3>
+      <h3 style="color: var(--petroval-green); margin-bottom: 4px;">Acceso Cámara Frío</h3>
       <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 12px;">Selecciona tu usuario e ingresa tu PIN</p>
 
       <div class="form-group" style="margin-bottom: 12px;">
@@ -1030,7 +1143,7 @@
     </div>
   </div>
 
-  <!-- MODAL DETALLE PALLET OCUPADO -->
+  <!-- MODAL DETALLE PALLET OCUPADO CON SOPORTE INTER-CÁMARA -->
   <div id="modalPallet" class="modal-overlay">
     <div class="modal-content">
       <div class="modal-title-box">
@@ -1091,17 +1204,28 @@
         <button type="button" id="btnGuardarEdicion" class="btn-submit actualizar" onclick="confirmarEdicionModal()">💾 Guardar Cambios en Pallet</button>
       </div>
 
+      <!-- PANEL MOVER: CON SELECCIÓN DE CÁMARA DESTINO -->
       <div id="subpanelMover" class="modal-subpanel">
         <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:8px;">
           Origen fijado: <strong id="txtOrigenModalMover" style="color:#fff;"></strong>
         </div>
-        <label style="color: var(--warning);">🎯 Selecciona la Nueva Posición Destino:</label>
-        <div class="grid-3" style="margin-bottom: 12px;">
+
+        <div class="form-group">
+          <label style="color: var(--warning);">❄️ Cámara Destino:</label>
+          <select id="mCamaraDestino" onchange="actualizarSelectoresMoverDestino(this.value)">
+            <option value="CAM1">Cámara 01 (Transición)</option>
+            <option value="CAM2">Cámara 02 (Transición)</option>
+            <option value="CAM3" selected>Cámara 03 (Terminado)</option>
+          </select>
+        </div>
+
+        <label style="color: var(--warning); margin-top:8px;">🎯 Posición en Cámara Destino:</label>
+        <div class="grid-3" style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-bottom: 12px;">
           <div class="form-group"><label>Rack</label><select id="mRackDestino"></select></div>
           <div class="form-group"><label>Piso</label><select id="mPisoDestino"></select></div>
           <div class="form-group"><label>Posición</label><select id="mPosDestino"></select></div>
         </div>
-        <button class="btn-submit reubicacion" onclick="confirmarReubicacionModal()">Confirmar Reubicación</button>
+        <button class="btn-submit reubicacion" onclick="confirmarReubicacionModal()">Confirmar Movimiento</button>
       </div>
 
       <div id="subpanelSalida" class="modal-subpanel">
@@ -1122,7 +1246,7 @@
   <div id="modalConfirmarDespacho" class="modal-overlay">
     <div class="modal-content">
       <div class="modal-title-box">
-        <div class="modal-title">📦 Despacho Masivo</div>
+        <div class="modal-title" id="txtTituloDespachoModal">📦 Despacho Masivo</div>
       </div>
 
       <div class="produsis-badge-box">
@@ -1217,6 +1341,16 @@
   <script>
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxLD2mdi5IosJrTLz1eA2kRK0x_gL9QCcWsE_J2l2SBOoRwaRCF4x3KlJdEO7E3Eno/exec";
 
+    // CONFIGURACIÓN DE CÁMARAS EN PLANTA
+    const CONFIG_CAMARAS = {
+      CAM1: { id: "CAM1", nombre: "Cámara 01", tipo: "TRANSICION", racks: 14, pisos: 3, posPorPiso: 7, capacidad: 294 },
+      CAM2: { id: "CAM2", nombre: "Cámara 02", tipo: "TRANSICION", racks: 14, pisos: 3, posPorPiso: 7, capacidad: 294 },
+      CAM3: { id: "CAM3", nombre: "Cámara 03", tipo: "TERMINADO", racks: 26, pisos: 4, posPorPiso: 10, capacidad: 1040 }
+    };
+
+    let camaraActiva = localStorage.getItem("camara_activa_frio") || "CAM3";
+    let filtroCamaraTotales = "TODAS";
+
     let imagenComprimidaBase64 = "";
     let palletSeleccionadoModal = null;
 
@@ -1279,6 +1413,41 @@
       if (dias <= 90) return "slot-red";
       if (dias <= 180) return "slot-purple";
       return "slot-black";
+    }
+
+    // ==========================================
+    // GESTIÓN MULTI-CÁMARA
+    // ==========================================
+    function abrirModalSelectorCamara() {
+      document.querySelectorAll(".btn-select-chamber").forEach(b => b.classList.remove("active"));
+      const btn = document.getElementById("btnCamOpt" + camaraActiva);
+      if (btn) btn.classList.add("active");
+      document.getElementById("modalSelectorCamara").style.display = "flex";
+    }
+
+    function cerrarModalSelectorCamara() {
+      document.getElementById("modalSelectorCamara").style.display = "none";
+    }
+
+    function seleccionarCamara(camId) {
+      if (!CONFIG_CAMARAS[camId]) return;
+      camaraActiva = camId;
+      localStorage.setItem("camara_activa_frio", camId);
+      cerrarModalSelectorCamara();
+
+      if (modoDespachoActivo) cancelarModoDespacho();
+
+      actualizarIndicadorCamara();
+      refrescarTodaLaApp();
+    }
+
+    function actualizarIndicadorCamara() {
+      const cfg = CONFIG_CAMARAS[camaraActiva];
+      const pill = document.getElementById("txtCamaraPill");
+      if (pill) pill.textContent = `❄️ ${cfg.nombre} ▼`;
+
+      const lbl = document.getElementById("lblControlOperacional");
+      if (lbl) lbl.textContent = `Control ${cfg.nombre}:`;
     }
 
     // ==========================================
@@ -1365,7 +1534,6 @@
         sessionStorage.setItem("sesion_autenticada", "true");
         document.getElementById("modalLogin").style.display = "none";
 
-        // Aplicar permisos y refrescar inmediatamente todas las pantallas
         aplicarPermisosRol();
         refrescarTodaLaApp();
       } else {
@@ -1375,8 +1543,8 @@
       }
     }
 
-    // Refresca la vista asegurando que el mapa abra en un rack con pallets
     function refrescarTodaLaApp() {
+      actualizarIndicadorCamara();
       poblarSelectoresFiltroCruzado();
       actualizarListaRacks();
       actualizarKPIs();
@@ -1384,7 +1552,8 @@
       renderizarHistorialDeCamara();
 
       const selR = document.getElementById("selectorRackMapa");
-      const rackDestino = (selR && selR.value && selR.value !== "R01") ? selR.value : "R14";
+      const defaultRack = (camaraActiva === "CAM3") ? "R14" : "R01";
+      const rackDestino = (selR && selR.value && selR.querySelector(`option[value="${selR.value}"]`)) ? selR.value : defaultRack;
       if (selR) selR.value = rackDestino;
       renderizarMatrizRack(rackDestino);
       aplicarEfectoFiltroEnGrid();
@@ -1440,7 +1609,7 @@
 
         let colorBadge = "var(--petroval-green)";
         if (it.tipoAccion.includes("SALIDA")) colorBadge = "var(--danger)";
-        if (it.tipoAccion.includes("REUBICACION")) colorBadge = "var(--warning)";
+        if (it.tipoAccion.includes("REUBICACION") || it.tipoAccion.includes("TRANSFERENCIA")) colorBadge = "var(--warning)";
         if (it.tipoAccion.includes("EDITAR")) colorBadge = "var(--accent-blue)";
 
         div.innerHTML = `
@@ -1452,8 +1621,8 @@
             Folio: ${it.tarjaGuia} ${it.tarjasAdicionales && it.tarjasAdicionales !== "N/A" ? `<span style='font-size:0.8rem; color:var(--text-muted);'>(${it.tarjasAdicionales})</span>` : ''}
           </div>
           <div style="font-size:0.82rem; font-weight:700; color:#38bdf8;">
-            ${it.ubicacionOrigen ? `De: ${it.ubicacionOrigen} ` : ''}
-            ${it.ubicacionDestino ? `➔ A: ${it.ubicacionDestino}` : ''}
+            ${it.ubicacionOrigen ? `De: ${it.ubicacionOrigen} (${it.camaraOrigen || ''}) ` : ''}
+            ${it.ubicacionDestino ? `➔ A: ${it.ubicacionDestino} (${it.camaraDestino || ''})` : ''}
           </div>
           <div style="font-size:0.75rem; color:var(--petroval-green); margin-top:4px;">
             👤 Operador: <strong>${it.usuario || 'Operador'}</strong>
@@ -1516,7 +1685,7 @@
         }
       });
 
-      document.getElementById("txtCantSeleccionados").textContent = `${cant} pallet(s) seleccionado(s)`;
+      document.getElementById("txtCantSeleccionados").textContent = `${cant} pallet(s) de ${CONFIG_CAMARAS[camaraActiva].nombre}`;
       document.getElementById("txtSubTotalesSeleccionados").textContent = `${totalCajas} Cajas | ${Math.round(totalKilos)} Kg`;
 
       const btnCont = document.getElementById("btnContinuarDespacho");
@@ -1539,6 +1708,7 @@
         }
       });
 
+      document.getElementById("txtTituloDespachoModal").textContent = `📦 Despacho desde ${CONFIG_CAMARAS[camaraActiva].nombre}`;
       document.getElementById("despachoModalResumen").textContent = `${posicionesSeleccionadasDespacho.size} Pallet(s) Seleccionado(s)`;
       document.getElementById("despachoModalCajas").textContent = totalCajas.toLocaleString("es-CL");
       document.getElementById("despachoModalKilos").textContent = Math.round(totalKilos).toLocaleString("es-CL");
@@ -1639,6 +1809,7 @@
           contenedor: contenedor,
           pallets: filasPicking,
           posiciones: listaPos,
+          camara: CONFIG_CAMARAS[camaraActiva].nombre,
           operador: usuarioActual ? usuarioActual.nombre : "Operador Cámara"
         };
 
@@ -1661,7 +1832,7 @@
           document.getElementById("linkWordDoc").href = res.documento.docxUrl;
           document.getElementById("linkGDocs").href = res.documento.docUrl;
           document.getElementById("txtDocGeneradoDesc").textContent = 
-            `Se despacharon ${listaPos.length} pallets. El archivo "${res.documento.nombre}" quedó guardado en Google Drive.`;
+            `Se despacharon ${listaPos.length} pallets desde ${CONFIG_CAMARAS[camaraActiva].nombre}. El archivo "${res.documento.nombre}" quedó guardado en Google Drive.`;
           
           document.getElementById("modalDescargaDocumento").style.display = "flex";
         } else {
@@ -1713,10 +1884,10 @@
 
           for (let v of foliosAValidar) {
             if (v.folio === gOcupado) {
-              return `El folio "${v.folio}" ya está ingresado en la posición:\n📍 ${uId} (Rack ${item.rack.replace('R','')}, Piso ${item.piso.replace('P','')}, Posición ${item.pos.replace('POS','')})\nComo: Folio Guía del pallet.`;
+              return `El folio "${v.folio}" ya está ingresado en la posición:\n📍 ${uId} (${CONFIG_CAMARAS[item.camara || 'CAM3'] ? CONFIG_CAMARAS[item.camara || 'CAM3'].nombre : 'Cámara'}, Rack ${item.rack.replace('R','')}, Piso ${item.piso.replace('P','')}, Pos ${item.pos.replace('POS','')})\nComo: Folio Guía.`;
             }
             if (extrasOcupados.includes(v.folio)) {
-              return `El folio "${v.folio}" ya está ingresado en la posición:\n📍 ${uId} (Rack ${item.rack.replace('R','')}, Piso ${item.piso.replace('P','')}, Posición ${item.pos.replace('POS','')})\nComo: Folio Extra del pallet.`;
+              return `El folio "${v.folio}" ya está ingresado en la posición:\n📍 ${uId} (${CONFIG_CAMARAS[item.camara || 'CAM3'] ? CONFIG_CAMARAS[item.camara || 'CAM3'].nombre : 'Cámara'}, Rack ${item.rack.replace('R','')}, Piso ${item.piso.replace('P','')}, Pos ${item.pos.replace('POS','')})\nComo: Folio Extra.`;
             }
           }
         }
@@ -1778,6 +1949,7 @@
           const mapa = obtenerMapaLocal();
           data.ubicaciones.forEach(item => {
             if (mapa[item.id]) {
+              mapa[item.id].camara = item.camara || (item.id.startsWith("CAM1") ? "CAM1" : (item.id.startsWith("CAM2") ? "CAM2" : "CAM3"));
               mapa[item.id].estado = String(item.estado || "LIBRE").trim().toUpperCase();
               mapa[item.id].tarja = item.tarja != null ? String(item.tarja).trim() : "";
               mapa[item.id].adicionales = item.adicionales != null ? String(item.adicionales).trim() : "";
@@ -1884,17 +2056,23 @@
       let mapa = JSON.parse(localStorage.getItem("stock_camara_local") || "null");
       if (!mapa) {
         mapa = {};
-        for (let r = 1; r <= 26; r++) {
-          const rStr = "R" + (r < 10 ? "0" + r : r);
-          for (let p = 1; p <= 4; p++) {
-            const pStr = "P" + p;
-            for (let pos = 1; pos <= 10; pos++) {
-              const posStr = "POS" + (pos < 10 ? "0" + pos : pos);
-              const id = `CAM3-${rStr}-${pStr}-${posStr}`;
-              mapa[id] = { id, rack: rStr, piso: pStr, pos: posStr, estado: "LIBRE", tarja: "", adicionales: "", fechaEntrada: "", dias: null, especie: "", subproducto: "", envase: "", cajas: 0, kilos: 0, origen: "", fechaProceso: "", desglose: null };
+        
+        // Inicializar posiciones de las 3 cámaras
+        ["CAM1", "CAM2", "CAM3"].forEach(camId => {
+          const cfg = CONFIG_CAMARAS[camId];
+          for (let r = 1; r <= cfg.racks; r++) {
+            const rStr = "R" + (r < 10 ? "0" + r : r);
+            for (let p = 1; p <= cfg.pisos; p++) {
+              const pStr = "P" + p;
+              for (let pos = 1; pos <= cfg.posPorPiso; pos++) {
+                const posStr = "POS" + (pos < 10 ? "0" + pos : pos);
+                const id = `${camId}-${rStr}-${pStr}-${posStr}`;
+                mapa[id] = { id, camara: camId, rack: rStr, piso: pStr, pos: posStr, estado: "LIBRE", tarja: "", adicionales: "", fechaEntrada: "", dias: null, especie: "", subproducto: "", envase: "", cajas: 0, kilos: 0, origen: "", fechaProceso: "", desglose: null };
+              }
             }
           }
-        }
+        });
+
         localStorage.setItem("stock_camara_local", JSON.stringify(mapa));
       }
       return mapa;
@@ -1914,7 +2092,7 @@
 
       for (let k in mapa) {
         const item = mapa[k];
-        if (item.estado === "OCUPADO") {
+        if (item.estado === "OCUPADO" && (item.camara || "CAM3") === camaraActiva) {
           if (item.desglose && item.desglose.length > 0) {
             item.desglose.forEach(d => {
               if (d.especie && d.especie !== "Sin info" && d.especie !== "No encontrado") {
@@ -1965,17 +2143,22 @@
       const rackMapSelect = document.getElementById("selectorRackMapa");
       if (!rackMapSelect) return;
 
-      const valorPrevio = (rackMapSelect.value && rackMapSelect.value !== "R01") ? rackMapSelect.value : "R14";
+      const cfg = CONFIG_CAMARAS[camaraActiva];
+      const defaultRack = (camaraActiva === "CAM3") ? "R14" : "R01";
+      const valorPrevio = (rackMapSelect.value && rackMapSelect.value !== "R01" && parseInt(rackMapSelect.value.replace('R',''), 10) <= cfg.racks) 
+        ? rackMapSelect.value 
+        : defaultRack;
+
       const mapa = obtenerMapaLocal();
       rackMapSelect.innerHTML = "";
 
-      for (let r = 1; r <= 26; r++) {
+      for (let r = 1; r <= cfg.racks; r++) {
         const val = "R" + (r < 10 ? "0" + r : r);
         let cuentaOcupados = 0;
-        for (let p = 1; p <= 4; p++) {
-          for (let pos = 1; pos <= 10; pos++) {
+        for (let p = 1; p <= cfg.pisos; p++) {
+          for (let pos = 1; pos <= cfg.posPorPiso; pos++) {
             const posStr = "POS" + (pos < 10 ? "0" + pos : pos);
-            const uId = `CAM3-${val}-P${p}-${posStr}`;
+            const uId = `${camaraActiva}-${val}-P${p}-${posStr}`;
             if (mapa[uId] && mapa[uId].estado === "OCUPADO") cuentaOcupados++;
           }
         }
@@ -2019,7 +2202,7 @@
       if (hayFiltro) {
         for (let k in mapa) {
           const item = mapa[k];
-          if (item.estado === "OCUPADO") {
+          if (item.estado === "OCUPADO" && (item.camara || "CAM3") === camaraActiva) {
             let coincideItem = false;
 
             if (item.desglose && item.desglose.length > 0) {
@@ -2076,7 +2259,9 @@
         actualizarListaRacks(null);
       }
 
-      const selR = (document.getElementById("selectorRackMapa") && document.getElementById("selectorRackMapa").value) ? document.getElementById("selectorRackMapa").value : "R14";
+      const selR = (document.getElementById("selectorRackMapa") && document.getElementById("selectorRackMapa").value) 
+        ? document.getElementById("selectorRackMapa").value 
+        : ((camaraActiva === "CAM3") ? "R14" : "R01");
       renderizarMatrizRack(selR);
       aplicarEfectoFiltroEnGrid();
     }
@@ -2093,7 +2278,7 @@
         const item = mapa[uId];
 
         if (hayFiltro) {
-          if (item && item.estado === "OCUPADO") {
+          if (item && item.estado === "OCUPADO" && (item.camara || "CAM3") === camaraActiva) {
             let coincideItem = false;
 
             if (item.desglose && item.desglose.length > 0) {
@@ -2124,26 +2309,31 @@
       });
     }
 
-    function inicializarSelectoresModal() {
+    function inicializarSelectoresModalMover() {
+      actualizarSelectoresMoverDestino(camaraActiva);
+    }
+
+    function actualizarSelectoresMoverDestino(camDestinoId) {
+      const cfg = CONFIG_CAMARAS[camDestinoId] || CONFIG_CAMARAS["CAM3"];
       const rEl = document.getElementById("mRackDestino");
       const pEl = document.getElementById("mPisoDestino");
       const posEl = document.getElementById("mPosDestino");
 
       rEl.innerHTML = ""; pEl.innerHTML = ""; posEl.innerHTML = "";
 
-      for (let r = 1; r <= 26; r++) {
+      for (let r = 1; r <= cfg.racks; r++) {
         const opt = document.createElement("option");
         opt.value = "R" + (r < 10 ? "0" + r : r);
         opt.textContent = "Rack " + r;
         rEl.appendChild(opt);
       }
-      for (let p = 1; p <= 4; p++) {
+      for (let p = 1; p <= cfg.pisos; p++) {
         const opt = document.createElement("option");
         opt.value = "P" + p;
         opt.textContent = "Piso " + p;
         pEl.appendChild(opt);
       }
-      for (let pos = 1; pos <= 10; pos++) {
+      for (let pos = 1; pos <= cfg.posPorPiso; pos++) {
         const opt = document.createElement("option");
         opt.value = "POS" + (pos < 10 ? "0" + pos : pos);
         opt.textContent = "Pos " + pos;
@@ -2156,8 +2346,9 @@
       if (!container) return;
       container.innerHTML = "";
       const mapa = obtenerMapaLocal();
+      const cfg = CONFIG_CAMARAS[camaraActiva];
 
-      for (let p = 4; p >= 1; p--) {
+      for (let p = cfg.pisos; p >= 1; p--) {
         try {
           const pStr = "P" + p;
           const row = document.createElement("div");
@@ -2170,10 +2361,11 @@
 
           const posRow = document.createElement("div");
           posRow.className = "positions-row";
+          posRow.style.gridTemplateColumns = `repeat(${cfg.posPorPiso}, minmax(36px, 1fr))`;
 
-          for (let pos = 1; pos <= 10; pos++) {
+          for (let pos = 1; pos <= cfg.posPorPiso; pos++) {
             const posStr = "POS" + (pos < 10 ? "0" + pos : pos);
-            const uId = `CAM3-${rackSeleccionado}-${pStr}-${posStr}`;
+            const uId = `${camaraActiva}-${rackSeleccionado}-${pStr}-${posStr}`;
             const item = mapa[uId] || { estado: "LIBRE", tarja: "" };
 
             const esOcupado = item.estado === 'OCUPADO';
@@ -2236,7 +2428,7 @@
 
     function prepararIngresoEnUbicacion(ubicacionId) {
       document.getElementById("ubicacionDestinoFija").value = ubicacionId;
-      document.getElementById("txtUbicacionFija").textContent = ubicacionId;
+      document.getElementById("txtUbicacionFija").textContent = `${CONFIG_CAMARAS[camaraActiva].nombre} • ${ubicacionId}`;
       
       const boxAlerta = document.getElementById("alertaDuplicadoIngreso");
       if (boxAlerta) boxAlerta.style.display = "none";
@@ -2287,7 +2479,7 @@
         esRecepcion: esRecepcion,
         camaraOrigen: "",
         ubicacionOrigen: "",
-        camaraDestino: "Cámara 03",
+        camaraDestino: CONFIG_CAMARAS[camaraActiva].nombre,
         ubicacionDestino: uDestino,
         fotoBase64: imagenComprimidaBase64,
         sincronizado: false,
@@ -2300,6 +2492,7 @@
 
       const mapa = obtenerMapaLocal();
       if (mapa[uDestino]) {
+        mapa[uDestino].camara = camaraActiva;
         mapa[uDestino].estado = "OCUPADO";
         mapa[uDestino].tarja = tarja;
         mapa[uDestino].adicionales = extrasLimpias;
@@ -2314,19 +2507,16 @@
       imagenComprimidaBase64 = "";
 
       actualizarContadores();
-      poblarSelectoresFiltroCruzado();
-      actualizarListaRacks();
-      renderizarMatrizRack(document.getElementById("selectorRackMapa").value);
-      aplicarEfectoFiltroEnGrid();
-      renderizarResumenTotales();
+      refrescarTodaLaApp();
       cambiarPestana("mapa");
-      alert(`✅ Ingreso de folio ${tarja} guardado.`);
+      alert(`✅ Ingreso de folio ${tarja} guardado en ${CONFIG_CAMARAS[camaraActiva].nombre}.`);
     }
 
     function abrirModalPalletOcupado(ubicacionId, item) {
       palletSeleccionadoModal = { ubicacionId, ...item };
-      document.getElementById("modalUbicacionId").textContent = ubicacionId;
-      document.getElementById("txtOrigenModalMover").textContent = ubicacionId;
+      const nombreCam = CONFIG_CAMARAS[item.camara || camaraActiva] ? CONFIG_CAMARAS[item.camara || camaraActiva].nombre : "Cámara";
+      document.getElementById("modalUbicacionId").textContent = `${nombreCam} • ${ubicacionId}`;
+      document.getElementById("txtOrigenModalMover").textContent = `${nombreCam} • ${ubicacionId}`;
       
       document.getElementById("modalTarjaGuia").textContent = String(item.tarja || "Sin Folio");
 
@@ -2396,6 +2586,10 @@
       document.getElementById("mInputFoliosExtras").value = (item.adicionales && item.adicionales !== "N/A") ? String(item.adicionales) : "";
       document.getElementById("mChkEsRecepcion").checked = false;
 
+      // Selectores de Reubicación
+      document.getElementById("mCamaraDestino").value = item.camara || camaraActiva;
+      actualizarSelectoresMoverDestino(item.camara || camaraActiva);
+
       const boxAlerta = document.getElementById("alertaDuplicadoEditar");
       if (boxAlerta) boxAlerta.style.display = "none";
       const btnGuardar = document.getElementById("btnGuardarEdicion");
@@ -2452,6 +2646,7 @@
       }
 
       const ahoraD = new Date();
+      const camActualNombre = CONFIG_CAMARAS[palletSeleccionadoModal.camara || camaraActiva].nombre;
 
       const registro = {
         idEvento: "EVT-" + Date.now(),
@@ -2460,9 +2655,9 @@
         tarjaGuia: nuevoGuia,
         tarjasAdicionales: nuevosExtras,
         esRecepcion: esRecep,
-        camaraOrigen: "Cámara 03",
+        camaraOrigen: camActualNombre,
         ubicacionOrigen: uActual,
-        camaraDestino: "Cámara 03",
+        camaraDestino: camActualNombre,
         ubicacionDestino: uActual,
         fotoBase64: "",
         sincronizado: false,
@@ -2490,10 +2685,13 @@
       if (!palletSeleccionadoModal) return;
 
       const uOrigen = palletSeleccionadoModal.ubicacionId;
+      const camOrigenId = palletSeleccionadoModal.camara || camaraActiva;
+      const camDestinoId = document.getElementById("mCamaraDestino").value;
+
       const rD = document.getElementById("mRackDestino").value;
       const pD = document.getElementById("mPisoDestino").value;
       const posD = document.getElementById("mPosDestino").value;
-      const uDestino = `CAM3-${rD}-${pD}-${posD}`;
+      const uDestino = `${camDestinoId}-${rD}-${pD}-${posD}`;
 
       if (uOrigen === uDestino) {
         alert("La posición de destino no puede ser igual a la actual.");
@@ -2510,12 +2708,12 @@
       const registro = {
         idEvento: "EVT-" + Date.now(),
         fechaHora: ahoraD.toISOString(),
-        tipoAccion: "REUBICACION",
+        tipoAccion: (camOrigenId !== camDestinoId) ? "TRANSFERENCIA_CAMARA" : "REUBICACION",
         tarjaGuia: String(palletSeleccionadoModal.tarja),
         tarjasAdicionales: String(palletSeleccionadoModal.adicionales || ""),
-        camaraOrigen: "Cámara 03",
+        camaraOrigen: CONFIG_CAMARAS[camOrigenId].nombre,
         ubicacionOrigen: uOrigen,
-        camaraDestino: "Cámara 03",
+        camaraDestino: CONFIG_CAMARAS[camDestinoId].nombre,
         ubicacionDestino: uDestino,
         fotoBase64: "",
         sincronizado: false,
@@ -2540,6 +2738,7 @@
         mapa[uOrigen].desglose = null;
       }
       if (mapa[uDestino]) {
+        mapa[uDestino].camara = camDestinoId;
         mapa[uDestino].estado = "OCUPADO";
         mapa[uDestino].tarja = palletSeleccionadoModal.tarja;
         mapa[uDestino].adicionales = palletSeleccionadoModal.adicionales;
@@ -2557,12 +2756,13 @@
       cerrarModal();
       actualizarContadores();
       refrescarTodaLaApp();
-      alert(`✅ Pallet movido con éxito a ${uDestino}.`);
+      alert(`✅ Pallet movido con éxito a ${CONFIG_CAMARAS[camDestinoId].nombre} (${uDestino}).`);
     }
 
     function confirmarSalidaModal() {
       if (!palletSeleccionadoModal) return;
       const uOrigen = palletSeleccionadoModal.ubicacionId;
+      const camOrigenNombre = CONFIG_CAMARAS[palletSeleccionadoModal.camara || camaraActiva].nombre;
 
       const registro = {
         idEvento: "EVT-" + Date.now(),
@@ -2570,7 +2770,7 @@
         tipoAccion: "SALIDA",
         tarjaGuia: String(palletSeleccionadoModal.tarja),
         tarjasAdicionales: "",
-        camaraOrigen: "Cámara 03",
+        camaraOrigen: camOrigenNombre,
         ubicacionOrigen: uOrigen,
         camaraDestino: "",
         ubicacionDestino: "",
@@ -2605,6 +2805,17 @@
       alert(`✅ Pallet despachado. La posición ${uOrigen} quedó LIBRE.`);
     }
 
+    // ==========================================
+    // RENDERIZADO TOTALES MULTI-CÁMARA
+    // ==========================================
+    function filtrarTotalesPorCamara(filtro) {
+      filtroCamaraTotales = filtro;
+      document.querySelectorAll(".chamber-filter-btn").forEach(b => b.classList.remove("active"));
+      const btn = document.getElementById("btnFiltroCamara" + filtro);
+      if (btn) btn.classList.add("active");
+      renderizarResumenTotales();
+    }
+
     function renderizarResumenTotales() {
       const contenedor = document.getElementById("contenedorGruposTotales");
       if (!contenedor) return;
@@ -2614,9 +2825,32 @@
       let granTotalCajas = 0;
       let granTotalKilos = 0;
 
+      let transCajas = 0, transKilos = 0, transPallets = 0;
+      let termCajas = 0, termKilos = 0, termPallets = 0;
+
       for (let k in mapa) {
         const item = mapa[k];
         if (item.estado === "OCUPADO") {
+          const cId = item.camara || (k.startsWith("CAM1") ? "CAM1" : (k.startsWith("CAM2") ? "CAM2" : "CAM3"));
+          const cjItem = Number(item.cajas) || 0;
+          const kgItem = Number(item.kilos) || 0;
+
+          // Métricas globales de transición vs terminado
+          if (cId === "CAM1" || cId === "CAM2") {
+            transCajas += cjItem;
+            transKilos += kgItem;
+            transPallets++;
+          } else if (cId === "CAM3") {
+            termCajas += cjItem;
+            termKilos += kgItem;
+            termPallets++;
+          }
+
+          // Filtro por cámara en detalle
+          if (filtroCamaraTotales !== "TODAS" && cId !== filtroCamaraTotales) {
+            continue;
+          }
+
           if (item.desglose && Array.isArray(item.desglose) && item.desglose.length > 0) {
             item.desglose.forEach(d => {
               const esp = (d.especie && d.especie !== "Sin info" && d.especie !== "No encontrado") ? d.especie.trim() : "SIN ESPECIE ASIGNADA";
@@ -2631,10 +2865,13 @@
               grupos[esp].totalCajas += cj;
               grupos[esp].totalKilos += kg;
 
-              if (!grupos[esp].subproductos[sub]) grupos[esp].subproductos[sub] = { pallets: 0, cajas: 0, kilos: 0, racks: new Set() };
+              if (!grupos[esp].subproductos[sub]) grupos[esp].subproductos[sub] = { pallets: 0, cajas: 0, kilos: 0, camarasRacks: {} };
               grupos[esp].subproductos[sub].cajas += cj;
               grupos[esp].subproductos[sub].kilos += kg;
-              grupos[esp].subproductos[sub].racks.add(item.rack);
+
+              const cNombre = CONFIG_CAMARAS[cId] ? CONFIG_CAMARAS[cId].nombre : cId;
+              if (!grupos[esp].subproductos[sub].camarasRacks[cNombre]) grupos[esp].subproductos[sub].camarasRacks[cNombre] = new Set();
+              grupos[esp].subproductos[sub].camarasRacks[cNombre].add(item.rack);
             });
             const espPrincipal = (item.desglose[0].especie && item.desglose[0].especie !== "Sin info") ? item.desglose[0].especie.trim() : "SIN ESPECIE ASIGNADA";
             const subPrincipal = (item.desglose[0].subproducto && item.desglose[0].subproducto !== "N/A") ? item.desglose[0].subproducto.trim() : "SIN SUBPRODUCTO";
@@ -2656,14 +2893,24 @@
             grupos[esp].totalCajas += cj;
             grupos[esp].totalKilos += kg;
 
-            if (!grupos[esp].subproductos[sub]) grupos[esp].subproductos[sub] = { pallets: 0, cajas: 0, kilos: 0, racks: new Set() };
+            if (!grupos[esp].subproductos[sub]) grupos[esp].subproductos[sub] = { pallets: 0, cajas: 0, kilos: 0, camarasRacks: {} };
             grupos[esp].subproductos[sub].pallets += 1;
             grupos[esp].subproductos[sub].cajas += cj;
             grupos[esp].subproductos[sub].kilos += kg;
-            grupos[esp].subproductos[sub].racks.add(item.rack);
+
+            const cNombre = CONFIG_CAMARAS[cId] ? CONFIG_CAMARAS[cId].nombre : cId;
+            if (!grupos[esp].subproductos[sub].camarasRacks[cNombre]) grupos[esp].subproductos[sub].camarasRacks[cNombre] = new Set();
+            grupos[esp].subproductos[sub].camarasRacks[cNombre].add(item.rack);
           }
         }
       }
+
+      // Actualizar contadores dobles
+      document.getElementById("totalesTransicionKilos").textContent = Math.round(transKilos).toLocaleString("es-CL") + " kg";
+      document.getElementById("totalesTransicionPallets").textContent = `${transPallets} Pallets • ${transCajas.toLocaleString("es-CL")} Cajas`;
+
+      document.getElementById("totalesTerminadoKilos").textContent = Math.round(termKilos).toLocaleString("es-CL") + " kg";
+      document.getElementById("totalesTerminadoPallets").textContent = `${termPallets} Pallets • ${termCajas.toLocaleString("es-CL")} Cajas`;
 
       document.getElementById("totalesCajasCamara").textContent = granTotalCajas.toLocaleString("es-CL");
       document.getElementById("totalesKilosCamara").textContent = Math.round(granTotalKilos).toLocaleString("es-CL") + " kg";
@@ -2671,7 +2918,7 @@
       const especiesOrdenadas = Object.keys(grupos).sort();
 
       if (especiesOrdenadas.length === 0) {
-        contenedor.innerHTML = "<p style='color:var(--text-muted); font-size:0.85rem; text-align:center; padding:18px;'>Cámara vacía. No hay pallets registrados.</p>";
+        contenedor.innerHTML = "<p style='color:var(--text-muted); font-size:0.85rem; text-align:center; padding:18px;'>Sin pallets registrados para el filtro seleccionado.</p>";
         return;
       }
 
@@ -2692,7 +2939,12 @@
         const subOrdenados = Object.keys(g.subproductos).sort();
         subOrdenados.forEach(sub => {
           const s = g.subproductos[sub];
-          const racksList = Array.from(s.racks).sort().join(", ");
+          
+          let ubicacionesDesc = [];
+          for (let camNom in s.camarasRacks) {
+            ubicacionesDesc.push(`${camNom}: ${Array.from(s.camarasRacks[camNom]).sort().join(", ")}`);
+          }
+
           html += `
             <div class="summary-subproduct-row" data-sub="${sub.toUpperCase()}">
               <div style="flex-grow:1; padding-right:10px;">
@@ -2702,7 +2954,7 @@
                   <span>Cajas: <strong>${s.cajas.toLocaleString("es-CL")}</strong></span>
                   <span>Kilos: <strong>${Math.round(s.kilos).toLocaleString("es-CL")}</strong></span>
                 </div>
-                <div style="font-size:0.68rem; color:var(--text-muted); margin-top:2px;">Ubicado en: ${racksList}</div>
+                <div style="font-size:0.68rem; color:var(--text-muted); margin-top:2px;">Ubicado en: ${ubicacionesDesc.join(" | ")}</div>
               </div>
               <button type="button" class="btn-view-map" onclick="filtrarMapaDesdeTotales('${esp}', '${sub}')">
                 🔍 Ver
@@ -2762,6 +3014,8 @@
 
       for (let id in mapa) {
         const p = mapa[id];
+        if ((p.camara || "CAM3") !== camaraActiva) continue;
+
         const t = String(p.tarja || "").toUpperCase();
         const a = String(p.adicionales || "").toUpperCase();
         const esp = String(p.especie || "").toUpperCase();
@@ -2785,17 +3039,26 @@
 
     function actualizarKPIs() {
       const mapa = obtenerMapaLocal();
+      const cfg = CONFIG_CAMARAS[camaraActiva];
       let ocupados = 0;
-      for (let k in mapa) {
-        if (mapa[k].estado === "OCUPADO") ocupados++;
-      }
-      const libres = 1040 - ocupados;
-      const pct = Math.round((ocupados / 1040) * 100);
 
+      for (let k in mapa) {
+        const item = mapa[k];
+        if ((item.camara || "CAM3") === camaraActiva && item.estado === "OCUPADO") {
+          ocupados++;
+        }
+      }
+
+      const totalCap = cfg.capacidad;
+      const libres = Math.max(0, totalCap - ocupados);
+      const pct = Math.round((ocupados / totalCap) * 100);
+
+      const elCap = document.getElementById("kpiCapacidadTotal");
       const elOc = document.getElementById("kpiOcupados");
       const elLib = document.getElementById("kpiLibres");
       const elPct = document.getElementById("kpiPorcentaje");
 
+      if (elCap) elCap.textContent = totalCap.toLocaleString("es-CL");
       if (elOc) elOc.textContent = ocupados;
       if (elLib) elLib.textContent = libres;
       if (elPct) elPct.textContent = pct + "%";
@@ -2873,8 +3136,8 @@
           </div>
           <div style="font-size:1.05rem; font-weight:800; margin:4px 0;">${item.tipoAccion}: ${item.tarjaGuia}</div>
           <div style="font-size:0.85rem; font-weight:700; color:var(--accent-blue);">
-            ${item.ubicacionOrigen ? `De: ${item.ubicacionOrigen} ` : ''}
-            ${item.ubicacionDestino ? `➔ A: ${item.ubicacionDestino}` : ''}
+            ${item.ubicacionOrigen ? `De: ${item.ubicacionOrigen} (${item.camaraOrigen || ''}) ` : ''}
+            ${item.ubicacionDestino ? `➔ A: ${item.ubicacionDestino} (${item.camaraDestino || ''})` : ''}
           </div>
           ${item.tarjasAdicionales ? `<div style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">Folios extras: ${item.tarjasAdicionales}</div>` : ''}
           <div style="font-size:0.75rem; color:var(--text-muted); margin-top:4px;">Operador: <strong>${item.operador || 'Operador'}</strong></div>
@@ -2991,17 +3254,13 @@
     window.addEventListener("DOMContentLoaded", () => {
       obtenerUsuariosLocales();
       obtenerMapaLocal();
-      inicializarSelectoresModal();
+      inicializarSelectoresModalMover();
       monitorearConexion();
       actualizarContadores();
 
-      // Render inicial rápido con datos locales
       refrescarTodaLaApp();
-
-      // Descarga de fondo desde Sheets
       descargarStockDesdeSheets();
 
-      // Control de sesión al entrar
       if (!sessionStorage.getItem("sesion_autenticada")) {
         abrirModalLogin(true);
       } else {
