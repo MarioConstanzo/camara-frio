@@ -993,7 +993,7 @@
     </div>
   </main>
 
-  <!-- MODAL DE ACCESO / LOGIN OBLIGATORIO AL ABRIR -->
+  <!-- MODAL DE ACCESO / LOGIN -->
   <div id="modalLogin" class="modal-overlay">
     <div class="modal-content" style="max-width: 340px; text-align: center;">
       <h3 style="color: var(--petroval-green); margin-bottom: 4px;">Acceso Cámara 03</h3>
@@ -1364,12 +1364,30 @@
         localStorage.setItem("usuario_activo_camara", JSON.stringify(userObj));
         sessionStorage.setItem("sesion_autenticada", "true");
         document.getElementById("modalLogin").style.display = "none";
+
+        // Aplicar permisos y refrescar inmediatamente todas las pantallas
         aplicarPermisosRol();
+        refrescarTodaLaApp();
       } else {
         document.getElementById("loginErrorMsg").style.display = "block";
         pinBuffer = "";
         document.getElementById("pinDisplayBox").textContent = "····";
       }
+    }
+
+    // Refresca la vista asegurando que el mapa abra en un rack con pallets
+    function refrescarTodaLaApp() {
+      poblarSelectoresFiltroCruzado();
+      actualizarListaRacks();
+      actualizarKPIs();
+      renderizarResumenTotales();
+      renderizarHistorialDeCamara();
+
+      const selR = document.getElementById("selectorRackMapa");
+      const rackDestino = (selR && selR.value && selR.value !== "R01") ? selR.value : "R14";
+      if (selR) selR.value = rackDestino;
+      renderizarMatrizRack(rackDestino);
+      aplicarEfectoFiltroEnGrid();
     }
 
     function aplicarPermisosRol() {
@@ -1400,6 +1418,7 @@
         btnCola.style.display = "block";
         if (btnToggleDespacho) btnToggleDespacho.style.display = "inline-flex";
         if (modalActions) modalActions.style.display = "grid";
+        cambiarPestana("mapa");
       }
     }
 
@@ -1653,11 +1672,7 @@
         alert("⚠️ El despacho se guardó localmente, pero hubo un error generando el documento en Drive: " + err.message);
       } finally {
         cancelarModoDespacho();
-        poblarSelectoresFiltroCruzado();
-        actualizarListaRacks();
-        renderizarMatrizRack(document.getElementById("selectorRackMapa").value);
-        renderizarResumenTotales();
-        actualizarKPIs();
+        refrescarTodaLaApp();
       }
     }
 
@@ -1739,7 +1754,7 @@
       const err = verificarDuplicadosEnCamara(g, ex, palletSeleccionadoModal.ubicacionId);
       if (err) {
         box.style.display = "block";
-        box.innerHTML = `⚠️ <strong>RESTRICCIÓN DE DUPLICADO:</strong><br>${errorDuplicado.replace(/\n/g, '<br>')}`;
+        box.innerHTML = `⚠️ <strong>RESTRICCIÓN DE DUPLICADO:</strong><br>${err.replace(/\n/g, '<br>')}`;
         btn.disabled = true;
         btn.style.opacity = "0.5";
       } else {
@@ -1750,7 +1765,10 @@
     }
 
     async function descargarStockDesdeSheets() {
-      if (!navigator.onLine) return;
+      if (!navigator.onLine) {
+        refrescarTodaLaApp();
+        return;
+      }
 
       try {
         const respuesta = await fetch(APPS_SCRIPT_URL);
@@ -1790,17 +1808,15 @@
 
           if (data.historial && data.historial.length > 0) {
             localStorage.setItem("historial_camara_local", JSON.stringify(data.historial));
-            renderizarHistorialDeCamara();
           }
 
-          poblarSelectoresFiltroCruzado();
-          actualizarListaRacks();
-          aplicarFiltrosCruzados();
-          actualizarKPIs();
-          renderizarResumenTotales();
+          refrescarTodaLaApp();
+        } else {
+          refrescarTodaLaApp();
         }
       } catch (e) {
         console.warn("Aviso descarga Sheets:", e);
+        refrescarTodaLaApp();
       }
     }
 
@@ -1862,6 +1878,26 @@
         document.getElementById("tabBtnCola").classList.add("active");
         document.getElementById("panelHistorial").classList.add("active");
       }
+    }
+
+    function obtenerMapaLocal() {
+      let mapa = JSON.parse(localStorage.getItem("stock_camara_local") || "null");
+      if (!mapa) {
+        mapa = {};
+        for (let r = 1; r <= 26; r++) {
+          const rStr = "R" + (r < 10 ? "0" + r : r);
+          for (let p = 1; p <= 4; p++) {
+            const pStr = "P" + p;
+            for (let pos = 1; pos <= 10; pos++) {
+              const posStr = "POS" + (pos < 10 ? "0" + pos : pos);
+              const id = `CAM3-${rStr}-${pStr}-${posStr}`;
+              mapa[id] = { id, rack: rStr, piso: pStr, pos: posStr, estado: "LIBRE", tarja: "", adicionales: "", fechaEntrada: "", dias: null, especie: "", subproducto: "", envase: "", cajas: 0, kilos: 0, origen: "", fechaProceso: "", desglose: null };
+            }
+          }
+        }
+        localStorage.setItem("stock_camara_local", JSON.stringify(mapa));
+      }
+      return mapa;
     }
 
     function poblarSelectoresFiltroCruzado() {
@@ -1929,7 +1965,7 @@
       const rackMapSelect = document.getElementById("selectorRackMapa");
       if (!rackMapSelect) return;
 
-      const valorPrevio = rackMapSelect.value || "R15";
+      const valorPrevio = (rackMapSelect.value && rackMapSelect.value !== "R01") ? rackMapSelect.value : "R14";
       const mapa = obtenerMapaLocal();
       rackMapSelect.innerHTML = "";
 
@@ -2040,7 +2076,7 @@
         actualizarListaRacks(null);
       }
 
-      const selR = document.getElementById("selectorRackMapa").value || "R15";
+      const selR = (document.getElementById("selectorRackMapa") && document.getElementById("selectorRackMapa").value) ? document.getElementById("selectorRackMapa").value : "R14";
       renderizarMatrizRack(selR);
       aplicarEfectoFiltroEnGrid();
     }
@@ -2446,11 +2482,7 @@
 
       cerrarModal();
       actualizarContadores();
-      poblarSelectoresFiltroCruzado();
-      actualizarListaRacks();
-      renderizarMatrizRack(document.getElementById("selectorRackMapa").value);
-      aplicarEfectoFiltroEnGrid();
-      renderizarResumenTotales();
+      refrescarTodaLaApp();
       alert(`✅ Cambios guardados para posición ${uActual}.`);
     }
 
@@ -2524,11 +2556,7 @@
 
       cerrarModal();
       actualizarContadores();
-      poblarSelectoresFiltroCruzado();
-      actualizarListaRacks();
-      renderizarMatrizRack(document.getElementById("selectorRackMapa").value);
-      aplicarEfectoFiltroEnGrid();
-      renderizarResumenTotales();
+      refrescarTodaLaApp();
       alert(`✅ Pallet movido con éxito a ${uDestino}.`);
     }
 
@@ -2573,11 +2601,7 @@
 
       cerrarModal();
       actualizarContadores();
-      poblarSelectoresFiltroCruzado();
-      actualizarListaRacks();
-      renderizarMatrizRack(document.getElementById("selectorRackMapa").value);
-      aplicarEfectoFiltroEnGrid();
-      renderizarResumenTotales();
+      refrescarTodaLaApp();
       alert(`✅ Pallet despachado. La posición ${uOrigen} quedó LIBRE.`);
     }
 
@@ -2965,21 +2989,21 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
-      poblarSelectoresFiltroCruzado();
-      actualizarListaRacks();
-      inicializarSelectoresModal();
+      obtenerUsuariosLocales();
       obtenerMapaLocal();
+      inicializarSelectoresModal();
       monitorearConexion();
       actualizarContadores();
-      descargarStockDesdeSheets();
-      renderizarMatrizRack("R15");
-      renderizarResumenTotales();
-      renderizarHistorialDeCamara();
 
-      // INICIALIZACIÓN: Exigir Login al abrir la app si no está autenticado
-      obtenerUsuariosLocales();
+      // Render inicial rápido con datos locales
+      refrescarTodaLaApp();
+
+      // Descarga de fondo desde Sheets
+      descargarStockDesdeSheets();
+
+      // Control de sesión al entrar
       if (!sessionStorage.getItem("sesion_autenticada")) {
-        abrirModalLogin(true); // Abre como bloqueo obligatorio
+        abrirModalLogin(true);
       } else {
         aplicarPermisosRol();
       }
