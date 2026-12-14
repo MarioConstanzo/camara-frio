@@ -57,7 +57,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 14px;
+      padding: 10px 12px;
       background: var(--card-bg);
       border-radius: 12px;
       border: 1px solid var(--border);
@@ -67,19 +67,19 @@
     .brand-box {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
     .logo-img {
-      height: 40px;
+      height: 38px;
       width: auto;
-      max-width: 120px;
+      max-width: 110px;
       object-fit: contain;
       border-radius: 4px;
     }
 
     .brand h1 {
-      font-size: 1.05rem;
+      font-size: 1rem;
       font-weight: 800;
       color: var(--text);
       line-height: 1.2;
@@ -87,15 +87,63 @@
 
     .brand span {
       color: var(--petroval-green);
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
 
+    .header-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+    }
+
+    .header-top-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-status {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 7px;
+      border-radius: 20px;
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .online { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid var(--petroval-green); }
+    .offline { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid var(--danger); }
+
+    .btn-update-cache {
+      background: #1e293b;
+      color: #94a3b8;
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s;
+    }
+
+    .btn-update-cache:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      border-color: var(--petroval-green);
+      color: #fff;
+    }
+
     .user-pill {
       background: #1e293b;
-      border: 1px solid var(--border);
+      border: 1px solid #38bdf8;
       padding: 4px 8px;
       border-radius: 6px;
       font-size: 0.72rem;
@@ -106,26 +154,6 @@
       gap: 5px;
       cursor: pointer;
     }
-
-    .header-actions {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 4px;
-    }
-
-    .badge-status {
-      display: inline-flex;
-      align-items: center;
-      padding: 3px 8px;
-      border-radius: 20px;
-      font-size: 0.65rem;
-      font-weight: 800;
-      text-transform: uppercase;
-    }
-
-    .online { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid var(--petroval-green); }
-    .offline { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid var(--danger); }
 
     .kpi-container {
       display: grid;
@@ -542,7 +570,7 @@
       display: none;
       position: fixed;
       top: 0; left: 0; right: 0; bottom: 0;
-      background: rgba(0, 0, 0, 0.82);
+      background: rgba(0, 0, 0, 0.85);
       z-index: 999;
       align-items: center;
       justify-content: center;
@@ -691,7 +719,7 @@
     .btn-download-doc.word { background: #0284c7; color: #fff; }
     .btn-download-doc.gdocs { background: #059669; color: #fff; }
 
-    /* TECLADO PIN PARA ENTORNO INDUSTRIAL (USO CON GUANTES) */
+    /* TECLADO PIN INDUSTRIAL */
     .pin-display {
       background: var(--card-inner);
       border: 2px solid var(--border);
@@ -783,8 +811,14 @@
       </div>
     </div>
     <div class="header-actions">
-      <div id="connectionStatus" class="badge-status online">Conectado</div>
-      <div id="btnUsuarioActual" class="user-pill" onclick="abrirModalLogin()">
+      <div class="header-top-row">
+        <div id="connectionStatus" class="badge-status online">Conectado</div>
+        <button id="btnActualizarApp" class="btn-update-cache" onclick="forzarActualizacionApp()">
+          <span id="updateIcon">🔄</span>
+          <span id="updateText">Actualizar</span>
+        </button>
+      </div>
+      <div id="btnUsuarioActual" class="user-pill" onclick="abrirModalLogin(false)">
         <span id="txtUserPill">👤 Acceder</span>
       </div>
     </div>
@@ -805,7 +839,7 @@
     <button id="tabBtnCola" class="tab-btn" onclick="cambiarPestana('historial')">Cola (<span id="totalPendientes">0</span>)</button>
   </div>
 
-  <!-- PESTAÑA 1: MAPA (SOLO OPERADORES Y ADMIN) -->
+  <!-- PESTAÑA 1: MAPA -->
   <main id="panelMapa" class="panel active">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
@@ -868,7 +902,7 @@
     </div>
   </main>
 
-  <!-- PESTAÑA 2: TOTALES EN CÁMARA (VISIBLE PARA TODOS LOS ROLES) -->
+  <!-- PESTAÑA 2: TOTALES EN CÁMARA -->
   <main id="panelTotales" class="panel">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -895,7 +929,7 @@
     </div>
   </main>
 
-  <!-- PESTAÑA 3: HISTORIAL DE MOVIMIENTOS DE CÁMARA (NUEVA: OPERADORES Y ADMIN) -->
+  <!-- PESTAÑA 3: HISTORIAL DE CÁMARA -->
   <main id="panelHistorialCamara" class="panel">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -959,11 +993,11 @@
     </div>
   </main>
 
-  <!-- MODAL LOGIN PIN INDUSTRIAL -->
+  <!-- MODAL DE ACCESO / LOGIN OBLIGATORIO AL ABRIR -->
   <div id="modalLogin" class="modal-overlay">
     <div class="modal-content" style="max-width: 340px; text-align: center;">
-      <h3 style="color: var(--petroval-green); margin-bottom: 6px;">Identificación de Operador</h3>
-      <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 12px;">Selecciona tu usuario e ingresa tu PIN de 4 dígitos</p>
+      <h3 style="color: var(--petroval-green); margin-bottom: 4px;">Acceso Cámara 03</h3>
+      <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 12px;">Selecciona tu usuario e ingresa tu PIN</p>
 
       <div class="form-group" style="margin-bottom: 12px;">
         <select id="loginUserSelect" onchange="resetPinInput()"></select>
@@ -986,12 +1020,12 @@
         <button type="button" class="pin-btn" style="color:var(--petroval-green);" onclick="submitPin()">➔</button>
       </div>
 
-      <div id="loginErrorMsg" style="color:var(--danger); font-size:0.75rem; font-weight:bold; display:none; margin-top:6px;">
+      <div id="loginErrorMsg" style="color:var(--danger); font-size:0.8rem; font-weight:bold; display:none; margin-top:6px;">
         PIN incorrecto. Reintente.
       </div>
 
-      <button type="button" class="btn-cancel-modal" style="margin-top:8px;" onclick="cerrarModalLogin()">
-        Cerrar
+      <button type="button" id="btnCerrarModalLogin" class="btn-cancel-modal" style="margin-top:8px; display:none;" onclick="cerrarModalLogin()">
+        Cancelar
       </button>
     </div>
   </div>
@@ -1189,7 +1223,6 @@
     let modoDespachoActivo = false;
     let posicionesSeleccionadasDespacho = new Set();
 
-    // ESTADO DE USUARIO Y CONTROL DE ROLES OFFLINE
     let pinBuffer = "";
     let usuarioActual = JSON.parse(localStorage.getItem("usuario_activo_camara") || "null");
 
@@ -1249,26 +1282,26 @@
     }
 
     // ==========================================
-    // GESTIÓN DE USUARIOS, PIN Y ROLES OFFLINE
+    // AUTENTICACIÓN OFFLINE-FIRST (PIN)
     // ==========================================
     function obtenerUsuariosLocales() {
       let uList = JSON.parse(localStorage.getItem("usuarios_camara_local") || "null");
       if (!uList || uList.length === 0) {
-        // Fallback predeterminado por si entran en cámara antes de sincronizar
         uList = [
-          { id: "USR-01", nombre: "Mario Constanzo", pin: "1234", rol: "ADMIN" },
+          { id: "USR-01", nombre: "Mario Constanzo", pin: "2177", rol: "ADMIN" },
           { id: "USR-02", nombre: "Operador Cámara 1", pin: "2024", rol: "OPERADOR" },
           { id: "USR-03", nombre: "Operador Cámara 2", pin: "2025", rol: "OPERADOR" },
-          { id: "USR-04", nombre: "Consulta Comercial", pin: "0000", rol: "LECTURA" }
+          { id: "USR-04", nombre: "Consulta Comercial", pin: "1234", rol: "LECTURA" }
         ];
         localStorage.setItem("usuarios_camara_local", JSON.stringify(uList));
       }
       return uList;
     }
 
-    function abrirModalLogin() {
+    function abrirModalLogin(esObligatorio = false) {
       const modal = document.getElementById("modalLogin");
       const sel = document.getElementById("loginUserSelect");
+      const btnCerrar = document.getElementById("btnCerrarModalLogin");
       const users = obtenerUsuariosLocales();
 
       sel.innerHTML = "";
@@ -1281,10 +1314,19 @@
 
       if (usuarioActual) sel.value = usuarioActual.id;
       resetPinInput();
+
+      if (btnCerrar) {
+        btnCerrar.style.display = esObligatorio ? "none" : "block";
+      }
+
       modal.style.display = "flex";
     }
 
     function cerrarModalLogin() {
+      if (!usuarioActual) {
+        alert("Debes identificarte con tu usuario y PIN para usar la app.");
+        return;
+      }
       document.getElementById("modalLogin").style.display = "none";
     }
 
@@ -1317,12 +1359,12 @@
       const users = obtenerUsuariosLocales();
       const userObj = users.find(u => u.id === uId);
 
-      if (userObj && userObj.pin === pinBuffer) {
+      if (userObj && String(userObj.pin).trim() === String(pinBuffer).trim()) {
         usuarioActual = userObj;
         localStorage.setItem("usuario_activo_camara", JSON.stringify(userObj));
-        cerrarModalLogin();
+        sessionStorage.setItem("sesion_autenticada", "true");
+        document.getElementById("modalLogin").style.display = "none";
         aplicarPermisosRol();
-        alert(`👋 Bienvenido, ${userObj.nombre} (${userObj.rol}).`);
       } else {
         document.getElementById("loginErrorMsg").style.display = "block";
         pinBuffer = "";
@@ -1332,10 +1374,8 @@
 
     function aplicarPermisosRol() {
       if (!usuarioActual) {
-        // Por defecto, asignar Mario como ADMIN si no hay nadie seleccionado
-        const users = obtenerUsuariosLocales();
-        usuarioActual = users[0];
-        localStorage.setItem("usuario_activo_camara", JSON.stringify(usuarioActual));
+        abrirModalLogin(true);
+        return;
       }
 
       const rol = usuarioActual.rol;
@@ -1348,7 +1388,6 @@
       const modalActions = document.getElementById("modalActionsGrid");
 
       if (rol === "LECTURA") {
-        // Usuario Comercial / Lectura: SOLO VE TOTALES
         btnMapa.style.display = "none";
         btnHistCam.style.display = "none";
         btnCola.style.display = "none";
@@ -1356,7 +1395,6 @@
         if (modalActions) modalActions.style.display = "none";
         cambiarPestana("totales");
       } else {
-        // Operadores de Cámara y Admin: Acceso total a las herramientas
         btnMapa.style.display = "block";
         btnHistCam.style.display = "block";
         btnCola.style.display = "block";
@@ -1365,9 +1403,6 @@
       }
     }
 
-    // ==========================================
-    // RENDERIZADO DEL HISTORIAL DE CÁMARA
-    // ==========================================
     function renderizarHistorialDeCamara() {
       const container = document.getElementById("listaHistorialCamaraContainer");
       if (!container) return;
@@ -1402,16 +1437,13 @@
             ${it.ubicacionDestino ? `➔ A: ${it.ubicacionDestino}` : ''}
           </div>
           <div style="font-size:0.75rem; color:var(--petroval-green); margin-top:4px;">
-            👤 Operador: <strong>${it.usuario || 'Operador Cámara'}</strong>
+            👤 Operador: <strong>${it.usuario || 'Operador'}</strong>
           </div>
         `;
         container.appendChild(div);
       });
     }
 
-    // ==========================================
-    // MODO DESPACHO MASIVO
-    // ==========================================
     function toggleModoDespacho() {
       modoDespachoActivo = !modoDespachoActivo;
       const btn = document.getElementById("btnToggleModoDespacho");
@@ -1747,6 +1779,13 @@
 
           if (data.usuarios && data.usuarios.length > 0) {
             localStorage.setItem("usuarios_camara_local", JSON.stringify(data.usuarios));
+            if (usuarioActual) {
+              const uMatch = data.usuarios.find(x => x.id === usuarioActual.id);
+              if (uMatch) {
+                usuarioActual = uMatch;
+                localStorage.setItem("usuario_activo_camara", JSON.stringify(uMatch));
+              }
+            }
           }
 
           if (data.historial && data.historial.length > 0) {
@@ -2926,8 +2965,6 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
-      obtenerUsuariosLocales();
-      aplicarPermisosRol();
       poblarSelectoresFiltroCruzado();
       actualizarListaRacks();
       inicializarSelectoresModal();
@@ -2938,6 +2975,14 @@
       renderizarMatrizRack("R15");
       renderizarResumenTotales();
       renderizarHistorialDeCamara();
+
+      // INICIALIZACIÓN: Exigir Login al abrir la app si no está autenticado
+      obtenerUsuariosLocales();
+      if (!sessionStorage.getItem("sesion_autenticada")) {
+        abrirModalLogin(true); // Abre como bloqueo obligatorio
+      } else {
+        aplicarPermisosRol();
+      }
     });
   </script>
 </body>
