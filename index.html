@@ -153,6 +153,23 @@
       color: #fff;
     }
 
+    .btn-install-pwa {
+      background: #0284c7;
+      color: #fff;
+      border: 1px solid #38bdf8;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 0 6px rgba(56, 189, 248, 0.4);
+    }
+
+    .btn-install-pwa:hover { background: #0369a1; }
+
     .user-pill {
       background: #1e293b;
       border: 1px solid #38bdf8;
@@ -232,7 +249,6 @@
       margin-bottom: 12px;
     }
 
-    /* CONTENEDOR DESKTOP PARA MAPA (2 COLUMNAS) */
     .desktop-map-layout {
       display: block;
     }
@@ -871,7 +887,7 @@
     .record-item { background: var(--card-inner); border: 1px solid var(--border); padding: 12px; border-radius: 8px; margin-bottom: 10px; }
 
     /* ==========================================================================
-       MEDIA QUERIES AVANZADAS: MODO PC / ESCRITORIO (≥ 1024px)
+       MEDIA QUERIES: MODO PC / ESCRITORIO (≥ 1024px)
        ========================================================================== */
     @media (min-width: 1024px) {
       body {
@@ -929,7 +945,6 @@
         border-radius: 10px;
       }
 
-      /* DISPOSICIÓN EN 2 COLUMNAS PARA EL MAPA EN PC */
       .desktop-map-layout {
         display: grid;
         grid-template-columns: 360px 1fr;
@@ -947,7 +962,6 @@
         grid-template-columns: 1fr;
       }
 
-      /* RACK GRID EXPANDIDO EN PC */
       .rack-grid {
         padding: 18px;
         border-radius: 12px;
@@ -983,7 +997,6 @@
         font-size: 0.68rem;
       }
 
-      /* PESTAÑA TOTALES EN PC (GRILLA DE 2 COLUMNAS) */
       #contenedorGruposTotales {
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -995,7 +1008,6 @@
         padding: 24px;
       }
 
-      /* BOTÓN DE SINCRONIZACIÓN ACOPLADO EN PC */
       .sync-float-btn {
         position: fixed;
         bottom: 20px;
@@ -1022,6 +1034,10 @@
     </div>
     <div class="header-actions">
       <div class="header-top-row">
+        <button id="btnInstalarPWA" class="btn-install-pwa" onclick="instalarPWA()">
+          <span>📲</span>
+          <span>Instalar</span>
+        </button>
         <div id="connectionStatus" class="badge-status online">Conectado</div>
         <button id="btnActualizarApp" class="btn-update-cache" onclick="forzarActualizacionApp()">
           <span id="updateIcon">🔄</span>
@@ -1050,11 +1066,11 @@
     <button id="tabBtnCola" class="tab-btn" onclick="cambiarPestana('historial')">Cola (<span id="totalPendientes">0</span>)</button>
   </div>
 
-  <!-- PESTAÑA 1: MAPA (ADAPTATIVO 2 COLUMNAS EN PC / 1 EN MÓVIL) -->
+  <!-- PESTAÑA 1: MAPA -->
   <main id="panelMapa" class="panel active">
     <div class="card">
       <div class="desktop-map-layout">
-        <!-- COLUMNA IZQUIERDA EN PC / SUPERIOR EN MÓVIL -->
+        <!-- CONTROLES -->
         <div class="desktop-sidebar-controls">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
             <label style="margin:0; font-size:0.8rem; color:#fff;" id="lblControlOperacional">Control Cámara 03:</label>
@@ -1113,7 +1129,7 @@
           </div>
         </div>
 
-        <!-- COLUMNA DERECHA EN PC (MATRIZ PANORÁMICA) -->
+        <!-- CUADRÍCULA -->
         <div class="desktop-matrix-area">
           <div id="rackMatrix" class="rack-grid"></div>
         </div>
@@ -1121,7 +1137,7 @@
     </div>
   </main>
 
-  <!-- PESTAÑA 2: TOTALES CON FILTROS Y RESUMEN EN 2 COLUMNAS (PC) -->
+  <!-- PESTAÑA 2: TOTALES -->
   <main id="panelTotales" class="panel">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -1129,7 +1145,6 @@
         <span id="txtUltimaActualizacionTotales" style="font-size:0.7rem; color:var(--text-muted);">En vivo</span>
       </div>
 
-      <!-- DOBLE CONTADOR: TRANSICIÓN VS TERMINADO -->
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
         <div style="background:var(--card-inner); border:1px solid #38bdf8; padding:8px 10px; border-radius:8px;">
           <div style="font-size:0.65rem; color:#38bdf8; font-weight:800; text-transform:uppercase;">🔄 Transición (Cam 1 + 2)</div>
@@ -1154,7 +1169,6 @@
         </div>
       </div>
 
-      <!-- PASTILLAS FILTRO DE CÁMARA EN TOTALES -->
       <div class="chamber-filter-row">
         <button type="button" class="chamber-filter-btn active" id="btnFiltroCamaraTodos" onclick="filtrarTotalesPorCamara('TODAS')">🌐 Toda la Planta</button>
         <button type="button" class="chamber-filter-btn" id="btnFiltroCamaraCAM1" onclick="filtrarTotalesPorCamara('CAM1')">❄️ Cámara 01</button>
@@ -1242,7 +1256,7 @@
 
       <button type="button" id="btnCamOptCAM1" class="btn-select-chamber" onclick="seleccionarCamara('CAM1')">
         <div style="font-weight:900; font-size:0.95rem; color:#fff;">❄️ Cámara 01 (Transición)</div>
-        <div style="font-size:0.7rem; color:var(--text-muted);">14 Racks • 3 Pisos • 7 Pos (294 pallets)</div>
+        <div style="font-size:0.7rem; color:var(--text-muted);">20 Racks • 3 Pisos • 7 Pos (420 pallets)</div>
       </button>
 
       <button type="button" id="btnCamOptCAM2" class="btn-select-chamber" onclick="seleccionarCamara('CAM2')">
@@ -1303,7 +1317,7 @@
     </div>
   </div>
 
-  <!-- MODAL DETALLE PALLET OCUPADO CON SOPORTE INTER-CÁMARA -->
+  <!-- MODAL DETALLE PALLET OCUPADO -->
   <div id="modalPallet" class="modal-overlay">
     <div class="modal-content">
       <div class="modal-title-box">
@@ -1364,7 +1378,6 @@
         <button type="button" id="btnGuardarEdicion" class="btn-submit actualizar" onclick="confirmarEdicionModal()">💾 Guardar Cambios en Pallet</button>
       </div>
 
-      <!-- PANEL MOVER: CON SELECCIÓN DE CÁMARA DESTINO -->
       <div id="subpanelMover" class="modal-subpanel">
         <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:8px;">
           Origen fijado: <strong id="txtOrigenModalMover" style="color:#fff;"></strong>
@@ -1501,9 +1514,9 @@
   <script>
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxLD2mdi5IosJrTLz1eA2kRK0x_gL9QCcWsE_J2l2SBOoRwaRCF4x3KlJdEO7E3Eno/exec";
 
-    // CONFIGURACIÓN DE CÁMARAS EN PLANTA
+    // CONFIGURACIÓN OFICIAL DE CÁMARAS (CÁMARA 1 CON 20 RACKS Y 420 PALLETS)
     const CONFIG_CAMARAS = {
-      CAM1: { id: "CAM1", nombre: "Cámara 01", tipo: "TRANSICION", racks: 14, pisos: 3, posPorPiso: 7, capacidad: 294 },
+      CAM1: { id: "CAM1", nombre: "Cámara 01", tipo: "TRANSICION", racks: 20, pisos: 3, posPorPiso: 7, capacidad: 420 },
       CAM2: { id: "CAM2", nombre: "Cámara 02", tipo: "TRANSICION", racks: 14, pisos: 3, posPorPiso: 7, capacidad: 294 },
       CAM3: { id: "CAM3", nombre: "Cámara 03", tipo: "TERMINADO", racks: 26, pisos: 4, posPorPiso: 10, capacidad: 1040 }
     };
@@ -1519,6 +1532,34 @@
 
     let pinBuffer = "";
     let usuarioActual = JSON.parse(localStorage.getItem("usuario_activo_camara") || "null");
+
+    // EVENTO DE INSTALACIÓN PWA
+    let eventoInstalacionPWA = null;
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      eventoInstalacionPWA = e;
+      const btnInstalar = document.getElementById("btnInstalarPWA");
+      if (btnInstalar) {
+        btnInstalar.style.display = "inline-flex";
+      }
+    });
+
+    async function instalarPWA() {
+      if (!eventoInstalacionPWA) return;
+      eventoInstalacionPWA.prompt();
+      const resultado = await eventoInstalacionPWA.userChoice;
+      if (resultado.outcome === "accepted") {
+        const btnInstalar = document.getElementById("btnInstalarPWA");
+        if (btnInstalar) btnInstalar.style.display = "none";
+      }
+      eventoInstalacionPWA = null;
+    }
+
+    window.addEventListener("appinstalled", () => {
+      const btnInstalar = document.getElementById("btnInstalarPWA");
+      if (btnInstalar) btnInstalar.style.display = "none";
+    });
 
     function sanitizarGuiones(input) {
       input.value = input.value.replace(/[\s,;/]+/g, '-');
@@ -1575,9 +1616,6 @@
       return "slot-black";
     }
 
-    // ==========================================
-    // GESTIÓN MULTI-CÁMARA
-    // ==========================================
     function abrirModalSelectorCamara() {
       document.querySelectorAll(".btn-select-chamber").forEach(b => b.classList.remove("active"));
       const btn = document.getElementById("btnCamOpt" + camaraActiva);
@@ -1610,9 +1648,6 @@
       if (lbl) lbl.textContent = `Control ${cfg.nombre}:`;
     }
 
-    // ==========================================
-    // AUTENTICACIÓN OFFLINE-FIRST (PIN)
-    // ==========================================
     function obtenerUsuariosLocales() {
       let uList = JSON.parse(localStorage.getItem("usuarios_camara_local") || "null");
       if (!uList || uList.length === 0) {
@@ -2217,7 +2252,6 @@
       if (!mapa) {
         mapa = {};
         
-        // Inicializar posiciones de las 3 cámaras
         ["CAM1", "CAM2", "CAM3"].forEach(camId => {
           const cfg = CONFIG_CAMARAS[camId];
           for (let r = 1; r <= cfg.racks; r++) {
@@ -2746,7 +2780,6 @@
       document.getElementById("mInputFoliosExtras").value = (item.adicionales && item.adicionales !== "N/A") ? String(item.adicionales) : "";
       document.getElementById("mChkEsRecepcion").checked = false;
 
-      // Selectores de Reubicación
       document.getElementById("mCamaraDestino").value = item.camara || camaraActiva;
       actualizarSelectoresMoverDestino(item.camara || camaraActiva);
 
@@ -2965,9 +2998,6 @@
       alert(`✅ Pallet despachado. La posición ${uOrigen} quedó LIBRE.`);
     }
 
-    // ==========================================
-    // RENDERIZADO TOTALES MULTI-CÁMARA
-    // ==========================================
     function filtrarTotalesPorCamara(filtro) {
       filtroCamaraTotales = filtro;
       document.querySelectorAll(".chamber-filter-btn").forEach(b => b.classList.remove("active"));
@@ -2995,7 +3025,6 @@
           const cjItem = Number(item.cajas) || 0;
           const kgItem = Number(item.kilos) || 0;
 
-          // Métricas globales de transición vs terminado
           if (cId === "CAM1" || cId === "CAM2") {
             transCajas += cjItem;
             transKilos += kgItem;
@@ -3006,7 +3035,6 @@
             termPallets++;
           }
 
-          // Filtro por cámara en detalle
           if (filtroCamaraTotales !== "TODAS" && cId !== filtroCamaraTotales) {
             continue;
           }
@@ -3065,7 +3093,6 @@
         }
       }
 
-      // Actualizar contadores dobles
       document.getElementById("totalesTransicionKilos").textContent = Math.round(transKilos).toLocaleString("es-CL") + " kg";
       document.getElementById("totalesTransicionPallets").textContent = `${transPallets} Pallets • ${transCajas.toLocaleString("es-CL")} Cajas`;
 
@@ -3405,7 +3432,6 @@
       actualizar();
     }
 
-    // SOPORTE TECLADO PC: CERRAR MODALES CON ESCAPE
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         cerrarModal();
