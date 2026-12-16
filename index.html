@@ -1664,7 +1664,56 @@
     let posicionesSeleccionadasDespacho = new Set();
 
     let pinBuffer = "";
-    let usuarioActual = JSON.parse(localStorage.getItem("usuario_activo_camara") || "null");
+    // SESIÓN: el PIN se valida en el servidor; aquí solo se guarda el pase (token) firmado.
+    const SESION_KEY = "sesion_camara";
+
+    (function limpiarPinesAntiguos() {
+      // Versiones anteriores guardaban los PIN en el dispositivo
+      try {
+        const lista = JSON.parse(localStorage.getItem("usuarios_camara_local") || "null");
+        if (Array.isArray(lista) && lista.some(u => u && u.pin != null)) localStorage.removeItem("usuarios_camara_local");
+        const activo = JSON.parse(localStorage.getItem("usuario_activo_camara") || "null");
+        if (activo && activo.pin != null) localStorage.removeItem("usuario_activo_camara");
+      } catch (e) {}
+    })();
+
+    function obtenerSesion() {
+      try {
+        const s = JSON.parse(localStorage.getItem(SESION_KEY) || "null");
+        if (s && s.token && s.usuario && Number(s.exp) > Date.now()) return s;
+      } catch (e) {}
+      return null;
+    }
+
+    function obtenerToken() {
+      const s = obtenerSesion();
+      return s ? s.token : "";
+    }
+
+    function cerrarSesionLocal() {
+      localStorage.removeItem(SESION_KEY);
+      localStorage.removeItem("usuario_activo_camara");
+      usuarioActual = null;
+    }
+
+    async function llamarServidor(payload) {
+      const respuesta = await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(Object.assign({ token: obtenerToken() }, payload))
+      });
+      const data = await respuesta.json();
+      if (data && data.authError) manejarSesionInvalida(data.error);
+      return data;
+    }
+
+    function manejarSesionInvalida(mensaje) {
+      cerrarSesionLocal();
+      abrirModalLogin(true);
+      mostrarErrorLogin(mensaje || "Tu sesión expiró. Ingresa tu PIN nuevamente.");
+    }
+
+    let usuarioActual = obtenerSesion() ? obtenerSesion().usuario : null;
 
     // EVENTO DE INSTALACIÓN PWA
     let eventoInstalacionPWA = null;
@@ -1782,26 +1831,47 @@
     }
 
     function obtenerUsuariosLocales() {
-      let uList = JSON.parse(localStorage.getItem("usuarios_camara_local") || "null");
-      if (!uList || uList.length === 0) {
-        uList = [
-          { id: "USR-01", nombre: "Mario Constanzo", pin: "2177", rol: "ADMIN" },
-          { id: "USR-02", nombre: "Operador Cámara 1", pin: "2024", rol: "OPERADOR" },
-          { id: "USR-03", nombre: "Operador Cámara 2", pin: "2025", rol: "OPERADOR" },
-          { id: "USR-04", nombre: "Consulta Comercial", pin: "1234", rol: "LECTURA" }
-        ];
-        localStorage.setItem("usuarios_camara_local", JSON.stringify(uList));
+      // Lista sin PIN (solo id, nombre y rol), descargada del servidor
+      try {
+        const lista = JSON.parse(localStorage.getItem("usuarios_camara_local") || "null");
+        return Array.isArray(lista) ? lista.filter(u => u && u.id) : [];
+      } catch (e) {
+        return [];
       }
-      return uList;
     }
 
-    function abrirModalLogin(esObligatorio = false) {
-      const modal = document.getElementById("modalLogin");
-      const sel = document.getElementById("loginUserSelect");
-      const btnCerrar = document.getElementById("btnCerrarModalLogin");
-      const users = obtenerUsuariosLocales();
+    async function cargarListaUsuariosLogin() {
+      if (!navigator.onLine) return obtenerUsuariosLocales();
+      try {
+        const respuesta = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "LISTAR_USUARIOS" })
+        });
+        const data = await respuesta.json();
+        if (data.success && Array.isArray(data.usuarios)) {
+          localStorage.setItem("usuarios_camara_local", JSON.stringify(data.usuarios));
+          return data.usuarios;
+        }
+      } catch (e) {
+        console.warn("No se pudo cargar la lista de usuarios:", e);
+      }
+      return obtenerUsuariosLocales();
+    }
 
+    function llenarSelectorUsuarios(users) {
+      const sel = document.getElementById("loginUserSelect");
+      const previo = sel.value || (usuarioActual ? usuarioActual.id : "");
       sel.innerHTML = "";
+
+      if (!users || users.length === 0) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = navigator.onLine ? "Cargando usuarios..." : "Conéctate a internet para iniciar sesión";
+        sel.appendChild(opt);
+        return;
+      }
+
       users.forEach(u => {
         const opt = document.createElement("option");
         opt.value = u.id;
@@ -1809,7 +1879,14 @@
         sel.appendChild(opt);
       });
 
-      if (usuarioActual) sel.value = usuarioActual.id;
+      if (previo && users.some(u => u.id === previo)) sel.value = previo;
+    }
+
+    function abrirModalLogin(esObligatorio = false) {
+      const modal = document.getElementById("modalLogin");
+      const btnCerrar = document.getElementById("btnCerrarModalLogin");
+
+      llenarSelectorUsuarios(obtenerUsuariosLocales());
       resetPinInput();
 
       if (btnCerrar) {
@@ -1817,6 +1894,7 @@
       }
 
       modal.style.display = "flex";
+      cargarListaUsuariosLogin().then(llenarSelectorUsuarios);
     }
 
     function cerrarModalLogin() {
@@ -1833,7 +1911,16 @@
       document.getElementById("loginErrorMsg").style.display = "none";
     }
 
+    function mostrarErrorLogin(mensaje) {
+      const el = document.getElementById("loginErrorMsg");
+      el.textContent = mensaje;
+      el.style.display = "block";
+      pinBuffer = "";
+      document.getElementById("pinDisplayBox").textContent = "····";
+    }
+
     function pressPin(digit) {
+      if (loginEnCurso) return;
       if (pinBuffer.length < 4) {
         pinBuffer += digit;
         let mask = "";
@@ -1848,26 +1935,61 @@
     }
 
     function clearPin() {
+      if (loginEnCurso) return;
       resetPinInput();
     }
 
-    function submitPin() {
+    let loginEnCurso = false;
+
+    async function submitPin() {
+      if (loginEnCurso) return;
       const uId = document.getElementById("loginUserSelect").value;
-      const users = obtenerUsuariosLocales();
-      const userObj = users.find(u => u.id === uId);
+      const pin = pinBuffer;
 
-      if (userObj && String(userObj.pin).trim() === String(pinBuffer).trim()) {
-        usuarioActual = userObj;
-        localStorage.setItem("usuario_activo_camara", JSON.stringify(userObj));
-        sessionStorage.setItem("sesion_autenticada", "true");
-        document.getElementById("modalLogin").style.display = "none";
+      if (!uId) {
+        mostrarErrorLogin(navigator.onLine ? "Selecciona tu usuario." : "Sin señal. Sal de la cámara para iniciar sesión.");
+        return;
+      }
+      if (pin.length !== 4) {
+        mostrarErrorLogin("Ingresa los 4 dígitos de tu PIN.");
+        return;
+      }
+      if (!navigator.onLine) {
+        mostrarErrorLogin("Sin señal. Sal de la cámara para iniciar sesión.");
+        return;
+      }
 
-        aplicarPermisosRol();
-        refrescarTodaLaApp();
-      } else {
-        document.getElementById("loginErrorMsg").style.display = "block";
-        pinBuffer = "";
-        document.getElementById("pinDisplayBox").textContent = "····";
+      loginEnCurso = true;
+      document.getElementById("loginErrorMsg").style.display = "none";
+      document.getElementById("pinDisplayBox").textContent = "Verificando...";
+
+      try {
+        const respuesta = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "LOGIN", userId: uId, pin: pin })
+        });
+        const data = await respuesta.json();
+
+        if (data.success && data.token && data.usuario) {
+          localStorage.setItem(SESION_KEY, JSON.stringify({ token: data.token, exp: Number(data.exp), usuario: data.usuario }));
+          localStorage.setItem("usuario_activo_camara", JSON.stringify(data.usuario));
+          usuarioActual = data.usuario;
+          pinBuffer = "";
+          document.getElementById("pinDisplayBox").textContent = "····";
+          document.getElementById("modalLogin").style.display = "none";
+
+          aplicarPermisosRol();
+          refrescarTodaLaApp();
+          actualizarContadores();
+          descargarStockDesdeSheets();
+        } else {
+          mostrarErrorLogin(data.error || "PIN incorrecto. Reintente.");
+        }
+      } catch (e) {
+        mostrarErrorLogin("No se pudo conectar con el servidor. Reintente.");
+      } finally {
+        loginEnCurso = false;
       }
     }
 
@@ -2144,13 +2266,7 @@
 
         progBar.style.width = "75%";
 
-        const respuesta = await fetch(APPS_SCRIPT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-
-        const res = await respuesta.json();
+        const res = await llamarServidor(payload);
 
         if (res.success && res.documento) {
           progBar.style.width = "100%";
@@ -2265,14 +2381,13 @@
     }
 
     async function descargarStockDesdeSheets() {
-      if (!navigator.onLine) {
+      if (!navigator.onLine || !obtenerToken()) {
         refrescarTodaLaApp();
         return;
       }
 
       try {
-        const respuesta = await fetch(APPS_SCRIPT_URL);
-        const data = await respuesta.json();
+        const data = await llamarServidor({ action: "DESCARGAR_STOCK" });
 
         if (data.success && data.ubicaciones) {
           const mapa = obtenerMapaLocal();
@@ -2306,6 +2421,11 @@
               if (uMatch) {
                 usuarioActual = uMatch;
                 localStorage.setItem("usuario_activo_camara", JSON.stringify(uMatch));
+                const sesion = obtenerSesion();
+                if (sesion) {
+                  sesion.usuario = uMatch;
+                  localStorage.setItem(SESION_KEY, JSON.stringify(sesion));
+                }
               }
             }
           }
@@ -3548,6 +3668,11 @@
         return;
       }
 
+      if (!obtenerToken()) {
+        manejarSesionInvalida("Ingresa tu PIN para sincronizar. Los movimientos pendientes se mantienen guardados.");
+        return;
+      }
+
       const totalTotal = pendientes.length;
       const modalProgreso = document.getElementById("modalProgresoSync");
       const progressBar = document.getElementById("syncProgressBar");
@@ -3562,6 +3687,7 @@
 
       const TAMANO_LOTE = 3;
       let procesadosAcumulados = 0;
+      let sesionInvalida = false;
 
       for (let i = 0; i < pendientes.length; i += TAMANO_LOTE) {
         const lote = pendientes.slice(i, i + TAMANO_LOTE);
@@ -3569,13 +3695,12 @@
         try {
           subText.textContent = `Enviando lote de ${lote.length} pallet(s)...`;
           
-          const respuesta = await fetch(APPS_SCRIPT_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ registros: lote })
-          });
+          const res = await llamarServidor({ registros: lote });
 
-          const res = await respuesta.json();
+          if (res.authError) {
+            sesionInvalida = true;
+            break;
+          }
 
           if (res.success) {
             const procesados = res.procesados;
@@ -3601,6 +3726,14 @@
           console.error("Error en lote:", err);
           await new Promise(r => setTimeout(r, 1500));
         }
+      }
+
+      if (sesionInvalida) {
+        // La cola queda intacta: se sincroniza después de volver a ingresar el PIN
+        modalProgreso.style.display = "none";
+        btnSync.disabled = false;
+        actualizarContadores();
+        return;
       }
 
       subText.textContent = "¡Completado! Descargando stock actualizado...";
@@ -4195,10 +4328,7 @@
           n++;
         });
 
-        const respuesta = await fetch(APPS_SCRIPT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
+        const res = await llamarServidor({
             action: "GENERAR_PICKING_LIST",
             tipoFormato: P.desp.tipo,
             cliente: P.desp.cliente,
@@ -4208,9 +4338,8 @@
             posiciones: P.despacho.slice(),
             camara: pNombreCam(P.despacho[0].split("-")[0]),
             operador: usuarioActual ? usuarioActual.nombre : "Operador Cámara"
-          })
         });
-        const res = await respuesta.json();
+        if (res.authError) throw new Error("Tu sesión expiró. Ingresa tu PIN y vuelve a despachar.");
         if (!res.success || !res.documento) throw new Error(res.error || "No se pudo generar la picking list.");
 
         // Recién con la confirmación del servidor se liberan las posiciones en la pistola
@@ -4427,7 +4556,9 @@
       refrescarTodaLaApp();
       descargarStockDesdeSheets();
 
-      if (!sessionStorage.getItem("sesion_autenticada")) {
+      // La sesión dura 30 días en el dispositivo (sirve sin señal dentro de la cámara)
+      if (!obtenerSesion()) {
+        cerrarSesionLocal();
         abrirModalLogin(true);
       } else {
         aplicarPermisosRol();
