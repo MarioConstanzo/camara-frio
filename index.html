@@ -2120,7 +2120,7 @@
       const err = verificarDuplicadosEnCamara(g, ex, palletSeleccionadoModal.ubicacionId);
       if (err) {
         box.style.display = "block";
-        box.innerHTML = `⚠️ <strong>RESTRICCIÓN DE DUPLICADO:</strong><br>${errorDuplicado.replace(/\n/g, '<br>')}`;
+        box.innerHTML = `⚠️ <strong>RESTRICCIÓN DE DUPLICADO:</strong><br>${err.replace(/\n/g, '<br>')}`;
         btn.disabled = true;
         btn.style.opacity = "0.5";
       } else {
@@ -2160,6 +2160,9 @@
               mapa[item.id].desglose = item.desglose || null;
             }
           });
+          // Los movimientos que aún no se sincronizan no están en Sheets: se vuelven a aplicar
+          // sobre el stock descargado para que no desaparezcan del mapa.
+          aplicarColaPendienteAlMapa(mapa);
           localStorage.setItem("stock_camara_local", JSON.stringify(mapa));
 
           if (data.usuarios && data.usuarios.length > 0) {
@@ -2185,6 +2188,68 @@
         console.warn("Aviso descarga Sheets:", e);
         refrescarTodaLaApp();
       }
+    }
+
+    function camaraDesdeUbicacion(uId) {
+      const pref = String(uId || "").split("-")[0];
+      return CONFIG_CAMARAS[pref] ? pref : "CAM3";
+    }
+
+    function vaciarPosicionLocal(pos) {
+      pos.estado = "LIBRE";
+      pos.tarja = "";
+      pos.adicionales = "";
+      pos.fechaEntrada = "";
+      pos.dias = null;
+      pos.especie = "";
+      pos.subproducto = "";
+      pos.envase = "";
+      pos.cajas = 0;
+      pos.kilos = 0;
+      pos.origen = "";
+      pos.fechaProceso = "";
+      pos.desglose = null;
+    }
+
+    function aplicarColaPendienteAlMapa(mapa) {
+      const cola = JSON.parse(localStorage.getItem("cola_movimientos") || "[]");
+      const pendientes = cola.filter(m => !m.sincronizado);
+
+      pendientes.forEach(m => {
+        const tarja = String(m.tarjaGuia || "").trim();
+        const extras = (m.tarjasAdicionales && m.tarjasAdicionales !== "N/A") ? String(m.tarjasAdicionales) : "";
+        const orig = m.ubicacionOrigen ? mapa[m.ubicacionOrigen] : null;
+        const dest = m.ubicacionDestino ? mapa[m.ubicacionDestino] : null;
+
+        if (m.tipoAccion === "INGRESO" && dest) {
+          if (dest.estado === "OCUPADO" && String(dest.tarja).trim() === tarja) return; // ya está en Sheets
+          vaciarPosicionLocal(dest);
+          dest.camara = camaraDesdeUbicacion(m.ubicacionDestino);
+          dest.estado = "OCUPADO";
+          dest.tarja = tarja;
+          dest.adicionales = extras;
+          dest.fechaEntrada = formatearFechaDisplay(m.fechaHora);
+          dest.dias = null;
+          dest.especie = "Sincronizando con Produsis...";
+        } else if (m.tipoAccion === "EDITAR_PALLET" && (dest || orig)) {
+          const p = dest || orig;
+          if (p.estado === "OCUPADO") {
+            p.tarja = tarja;
+            p.adicionales = extras;
+          }
+        } else if ((m.tipoAccion === "REUBICACION" || m.tipoAccion === "TRANSFERENCIA_CAMARA") && orig && dest) {
+          // Solo se mueve si el pallet sigue en el origen (si Sheets ya lo movió, no se toca)
+          if (orig.estado !== "OCUPADO" || String(orig.tarja).trim() !== tarja) return;
+          const copia = { ...orig };
+          vaciarPosicionLocal(orig);
+          Object.assign(dest, copia, {
+            id: dest.id, camara: camaraDesdeUbicacion(m.ubicacionDestino),
+            rack: dest.rack, piso: dest.piso, pos: dest.pos
+          });
+        } else if (m.tipoAccion === "SALIDA" && orig) {
+          if (orig.estado === "OCUPADO" && String(orig.tarja).trim() === tarja) vaciarPosicionLocal(orig);
+        }
+      });
     }
 
     async function forzarActualizacionApp() {
@@ -2941,6 +3006,8 @@
         mapa[uDestino].cajas = palletSeleccionadoModal.cajas;
         mapa[uDestino].kilos = palletSeleccionadoModal.kilos;
         mapa[uDestino].fechaProceso = palletSeleccionadoModal.fechaProceso;
+        mapa[uDestino].fechaEntrada = palletSeleccionadoModal.fechaEntrada;
+        mapa[uDestino].origen = palletSeleccionadoModal.origen;
         mapa[uDestino].dias = palletSeleccionadoModal.dias;
         mapa[uDestino].desglose = palletSeleccionadoModal.desglose;
       }
