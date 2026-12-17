@@ -1018,6 +1018,132 @@
         box-shadow: 0 8px 24px rgba(0,0,0,0.6);
       }
     }
+
+    /* ============================================================
+       MODO PISTOLA (Honeywell CK65): pantalla simple de 3 acciones
+       ============================================================ */
+    #modoPistola { display: none; }
+    body.modo-pistola { overflow: hidden; }
+    body.modo-pistola #modoPistola {
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 18px;
+    }
+    body.modo-pistola #btnSync { display: none !important; }
+
+    .p-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 12px; background: var(--card-bg); border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+    .p-top .p-user { font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .p-top .p-net { font-weight: 800; }
+    .p-top button {
+      background: var(--card-inner); color: #fff; border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 10px; font-weight: 800; font-size: 0.85rem;
+    }
+    .p-top .p-sync-pend { background: var(--warning); color: #111; border-color: var(--warning); }
+
+    .p-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .p-title { font-size: 1.35rem; font-weight: 900; text-align: center; margin: 2px 0 4px; }
+    .p-sub { color: var(--text-muted); text-align: center; font-size: 0.95rem; }
+
+    .p-big {
+      width: 100%; border: none; border-radius: 18px; color: #fff; font-weight: 900;
+      font-size: 1.6rem; padding: 26px 12px; letter-spacing: 1px;
+      display: flex; align-items: center; justify-content: center; gap: 12px;
+    }
+    .p-big small { display: block; font-size: 0.8rem; font-weight: 700; opacity: 0.85; letter-spacing: 0; }
+    .p-big:active, .p-btn:active, .p-cell:active { transform: scale(0.98); filter: brightness(1.15); }
+    .p-ingresar { background: var(--petroval-green-dark); }
+    .p-mover { background: #b45309; }
+    .p-sacar { background: #b91c1c; }
+    .p-azul { background: var(--accent-blue); }
+    .p-gris { background: #334155; }
+
+    .p-btn {
+      width: 100%; border: none; border-radius: 14px; color: #fff; font-weight: 900;
+      font-size: 1.15rem; padding: 16px 10px;
+    }
+    .p-btn:disabled { opacity: 0.45; }
+    .p-row { display: flex; gap: 10px; }
+    .p-row > * { flex: 1; }
+
+    .p-scanbox {
+      background: var(--card-inner); border: 3px dashed var(--accent-blue); border-radius: 16px;
+      padding: 14px; text-align: center;
+    }
+    .p-scanbox .p-scan-icon { font-size: 2.4rem; }
+    .p-scanbox .p-scan-txt { font-weight: 900; font-size: 1.15rem; margin: 4px 0 10px; }
+    .p-scan {
+      width: 100%; font-size: 1.6rem; font-weight: 900; text-align: center; letter-spacing: 2px;
+      padding: 12px; border-radius: 12px; border: 2px solid var(--border);
+      background: #020617; color: #fff;
+    }
+    .p-scan:focus { outline: none; border-color: var(--petroval-green); }
+    .p-teclear { margin-top: 8px; display: flex; gap: 8px; }
+    .p-teclear button {
+      flex: 1; background: transparent; color: var(--text-muted); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px; font-weight: 800; font-size: 0.95rem;
+    }
+
+    .p-card {
+      background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; padding: 12px;
+    }
+    .p-card .p-folio { font-size: 1.5rem; font-weight: 900; }
+    .p-card .p-dato { font-size: 0.95rem; color: #cbd5e1; margin-top: 3px; }
+    .p-card .p-pos { font-size: 1.1rem; font-weight: 900; color: #38bdf8; margin-top: 6px; }
+    .p-lista-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--card-inner); border-radius: 10px; padding: 10px 12px; font-weight: 800;
+    }
+    .p-lista-item .p-rol { font-size: 0.75rem; color: var(--text-muted); font-weight: 700; }
+    .p-lista-item button {
+      background: transparent; border: 1px solid var(--danger); color: var(--danger);
+      border-radius: 10px; font-weight: 900; padding: 8px 12px; font-size: 1rem;
+    }
+
+    .p-migas { font-weight: 900; font-size: 1.05rem; text-align: center; color: #38bdf8; }
+    .p-grid { display: grid; gap: 8px; }
+    .p-grid.c3 { grid-template-columns: repeat(3, 1fr); }
+    .p-grid.c4 { grid-template-columns: repeat(4, 1fr); }
+    .p-grid.c5 { grid-template-columns: repeat(5, 1fr); }
+    .p-cell {
+      border: 2px solid var(--petroval-green); background: var(--card-inner); color: #fff;
+      border-radius: 12px; padding: 12px 4px; font-weight: 900; font-size: 1.05rem; text-align: center;
+      line-height: 1.15;
+    }
+    .p-cell small { display: block; font-size: 0.7rem; font-weight: 700; color: var(--text-muted); }
+    .p-cell.activo { background: var(--petroval-green-dark); }
+    .p-cell:disabled { border-color: #334155; color: #64748b; background: #0f172a; }
+
+    .p-resumen { display: flex; justify-content: space-around; font-weight: 900; font-size: 1.05rem; }
+    .p-input {
+      width: 100%; font-size: 1.1rem; padding: 12px; border-radius: 12px; border: 2px solid var(--border);
+      background: #020617; color: #fff;
+    }
+    .p-label { font-weight: 800; font-size: 0.95rem; margin-bottom: 4px; }
+
+    #pFlash {
+      display: none; position: fixed; inset: 0; z-index: 1200;
+      flex-direction: column; align-items: center; justify-content: center; text-align: center;
+      padding: 24px; color: #fff;
+    }
+    #pFlash.ok { display: flex; background: #059669; }
+    #pFlash.error { display: flex; background: #b91c1c; }
+    #pFlash .p-flash-icon { font-size: 4.5rem; }
+    #pFlash .p-flash-txt { font-size: 1.5rem; font-weight: 900; margin: 10px 0 6px; white-space: pre-line; }
+    #pFlash .p-flash-sub { font-size: 1.05rem; font-weight: 700; white-space: pre-line; opacity: 0.95; }
+    #pFlash button {
+      margin-top: 22px; width: 100%; max-width: 360px; background: #fff; color: #b91c1c; border: none;
+      border-radius: 14px; font-size: 1.3rem; font-weight: 900; padding: 18px;
+    }
+
   </style>
 </head>
 <body>
@@ -1511,6 +1637,13 @@
     <span id="syncBadgeCount" class="sync-badge">0 Pendientes</span>
   </button>
 
+  <!-- MODO PISTOLA (CK65): se muestra solo si el dispositivo lo tiene activado -->
+  <div id="modoPistola">
+    <div id="pTop" class="p-top"></div>
+    <div id="pBody" class="p-body"></div>
+  </div>
+  <div id="pFlash"></div>
+
   <script>
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxLD2mdi5IosJrTLz1eA2kRK0x_gL9QCcWsE_J2l2SBOoRwaRCF4x3KlJdEO7E3Eno/exec";
 
@@ -1761,6 +1894,7 @@
       }
 
       const rol = usuarioActual.rol;
+      if (pistolaActiva()) pRender();
       document.getElementById("txtUserPill").textContent = `👤 ${usuarioActual.nombre.split(' ')[0]} (${rol})`;
 
       const btnMapa = document.getElementById("tabBtnMapa");
@@ -3514,7 +3648,776 @@
       });
     }
 
+
+    // ============================================================
+    // MODO PISTOLA (Honeywell CK65)
+    // Pantalla simple con 3 acciones: INGRESAR, MOVER y SACAR.
+    // La pistola escribe el folio (QR = solo el folio) y envía Enter.
+    // Se activa en el dispositivo abriendo la app con ?pistola=1
+    // (o desde el botón 🔫 de un ADMIN) y se quita con ?pistola=0.
+    // ============================================================
+    const P = {
+      pantalla: "inicio",
+      folios: [],          // ingreso: [guía, extra1, extra2...]
+      sel: { cam: null, rack: null, piso: null },
+      destino: null,       // ubicación elegida (confirmación)
+      pallet: null,        // { uId, item } encontrado al escanear (mover / sacar)
+      despacho: [],        // [uId, ...]
+      desp: { tipo: "NACIONAL", cliente: "", guia: "", contenedor: "" },
+      docResultado: null,
+      bloqueado: false,
+      enviando: false
+    };
+    let pAudioCtx = null;
+
+    function pistolaActiva() {
+      return localStorage.getItem("modo_pistola") === "1";
+    }
+
+    function pEsc(s) {
+      return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function pNombreCam(camId) {
+      return CONFIG_CAMARAS[camId] ? CONFIG_CAMARAS[camId].nombre : camId;
+    }
+
+    function pUbicTexto(uId) {
+      const [cam, r, p, pos] = String(uId).split("-");
+      if (!pos) return uId;
+      return `${pNombreCam(cam)} · Rack ${Number(r.replace("R", ""))} · Piso ${p.replace("P", "")} · Pos ${Number(pos.replace("POS", ""))}`;
+    }
+
+    function inicializarModoPistola() {
+      const params = new URLSearchParams(location.search);
+      if (params.get("pistola") === "1") localStorage.setItem("modo_pistola", "1");
+      if (params.get("pistola") === "0") localStorage.removeItem("modo_pistola");
+      if (params.has("pistola")) history.replaceState(null, "", location.pathname);
+
+      if (!pistolaActiva()) return;
+      document.body.classList.add("modo-pistola");
+
+      // La pistola escribe en el campo con foco: se recupera el foco si se pierde
+      document.addEventListener("focusout", () => setTimeout(pMantenerFoco, 250));
+      document.addEventListener("click", () => setTimeout(pMantenerFoco, 250));
+      window.addEventListener("online", pRenderTop);
+      window.addEventListener("offline", pRenderTop);
+      pIr("inicio");
+    }
+
+    function entrarModoPistola() {
+      if (!confirm("¿Activar el Modo Pistola en este dispositivo?\nSolo mostrará INGRESAR, MOVER y SACAR.")) return;
+      localStorage.setItem("modo_pistola", "1");
+      location.reload();
+    }
+
+    function salirModoPistola() {
+      if (!usuarioActual || usuarioActual.rol !== "ADMIN") {
+        pError("Solo un administrador puede salir del Modo Pistola.");
+        return;
+      }
+      if (!confirm("¿Salir del Modo Pistola en este dispositivo?")) return;
+      localStorage.removeItem("modo_pistola");
+      location.reload();
+    }
+
+    // ---------- Sonido, vibración y pantallas de resultado ----------
+    function pSonido(ok) {
+      try {
+        pAudioCtx = pAudioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const tonos = ok ? [[1300, 0, 0.12]] : [[330, 0, 0.22], [250, 0.28, 0.3]];
+        tonos.forEach(([f, ini, dur]) => {
+          const o = pAudioCtx.createOscillator();
+          const g = pAudioCtx.createGain();
+          o.frequency.value = f;
+          g.gain.value = 0.25;
+          o.connect(g);
+          g.connect(pAudioCtx.destination);
+          o.start(pAudioCtx.currentTime + ini);
+          o.stop(pAudioCtx.currentTime + ini + dur);
+        });
+      } catch (e) {}
+      try { if (navigator.vibrate) navigator.vibrate(ok ? 80 : [250, 120, 250]); } catch (e) {}
+    }
+
+    function pOk(texto, sub, alTerminar) {
+      pSonido(true);
+      const f = document.getElementById("pFlash");
+      f.className = "ok";
+      f.innerHTML = `<div class="p-flash-icon">✅</div><div class="p-flash-txt">${pEsc(texto)}</div><div class="p-flash-sub">${pEsc(sub || "")}</div>`;
+      P.bloqueado = true;
+      setTimeout(() => {
+        f.className = "";
+        P.bloqueado = false;
+        if (alTerminar) alTerminar();
+        pMantenerFoco();
+      }, 1300);
+    }
+
+    function pError(texto, sub) {
+      pSonido(false);
+      const f = document.getElementById("pFlash");
+      f.className = "error";
+      f.innerHTML = `<div class="p-flash-icon">⛔</div><div class="p-flash-txt">${pEsc(texto)}</div><div class="p-flash-sub">${pEsc(sub || "")}</div>
+        <button type="button" onclick="pCerrarError()">ENTENDIDO</button>`;
+      P.bloqueado = true;
+    }
+
+    function pCerrarError() {
+      document.getElementById("pFlash").className = "";
+      P.bloqueado = false;
+      const inp = document.getElementById("pScan");
+      if (inp) inp.value = "";
+      pMantenerFoco();
+    }
+
+    function pMantenerFoco() {
+      if (!pistolaActiva() || P.bloqueado) return;
+      const inp = document.getElementById("pScan");
+      if (!inp) return;
+      const act = document.activeElement;
+      const otroCampo = act && act !== inp && (act.tagName === "INPUT" || act.tagName === "SELECT" || act.tagName === "TEXTAREA");
+      const modalAbierto = Array.from(document.querySelectorAll(".modal-overlay")).some(m => m.style.display === "flex");
+      if (!otroCampo && !modalAbierto) inp.focus({ preventScroll: true });
+    }
+
+    // ---------- Navegación ----------
+    function pIr(pantalla) {
+      P.pantalla = pantalla;
+      if (pantalla === "inicio") {
+        P.folios = []; P.pallet = null; P.destino = null; P.despacho = [];
+        P.sel = { cam: null, rack: null, piso: null };
+      }
+      pRender();
+    }
+
+    function pPuedeOperar() {
+      if (!usuarioActual) { abrirModalLogin(true); return false; }
+      if (usuarioActual.rol === "LECTURA") {
+        pError("Tu perfil es de solo lectura.", "No puedes ingresar, mover ni sacar pallets.");
+        return false;
+      }
+      return true;
+    }
+
+    function pIniciar(accion) {
+      if (!pPuedeOperar()) return;
+      P.folios = []; P.pallet = null; P.destino = null;
+      P.sel = { cam: null, rack: null, piso: null };
+      if (accion === "despacho") { P.despacho = []; P.docResultado = null; }
+      pIr({ ingresar: "ing_scan", mover: "mov_scan", salida: "sal_scan", despacho: "des_scan", sacar: "sal_menu" }[accion]);
+    }
+
+    function pPendientes() {
+      return JSON.parse(localStorage.getItem("cola_movimientos") || "[]").filter(m => !m.sincronizado).length;
+    }
+
+    function pRenderTop() {
+      const top = document.getElementById("pTop");
+      if (!top) return;
+      const pend = pPendientes();
+      const nombre = usuarioActual ? usuarioActual.nombre : "Sin sesión";
+      top.innerHTML = `
+        <span class="p-user" onclick="abrirModalLogin(false)">👤 ${pEsc(nombre)}</span>
+        <span class="p-net" style="color:${navigator.onLine ? "var(--petroval-green)" : "var(--warning)"};">${navigator.onLine ? "● En línea" : "● Sin señal"}</span>
+        <button type="button" class="${pend > 0 ? "p-sync-pend" : ""}" onclick="pSincronizar()">🔄 ${pend > 0 ? pend + " pend." : "Al día"}</button>
+      `;
+    }
+
+    async function pSincronizar() {
+      if (pPendientes() === 0) {
+        descargarStockDesdeSheets();
+        pOk("Todo sincronizado", "No hay movimientos pendientes.");
+        return;
+      }
+      if (!navigator.onLine) {
+        pError("Sin señal", "Los movimientos quedan guardados en la pistola.\nSincroniza cuando salgas de la cámara.");
+        return;
+      }
+      await sincronizarConSheets();
+      pRender();
+    }
+
+    // ---------- Escaneo ----------
+    function pCampoEscaneo(texto, icono) {
+      return `
+        <div class="p-scanbox">
+          <div class="p-scan-icon">${icono || "🔫"}</div>
+          <div class="p-scan-txt">${texto}</div>
+          <input id="pScan" class="p-scan" type="text" inputmode="none" autocomplete="off" autocorrect="off"
+            autocapitalize="characters" spellcheck="false" placeholder="Esperando lectura..."
+            onkeydown="if(event.key==='Enter'){event.preventDefault();pLeer(this.value);}">
+          <div class="p-teclear">
+            <button type="button" onclick="pTeclear()">⌨ Teclear folio</button>
+            <button type="button" onclick="pLeer(document.getElementById('pScan').value)">OK ➔</button>
+          </div>
+        </div>`;
+    }
+
+    function pTeclear() {
+      const inp = document.getElementById("pScan");
+      if (!inp) return;
+      inp.setAttribute("inputmode", "numeric");
+      inp.blur();
+      setTimeout(() => inp.focus(), 50);
+    }
+
+    function pNormalizarFolio(raw) {
+      return String(raw || "").trim().toUpperCase().replace(/[\s.,]/g, "");
+    }
+
+    function pBuscarFolio(folio) {
+      const mapa = obtenerMapaLocal();
+      for (const uId in mapa) {
+        const it = mapa[uId];
+        if (it.estado !== "OCUPADO") continue;
+        if (String(it.tarja || "").trim().toUpperCase() === folio) return { uId, item: it, rol: "Guía" };
+        const extras = String(it.adicionales || "").split("-").map(x => x.trim().toUpperCase()).filter(Boolean);
+        if (extras.includes(folio)) return { uId, item: it, rol: "Extra" };
+      }
+      return null;
+    }
+
+    function pLeer(raw) {
+      const inp = document.getElementById("pScan");
+      if (inp) inp.value = "";
+      if (P.bloqueado) return;
+
+      if (/[:\n]/.test(String(raw || "")) || String(raw || "").length > 20) {
+        pError("Tarja con QR antiguo", "Esta etiqueta no trae solo el folio.\nUsa ⌨ Teclear folio y escribe el número.");
+        return;
+      }
+      const folio = pNormalizarFolio(raw);
+      if (!folio) return;
+      if (!/^[0-9A-Z-]{1,15}$/.test(folio)) {
+        pError("Código no reconocido", `Se leyó: ${folio}`);
+        return;
+      }
+
+      if (P.pantalla === "ing_scan") return pLeerIngreso(folio);
+      if (P.pantalla === "mov_scan") return pLeerMover(folio);
+      if (P.pantalla === "sal_scan") return pLeerSalida(folio);
+      if (P.pantalla === "des_scan") return pLeerDespacho(folio);
+    }
+
+    function pResumenPallet(enc) {
+      const it = enc.item;
+      const extras = it.adicionales && it.adicionales !== "N/A" ? `<div class="p-dato">+ Extras: ${pEsc(it.adicionales)}</div>` : "";
+      return `
+        <div class="p-card">
+          <div class="p-folio">Folio ${pEsc(it.tarja)}</div>
+          ${extras}
+          <div class="p-dato">🍇 ${pEsc(it.especie || "Sin datos de Produsis")}${it.subproducto && it.subproducto !== "N/A" ? " · " + pEsc(it.subproducto) : ""}</div>
+          <div class="p-dato">📦 ${Number(it.cajas) || 0} cajas · ⚖️ ${Math.round(Number(it.kilos) || 0)} kg · ⏱ ${obtenerDiasEnCamara(it)} día(s)</div>
+          <div class="p-pos">📍 ${pEsc(pUbicTexto(enc.uId))}</div>
+        </div>`;
+    }
+
+    // ---------- INGRESAR ----------
+    function pLeerIngreso(folio) {
+      if (P.folios.includes(folio)) {
+        pError(`Folio ${folio} repetido`, "Ya lo escaneaste en este pallet.");
+        return;
+      }
+      const err = verificarDuplicadosEnCamara(folio, "", null);
+      if (err) {
+        pError(`Folio ${folio} ya está en la cámara`, err.replace(/^.*?:\n/, ""));
+        return;
+      }
+      P.folios.push(folio);
+      pSonido(true);
+      pRender();
+    }
+
+    function pQuitarFolio(i) {
+      P.folios.splice(i, 1);
+      pRender();
+    }
+
+    function pContinuarIngreso() {
+      if (P.folios.length === 0) return;
+      const ult = localStorage.getItem("pistola_ultima_ubic");
+      const cam = ult ? ult.split("-")[0] : camaraActiva;
+      P.sel = { cam: CONFIG_CAMARAS[cam] ? cam : "CAM3", rack: null, piso: null };
+      pIr("ing_ubic");
+    }
+
+    // Orden de llenado observado en la cámara: piso más alto primero, posiciones de menor a mayor
+    function pOrdenRack(cam, rack) {
+      const cfg = CONFIG_CAMARAS[cam];
+      const ids = [];
+      for (let p = cfg.pisos; p >= 1; p--) {
+        for (let pos = 1; pos <= cfg.posPorPiso; pos++) {
+          ids.push(`${cam}-${rack}-P${p}-POS${pos < 10 ? "0" + pos : pos}`);
+        }
+      }
+      return ids;
+    }
+
+    function pSugerirLibre() {
+      const ult = localStorage.getItem("pistola_ultima_ubic");
+      if (!ult) return null;
+      const [cam, rack] = ult.split("-");
+      if (!CONFIG_CAMARAS[cam]) return null;
+      const mapa = obtenerMapaLocal();
+      const cfg = CONFIG_CAMARAS[cam];
+      const rackNum = Number(rack.replace("R", ""));
+      for (let k = 0; k < cfg.racks; k++) {
+        const r = ((rackNum - 1 + k) % cfg.racks) + 1;
+        const rStr = "R" + (r < 10 ? "0" + r : r);
+        const orden = pOrdenRack(cam, rStr);
+        const desde = k === 0 ? Math.max(0, orden.indexOf(ult)) : 0;
+        for (let i = desde; i < orden.length; i++) {
+          if (mapa[orden[i]] && mapa[orden[i]].estado !== "OCUPADO") return orden[i];
+        }
+      }
+      return null;
+    }
+
+    function pElegirUbicacion(uId) {
+      const mapa = obtenerMapaLocal();
+      if (!mapa[uId]) return;
+      if (mapa[uId].estado === "OCUPADO") {
+        pError("Posición ocupada", `${pUbicTexto(uId)}\nTiene el folio ${mapa[uId].tarja}.`);
+        return;
+      }
+      if (P.pantalla === "mov_ubic" && P.pallet && uId === P.pallet.uId) {
+        pError("Es la misma posición", "Elige una posición distinta.");
+        return;
+      }
+      P.destino = uId;
+      pIr(P.pantalla === "ing_ubic" ? "ing_conf" : "mov_conf");
+    }
+
+    function pGuardarIngreso() {
+      if (P.enviando || !P.destino || P.folios.length === 0) return;
+      const uDestino = P.destino;
+      const camId = uDestino.split("-")[0];
+      const tarja = P.folios[0];
+      const extras = P.folios.slice(1).join("-");
+
+      const err = verificarDuplicadosEnCamara(tarja, extras, null);
+      if (err) { pError("Folio duplicado", err); return; }
+      const mapa = obtenerMapaLocal();
+      if (!mapa[uDestino] || mapa[uDestino].estado === "OCUPADO") { pError("Posición ocupada", pUbicTexto(uDestino)); return; }
+
+      const ahoraD = new Date();
+      const fechaEntradaDisplay = ("0" + ahoraD.getDate()).slice(-2) + "/" + ("0" + (ahoraD.getMonth() + 1)).slice(-2) + "/" + ahoraD.getFullYear() + " " + ("0" + ahoraD.getHours()).slice(-2) + ":" + ("0" + ahoraD.getMinutes()).slice(-2);
+
+      const cola = JSON.parse(localStorage.getItem("cola_movimientos") || "[]");
+      cola.push({
+        idEvento: "EVT-" + Date.now(),
+        fechaHora: ahoraD.toISOString(),
+        tipoAccion: "INGRESO",
+        tarjaGuia: tarja,
+        tarjasAdicionales: extras,
+        esRecepcion: false,
+        camaraOrigen: "",
+        ubicacionOrigen: "",
+        camaraDestino: pNombreCam(camId),
+        ubicacionDestino: uDestino,
+        fotoBase64: "",
+        sincronizado: false,
+        operador: usuarioActual ? usuarioActual.nombre : "Operador Cámara"
+      });
+      localStorage.setItem("cola_movimientos", JSON.stringify(cola));
+
+      Object.assign(mapa[uDestino], {
+        camara: camId, estado: "OCUPADO", tarja: tarja, adicionales: extras,
+        fechaEntrada: fechaEntradaDisplay, dias: 0, especie: "Sincronizando con Produsis..."
+      });
+      localStorage.setItem("stock_camara_local", JSON.stringify(mapa));
+      localStorage.setItem("pistola_ultima_ubic", uDestino);
+
+      actualizarContadores();
+      refrescarTodaLaApp();
+      const n = P.folios.length;
+      P.folios = []; P.destino = null;
+      pOk(`Ingreso guardado`, `Folio ${tarja}${n > 1 ? ` + ${n - 1} extra(s)` : ""}\n${pUbicTexto(uDestino)}`, () => pIr("ing_scan"));
+    }
+
+    // ---------- MOVER ----------
+    function pLeerMover(folio) {
+      const enc = pBuscarFolio(folio);
+      if (!enc) { pError(`Folio ${folio} no está en la cámara`, "Revisa la tarja o ingrésalo primero."); return; }
+      P.pallet = enc;
+      const [cam, rack] = enc.uId.split("-");
+      P.sel = { cam, rack, piso: null };
+      pSonido(true);
+      pIr("mov_ubic");
+    }
+
+    function pGuardarMover() {
+      if (!P.pallet || !P.destino) return;
+      const uOrigen = P.pallet.uId;
+      const uDestino = P.destino;
+      const mapa = obtenerMapaLocal();
+      const orig = mapa[uOrigen];
+      if (!orig || orig.estado !== "OCUPADO" || orig.tarja !== P.pallet.item.tarja) { pError("El pallet ya no está en su posición", "Vuelve a escanearlo."); pIr("mov_scan"); return; }
+      if (!mapa[uDestino] || mapa[uDestino].estado === "OCUPADO") { pError("Posición ocupada", pUbicTexto(uDestino)); return; }
+
+      const camOrigenId = uOrigen.split("-")[0];
+      const camDestinoId = uDestino.split("-")[0];
+      const cola = JSON.parse(localStorage.getItem("cola_movimientos") || "[]");
+      cola.push({
+        idEvento: "EVT-" + Date.now(),
+        fechaHora: new Date().toISOString(),
+        tipoAccion: camOrigenId !== camDestinoId ? "TRANSFERENCIA_CAMARA" : "REUBICACION",
+        tarjaGuia: String(orig.tarja),
+        tarjasAdicionales: String(orig.adicionales || ""),
+        camaraOrigen: pNombreCam(camOrigenId),
+        ubicacionOrigen: uOrigen,
+        camaraDestino: pNombreCam(camDestinoId),
+        ubicacionDestino: uDestino,
+        fotoBase64: "",
+        sincronizado: false,
+        operador: usuarioActual ? usuarioActual.nombre : "Operador Cámara"
+      });
+      localStorage.setItem("cola_movimientos", JSON.stringify(cola));
+
+      const copia = { ...orig };
+      vaciarPosicionLocal(orig);
+      Object.assign(mapa[uDestino], copia, {
+        id: mapa[uDestino].id, camara: camDestinoId,
+        rack: mapa[uDestino].rack, piso: mapa[uDestino].piso, pos: mapa[uDestino].pos
+      });
+      localStorage.setItem("stock_camara_local", JSON.stringify(mapa));
+
+      actualizarContadores();
+      refrescarTodaLaApp();
+      const tarja = copia.tarja;
+      P.pallet = null; P.destino = null;
+      pOk("Pallet movido", `Folio ${tarja}\n➔ ${pUbicTexto(uDestino)}`, () => pIr("mov_scan"));
+    }
+
+    // ---------- SACAR (salida simple) ----------
+    function pLeerSalida(folio) {
+      const enc = pBuscarFolio(folio);
+      if (!enc) { pError(`Folio ${folio} no está en la cámara`, "No hay nada que sacar con esa tarja."); return; }
+      P.pallet = enc;
+      pSonido(true);
+      pIr("sal_conf");
+    }
+
+    function pGuardarSalida() {
+      if (!P.pallet) return;
+      const uOrigen = P.pallet.uId;
+      const mapa = obtenerMapaLocal();
+      const orig = mapa[uOrigen];
+      if (!orig || orig.estado !== "OCUPADO" || orig.tarja !== P.pallet.item.tarja) { pError("El pallet ya no está en su posición", "Vuelve a escanearlo."); pIr("sal_scan"); return; }
+
+      const cola = JSON.parse(localStorage.getItem("cola_movimientos") || "[]");
+      cola.push({
+        idEvento: "EVT-" + Date.now(),
+        fechaHora: new Date().toISOString(),
+        tipoAccion: "SALIDA",
+        tarjaGuia: String(orig.tarja),
+        tarjasAdicionales: String(orig.adicionales || ""),
+        camaraOrigen: pNombreCam(uOrigen.split("-")[0]),
+        ubicacionOrigen: uOrigen,
+        camaraDestino: "",
+        ubicacionDestino: "",
+        fotoBase64: "",
+        sincronizado: false,
+        operador: usuarioActual ? usuarioActual.nombre : "Operador Cámara"
+      });
+      localStorage.setItem("cola_movimientos", JSON.stringify(cola));
+
+      const tarja = orig.tarja;
+      vaciarPosicionLocal(orig);
+      localStorage.setItem("stock_camara_local", JSON.stringify(mapa));
+      actualizarContadores();
+      refrescarTodaLaApp();
+      P.pallet = null;
+      pOk("Salida registrada", `Folio ${tarja}\n${pUbicTexto(uOrigen)} quedó LIBRE`, () => pIr("sal_scan"));
+    }
+
+    // ---------- SACAR (despacho con picking list) ----------
+    function pLeerDespacho(folio) {
+      const enc = pBuscarFolio(folio);
+      if (!enc) { pError(`Folio ${folio} no está en la cámara`, "No se puede despachar."); return; }
+      if (P.despacho.includes(enc.uId)) { pError(`Folio ${folio} ya está en el despacho`, pUbicTexto(enc.uId)); return; }
+      P.despacho.push(enc.uId);
+      pSonido(true);
+      pRender();
+    }
+
+    function pQuitarDespacho(i) {
+      P.despacho.splice(i, 1);
+      pRender();
+    }
+
+    function pTotalesDespacho() {
+      const mapa = obtenerMapaLocal();
+      let cajas = 0, kilos = 0;
+      P.despacho.forEach(uId => { const it = mapa[uId]; if (it) { cajas += Number(it.cajas) || 0; kilos += Number(it.kilos) || 0; } });
+      return { cajas, kilos: Math.round(kilos) };
+    }
+
+    function pGuardarCampoDespacho() {
+      ["cliente", "guia", "contenedor"].forEach(k => {
+        const el = document.getElementById("pDesp_" + k);
+        if (el) P.desp[k] = el.value.trim();
+      });
+    }
+
+    function pTipoDespacho(tipo) {
+      pGuardarCampoDespacho();
+      P.desp.tipo = tipo;
+      pRender();
+    }
+
+    async function pGenerarDespacho() {
+      if (P.enviando) return;
+      pGuardarCampoDespacho();
+      if (P.despacho.length === 0) return;
+      if (!P.desp.cliente) { pError("Falta el cliente", "Escribe el cliente o destinatario."); return; }
+      if (!navigator.onLine) { pError("Sin señal", "La picking list se genera en el servidor.\nSal de la cámara para tener señal."); return; }
+
+      P.enviando = true;
+      pRender();
+      try {
+        // Lo pendiente se sube antes, para que el servidor tenga todos los pallets en su lugar
+        if (pPendientes() > 0) await sincronizarConSheets();
+        if (pPendientes() > 0) throw new Error("No se pudieron sincronizar los movimientos pendientes. Reintenta.");
+
+        const mapa = obtenerMapaLocal();
+        const filas = [];
+        let n = 1;
+        P.despacho.forEach(uId => {
+          const it = mapa[uId];
+          if (!it) return;
+          if (Array.isArray(it.desglose) && it.desglose.length > 0) {
+            it.desglose.forEach(d => filas.push({ nroPallet: n, producto: d.especie, formato: d.subproducto, calidad: "", fechaProceso: d.fechaProceso || it.fechaProceso, folioTarja: d.folio, nroTarja: d.folio, cajas: d.cajas, kilos: d.kilos, envase: d.envase }));
+          } else {
+            filas.push({ nroPallet: n, producto: it.especie, formato: it.subproducto, calidad: "", fechaProceso: it.fechaProceso, folioTarja: it.tarja, nroTarja: it.tarja, cajas: it.cajas, kilos: it.kilos, envase: it.envase });
+          }
+          n++;
+        });
+
+        const respuesta = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "GENERAR_PICKING_LIST",
+            tipoFormato: P.desp.tipo,
+            cliente: P.desp.cliente,
+            guia: P.desp.guia,
+            contenedor: P.desp.tipo === "INTERNACIONAL" ? P.desp.contenedor : "",
+            pallets: filas,
+            posiciones: P.despacho.slice(),
+            camara: pNombreCam(P.despacho[0].split("-")[0]),
+            operador: usuarioActual ? usuarioActual.nombre : "Operador Cámara"
+          })
+        });
+        const res = await respuesta.json();
+        if (!res.success || !res.documento) throw new Error(res.error || "No se pudo generar la picking list.");
+
+        // Recién con la confirmación del servidor se liberan las posiciones en la pistola
+        const mapa2 = obtenerMapaLocal();
+        P.despacho.forEach(uId => { if (mapa2[uId]) vaciarPosicionLocal(mapa2[uId]); });
+        localStorage.setItem("stock_camara_local", JSON.stringify(mapa2));
+        refrescarTodaLaApp();
+
+        P.docResultado = { nombre: res.documento.nombre, url: res.documento.docUrl, cantidad: P.despacho.length };
+        P.despacho = [];
+        P.desp = { tipo: P.desp.tipo, cliente: "", guia: "", contenedor: "" };
+        P.enviando = false;
+        pSonido(true);
+        pIr("des_ok");
+      } catch (err) {
+        P.enviando = false;
+        pRender();
+        pError("No se generó el despacho", err.message + "\nLos pallets siguen en la cámara.");
+      }
+    }
+
+    // ---------- Selector de posición en pantalla ----------
+    function pSelector(paraIngreso) {
+      const mapa = obtenerMapaLocal();
+      const s = P.sel;
+      const cfg = CONFIG_CAMARAS[s.cam];
+      let html = "";
+
+      if (paraIngreso) {
+        const sug = pSugerirLibre();
+        if (sug) {
+          html += `<button type="button" class="p-btn p-azul" onclick="pElegirUbicacion('${sug}')">⭐ Siguiente libre<br><span style="font-size:0.95rem;">${pEsc(pUbicTexto(sug))}</span></button>`;
+        }
+      }
+
+      html += `<div class="p-grid c3">` + Object.keys(CONFIG_CAMARAS).map(c =>
+        `<button type="button" class="p-cell ${c === s.cam ? "activo" : ""}" onclick="pSelCam('${c}')">${pEsc(pNombreCam(c))}</button>`).join("") + `</div>`;
+
+      const migas = [pNombreCam(s.cam), s.rack ? "Rack " + Number(s.rack.replace("R", "")) : "Rack ?", s.rack ? (s.piso ? "Piso " + s.piso.replace("P", "") : "Piso ?") : "", s.piso ? "Pos ?" : ""].filter(Boolean).join(" › ");
+      html += `<div class="p-migas">${pEsc(migas)}</div>`;
+
+      const libresEn = (filtro) => Object.values(mapa).filter(it => filtro(it) && it.estado !== "OCUPADO").length;
+
+      if (!s.rack) {
+        html += `<div class="p-sub">Elige el rack</div><div class="p-grid c4">`;
+        for (let r = 1; r <= cfg.racks; r++) {
+          const rStr = "R" + (r < 10 ? "0" + r : r);
+          const libres = libresEn(it => it.camara === s.cam && it.rack === rStr);
+          html += `<button type="button" class="p-cell" ${libres === 0 ? "disabled" : ""} onclick="pSelRack('${rStr}')">R${r}<small>${libres} libres</small></button>`;
+        }
+        html += `</div>`;
+      } else if (!s.piso) {
+        html += `<div class="p-sub">Elige el piso</div><div class="p-grid c3">`;
+        for (let p = cfg.pisos; p >= 1; p--) {
+          const libres = libresEn(it => it.camara === s.cam && it.rack === s.rack && it.piso === "P" + p);
+          html += `<button type="button" class="p-cell" ${libres === 0 ? "disabled" : ""} onclick="pSelPiso('P${p}')">Piso ${p}<small>${libres} libres</small></button>`;
+        }
+        html += `</div><button type="button" class="p-btn p-gris" onclick="pSelRack(null)">‹ Cambiar rack</button>`;
+      } else {
+        html += `<div class="p-sub">Elige la posición</div><div class="p-grid c5">`;
+        for (let pos = 1; pos <= cfg.posPorPiso; pos++) {
+          const uId = `${s.cam}-${s.rack}-${s.piso}-POS${pos < 10 ? "0" + pos : pos}`;
+          const it = mapa[uId];
+          const ocupado = it && it.estado === "OCUPADO";
+          html += `<button type="button" class="p-cell" ${ocupado ? "disabled" : ""} onclick="pElegirUbicacion('${uId}')">${pos}<small>${ocupado ? pEsc(it.tarja) : "libre"}</small></button>`;
+        }
+        html += `</div><button type="button" class="p-btn p-gris" onclick="pSelPiso(null)">‹ Cambiar piso</button>`;
+      }
+      return html;
+    }
+
+    function pSelCam(c) { P.sel = { cam: c, rack: null, piso: null }; pRender(); }
+    function pSelRack(r) { P.sel.rack = r; P.sel.piso = null; pRender(); }
+    function pSelPiso(p) { P.sel.piso = p; pRender(); }
+
+    // ---------- Render de pantallas ----------
+    function pRender() {
+      const cont = document.getElementById("pBody");
+      if (!cont || !pistolaActiva()) return;
+      pRenderTop();
+      const mapa = obtenerMapaLocal();
+      const volver = `<button type="button" class="p-btn p-gris" onclick="pIr('inicio')">‹ Volver al inicio</button>`;
+      let h = "";
+
+      switch (P.pantalla) {
+        case "inicio":
+          h = `
+            <button type="button" class="p-big p-ingresar" style="flex:1;font-size:2rem;" onclick="pIniciar('ingresar')">📥 INGRESAR</button>
+            <button type="button" class="p-big p-mover" style="flex:1;font-size:2rem;" onclick="pIniciar('mover')">🔀 MOVER</button>
+            <button type="button" class="p-big p-sacar" style="flex:1;font-size:2rem;" onclick="pIniciar('sacar')">📤 SACAR</button>
+            ${usuarioActual && usuarioActual.rol === "ADMIN" ? `<button type="button" class="p-btn p-gris" style="font-size:0.9rem;" onclick="salirModoPistola()">Salir del Modo Pistola (admin)</button>` : ""}`;
+          break;
+
+        case "ing_scan":
+          h = `<div class="p-title">📥 INGRESAR</div>`;
+          if (P.folios.length === 0) {
+            h += pCampoEscaneo("Escanea la tarja del pallet");
+          } else {
+            h += P.folios.map((f, i) => `
+              <div class="p-lista-item"><span>${pEsc(f)} <span class="p-rol">${i === 0 ? "Guía" : "Extra"}</span></span>
+              <button type="button" onclick="pQuitarFolio(${i})">✕</button></div>`).join("");
+            h += pCampoEscaneo("¿Pallet mixto? Escanea la otra tarja", "➕");
+            h += `<button type="button" class="p-btn p-ingresar" onclick="pContinuarIngreso()">ELEGIR POSICIÓN ➔</button>`;
+          }
+          h += volver;
+          break;
+
+        case "ing_ubic":
+          h = `<div class="p-title">📍 ¿Dónde queda?</div>
+            <div class="p-sub">Folio ${pEsc(P.folios[0])}${P.folios.length > 1 ? ` + ${P.folios.length - 1} extra(s)` : ""}</div>
+            ${pSelector(true)}
+            <button type="button" class="p-btn p-gris" onclick="pIr('ing_scan')">‹ Volver a las tarjas</button>`;
+          break;
+
+        case "ing_conf":
+          h = `<div class="p-title">Confirma el ingreso</div>
+            <div class="p-card">
+              <div class="p-folio">Folio ${pEsc(P.folios[0])}</div>
+              ${P.folios.length > 1 ? `<div class="p-dato">+ Extras: ${pEsc(P.folios.slice(1).join(", "))}</div>` : ""}
+              <div class="p-pos">📍 ${pEsc(pUbicTexto(P.destino))}</div>
+            </div>
+            <button type="button" class="p-big p-ingresar" onclick="pGuardarIngreso()">✔ GUARDAR</button>
+            <button type="button" class="p-btn p-gris" onclick="pIr('ing_ubic')">‹ Cambiar posición</button>`;
+          break;
+
+        case "mov_scan":
+          h = `<div class="p-title">🔀 MOVER</div>${pCampoEscaneo("Escanea la tarja del pallet a mover")}${volver}`;
+          break;
+
+        case "mov_ubic":
+          h = `<div class="p-title">🔀 ¿A dónde lo mueves?</div>${pResumenPallet(P.pallet)}${pSelector(false)}
+            <button type="button" class="p-btn p-gris" onclick="pIr('mov_scan')">‹ Escanear otro</button>`;
+          break;
+
+        case "mov_conf":
+          h = `<div class="p-title">Confirma el movimiento</div>${pResumenPallet(P.pallet)}
+            <div class="p-card"><div class="p-pos" style="margin:0;">➔ ${pEsc(pUbicTexto(P.destino))}</div></div>
+            <button type="button" class="p-big p-mover" onclick="pGuardarMover()">✔ MOVER</button>
+            <button type="button" class="p-btn p-gris" onclick="pIr('mov_ubic')">‹ Cambiar destino</button>`;
+          break;
+
+        case "sal_menu":
+          h = `<div class="p-title">📤 SACAR</div>
+            <button type="button" class="p-big p-sacar" onclick="pIniciar('salida')"><span>1 PALLET<small>Salida simple, uno por uno</small></span></button>
+            <button type="button" class="p-big p-azul" onclick="pIniciar('despacho')"><span>DESPACHO<small>Varios pallets + picking list</small></span></button>
+            ${volver}`;
+          break;
+
+        case "sal_scan":
+          h = `<div class="p-title">📤 SALIDA</div>${pCampoEscaneo("Escanea la tarja del pallet que sale")}${volver}`;
+          break;
+
+        case "sal_conf":
+          h = `<div class="p-title">Confirma la salida</div>${pResumenPallet(P.pallet)}
+            <button type="button" class="p-big p-sacar" onclick="pGuardarSalida()">✔ SACAR</button>
+            <button type="button" class="p-btn p-gris" onclick="pIr('sal_scan')">‹ Cancelar</button>`;
+          break;
+
+        case "des_scan": {
+          const t = pTotalesDespacho();
+          h = `<div class="p-title">🚚 DESPACHO</div>
+            <div class="p-card p-resumen"><span>${P.despacho.length} pallet(s)</span><span>${t.cajas} cj</span><span>${t.kilos} kg</span></div>
+            ${pCampoEscaneo(P.despacho.length ? "Escanea el siguiente pallet" : "Escanea los pallets del despacho")}
+            ${P.despacho.map((uId, i) => {
+              const it = mapa[uId] || {};
+              return `<div class="p-lista-item"><span>${pEsc(it.tarja)}<br><span class="p-rol">${pEsc(pUbicTexto(uId))} · ${Math.round(Number(it.kilos) || 0)} kg</span></span>
+                <button type="button" onclick="pQuitarDespacho(${i})">✕</button></div>`;
+            }).join("")}
+            <button type="button" class="p-btn p-azul" ${P.despacho.length ? "" : "disabled"} onclick="pIr('des_form')">TERMINAR ➔</button>
+            ${volver}`;
+          break;
+        }
+
+        case "des_form": {
+          const t = pTotalesDespacho();
+          h = `<div class="p-title">🚚 Datos del despacho</div>
+            <div class="p-card p-resumen"><span>${P.despacho.length} pallet(s)</span><span>${t.cajas} cj</span><span>${t.kilos} kg</span></div>
+            <div class="p-row">
+              <button type="button" class="p-cell ${P.desp.tipo === "NACIONAL" ? "activo" : ""}" onclick="pTipoDespacho('NACIONAL')">🇨🇱 Nacional</button>
+              <button type="button" class="p-cell ${P.desp.tipo === "INTERNACIONAL" ? "activo" : ""}" onclick="pTipoDespacho('INTERNACIONAL')">🌐 Internacional</button>
+            </div>
+            <div><div class="p-label">Cliente / destinatario *</div><input id="pDesp_cliente" class="p-input" value="${pEsc(P.desp.cliente)}" autocomplete="off"></div>
+            <div><div class="p-label">N° guía / embarque (opcional)</div><input id="pDesp_guia" class="p-input" value="${pEsc(P.desp.guia)}" autocomplete="off"></div>
+            ${P.desp.tipo === "INTERNACIONAL" ? `<div><div class="p-label">N° contenedor (opcional)</div><input id="pDesp_contenedor" class="p-input" value="${pEsc(P.desp.contenedor)}" autocomplete="off"></div>` : ""}
+            <button type="button" class="p-big p-azul" ${P.enviando ? "disabled" : ""} onclick="pGenerarDespacho()">${P.enviando ? "⏳ Generando..." : "🚀 DESPACHAR"}</button>
+            <button type="button" class="p-btn p-gris" ${P.enviando ? "disabled" : ""} onclick="pGuardarCampoDespacho();pIr('des_scan')">‹ Volver a la lista</button>`;
+          break;
+        }
+
+        case "des_ok":
+          h = `<div class="p-title" style="color:var(--petroval-green);">✅ Despacho listo</div>
+            <div class="p-card"><div class="p-dato">${P.docResultado ? P.docResultado.cantidad : 0} pallet(s) despachados.</div>
+              <div class="p-dato">Picking list: <strong>${pEsc(P.docResultado ? P.docResultado.nombre : "")}</strong></div>
+              <div class="p-dato">Quedó guardada en Google Drive (carpeta Control de cámara).</div></div>
+            ${P.docResultado && P.docResultado.url ? `<a class="p-btn p-azul" style="text-align:center;text-decoration:none;" href="${pEsc(P.docResultado.url)}" target="_blank">📄 Ver picking list</a>` : ""}
+            <button type="button" class="p-btn p-ingresar" onclick="pIniciar('despacho')">Nuevo despacho</button>
+            ${volver}`;
+          break;
+      }
+
+      cont.innerHTML = h;
+      cont.scrollTop = 0;
+      setTimeout(pMantenerFoco, 50);
+    }
+
     window.addEventListener("DOMContentLoaded", () => {
+      inicializarModoPistola();
       obtenerUsuariosLocales();
       obtenerMapaLocal();
       inicializarSelectoresModalMover();
